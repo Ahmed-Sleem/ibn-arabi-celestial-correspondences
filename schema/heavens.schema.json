@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences/schema/heavens.schema.json",
+  "title": "السماوات السبع / The seven heavens",
+  "description": "Each heaven with its planet, divine Name, prophet, day, letter and mansion, plus the layered cosmology. Source: Futūḥāt II.390–443.",
+  "type": "object",
+  "required": ["meta", "heavens", "cosmology_layers"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": { "type": "object" },
+    "heavens": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["heaven_from_earth", "heaven_from_above", "name_ar", "planet_ar",
+                     "divine_name_ar", "prophet_ar", "day_ar", "mansion_ar", "mansion_n", "letter_ar"],
+        "properties": {
+          "heaven_from_earth": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "heaven_from_above": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "name_ar": { "type": "string" },
+          "planet_ar": { "type": "string" },
+          "planet_en": { "type": "string" },
+          "planet_alias_ar": { "type": "string" },
+          "divine_name_ar": { "type": "string" },
+          "divine_name_alt_ar": { "type": "string" },
+          "prophet_ar": { "type": "string" },
+          "day_ar": { "type": "string" },
+          "mansion_ar": { "type": "string" },
+          "mansion_n": { "type": "integer", "minimum": 1, "maximum": 28 },
+          "letter_ar": { "type": "string" },
+          "spirits_ar": { "type": ["string", "null"] },
+          "special_ar": { "type": "string" },
+          "source_refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "cosmology_layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["order", "name_ar", "note_ar"],
+        "properties": {
+          "order": { "type": "integer" },
+          "name_ar": { "type": "string" },
+          "note_ar": { "type": "string" },
+          "mansion_link_ar": { "type": "string" }
+        }
+      }
+    }
+  }
+}

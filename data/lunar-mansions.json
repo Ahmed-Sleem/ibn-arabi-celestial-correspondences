@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/mansions.schema.json",
+  "meta": {
+    "title": "منازل القمر الثمانية والعشرون في الفتوحات المكية",
+    "title_en": "The Twenty-Eight Lunar Mansions in the Futūḥāt",
+    "primary_source": {
+      "work": "الفتوحات المكية",
+      "chapter": 198,
+      "locus": "ج2 ص390–392 (فصول الأسماء الإلهية: الفصل 11 – الفصل 38)",
+      "edition_used": "OpenITI, JK_009237 (4 vols), lines 62060–62140",
+      "url": "https://github.com/OpenITI/RELEASE/blob/master/data/0638IbnCarabi/0638IbnCarabi.FutuhatMakkiyya/0638IbnCarabi.FutuhatMakkiyya.JK009237-ara1"
+    },
+    "reading_of_the_table": {
+      "structure": "لكل منزلة: اسم إلهي ← مخلوق يُوجَد به ← حرف من الحروف ← (وأحيانًا) يوم",
+      "key_sentence": "«توجهه على إيجاد ... ومن الحروف ... ومن المنازل ...»",
+      "important_caveat_ar": "نصّ ابن عربي (ج2 ص435) يفرّق بين أثر السماء في وجود الحرف وأثرها في المنزلة: «فلسنا نريد أن لها أثرًا في وجود المنزلة كما أردنا بالحرف، وإنما أُريد بذلك أن هذا الكوكب الخاص بهذا الفلك أول ما أوجده الله وتحرّك أوجده في المنزلة التي نذكرها له بعينها، فهي منزلة سعده حيث ظهر فيها وجوده». أي أن نسبة المنزلة للسماء هي نسبة «موضع أول ظهور»، لا نسبة حكم دائم على المنزلة.",
+      "names_vary_by_source": "أسماء المنازل ترد في الفتوحات بصيغ بديلة (الميسان=الهقعة، التحية=الهنعة، الخرثان=الزبرة، الزبانا=الزبانى، العوا=العوّاء، الفرع المقدم=فرغ المقدم، الرشا=بطن الحوت). أُثبتت الصيغة الأصلية في حقل name_ar والصيغة البديلة في aliases."
+    },
+    "second_witness": {
+      "locus": "ج2 ص392 وما بعدها (نفس الباب 198، سياق آخر)",
+      "note": "قائمة أخرى بأسماء المنازل: «النطح والبطين والثريا والدبران والهنعة والهقعة والذراع والنثرة والطرف والجبهة والزبر والصرفة والعوا والسماك والغفر والزبايا والإكليل والقلب والشولة والنعائم والبلدة وسعد الذابح وسعد بلع وسعد السعود وسعد الأخبية والفرع المقدم والفرع المؤخر والرشا» — وهي مطابقة للقائمة أعلاه مع فروق إملائية"
+    }
+  },
+  "mansions": [
+    { "n": 1,  "name_ar": "الشرطان",  "aliases": ["الشرطين", "النطح"], "letter_ar": "الهمزة", "divine_name_ar": "البديع", "created_ar": "العقل والعقول، وهو القلم الأعلى", "day_ar": null, "notes_ar": "تفاصيل الهمزة؛ الأمداد الإلهي النفسي ومراتبه الذاتية والزائدة" },
+    { "n": 2,  "name_ar": "البطين",   "aliases": ["البطين"], "letter_ar": "الهاء", "divine_name_ar": "الباعث", "created_ar": "اللوح المحفوظ، وهو النفس الكلية", "day_ar": null, "notes_ar": "هاء الكنايات؛ الروح المنفوخ في الصور المسوّاة" },
+    { "n": 3,  "name_ar": "الثريا",   "aliases": [], "letter_ar": "العين", "divine_name_ar": "الباطن", "created_ar": "الطبيعة وأنفاس العالم (محصورة في أربع حقائق)", "day_ar": null, "notes_ar": "افتراق الحقائق واجتماعها" },
+    { "n": 4,  "name_ar": "الدبران",  "aliases": [], "letter_ar": "الحاء", "divine_name_ar": "الآخر", "created_ar": "الجوهر الهبابي الذي ظهرت فيه صور الأجسام", "day_ar": null, "notes_ar": "" },
+    { "n": 5,  "name_ar": "الهقعة",   "aliases": ["الميسان"], "letter_ar": "الغين", "divine_name_ar": "الظاهر", "created_ar": "الجسم الكل", "day_ar": null, "notes_ar": "«الميسان وهي الهقعة»" },
+    { "n": 6,  "name_ar": "الهنعة",   "aliases": ["التحية"], "letter_ar": "الخاء", "divine_name_ar": "الحكيم", "created_ar": "الشكل", "day_ar": null, "notes_ar": "" },
+    { "n": 7,  "name_ar": "الذراع",   "aliases": [], "letter_ar": "القاف", "divine_name_ar": "المحيط", "created_ar": "العرش والعروش المعظّمة المكرّمة الممجّدة", "day_ar": null, "notes_ar": "" },
+    { "n": 8,  "name_ar": "النثرة",   "aliases": [], "letter_ar": "الكاف", "divine_name_ar": "الشكور", "created_ar": "الكرسي والقدمان", "day_ar": null, "notes_ar": "" },
+    { "n": 9,  "name_ar": "الطرف",    "aliases": [], "letter_ar": "الجيم", "divine_name_ar": "الغني", "created_ar": "الفلك الأطلس (فلك البروج) وحدوث الأيام بحركة الفلك", "day_ar": null, "notes_ar": "استعانة الاسم بالاسم «الدهر» على ذلك" },
+    { "n": 10, "name_ar": "الجبهة",   "aliases": [], "letter_ar": "الشين", "divine_name_ar": "المقدّر", "created_ar": "فلك الكواكب الثابتة والجنّات وتقدير صور الكواكب في مقعّره", "day_ar": null, "notes_ar": "كونه أرض الجنة وسقف جهنم" },
+    { "n": 11, "name_ar": "الزبرة",   "aliases": ["الخرثان"], "letter_ar": "الياء", "divine_name_ar": "الرب", "created_ar": "السماء الأولى والبيت المعمور والسدرة وإبراهيم الخليل", "day_ar": "السبت", "notes_ar": "«خانس» هذه السماء وكوكبها (زحل/كيوان)" },
+    { "n": 12, "name_ar": "الصرفة",   "aliases": [], "letter_ar": "الضاد", "divine_name_ar": "العليم", "created_ar": "السماء الثانية وخانسها وموسى", "day_ar": "الخميس", "notes_ar": "" },
+    { "n": 13, "name_ar": "العوّاء",  "aliases": ["العوا"], "letter_ar": "اللام", "divine_name_ar": "القاهر", "created_ar": "السماء الثالثة وخانسها", "day_ar": "الثلاثاء", "notes_ar": "فيها كان وجود كوكبها وحركة فلكه أولًا" },
+    { "n": 14, "name_ar": "السماك",   "aliases": ["السماك الأعزل"], "letter_ar": "النون", "divine_name_ar": "النور", "created_ar": "السماء الرابعة — قلب جسم العالم — والشمس وروح إدريس وقطبيته", "day_ar": "الأحد", "notes_ar": "ظهور الليل والنهار وقسمة الحكم الإلهي؛ نفخ الروح الجزئي عند كمال تصوير النطفة" },
+    { "n": 15, "name_ar": "الغفر",    "aliases": [], "letter_ar": "الراء", "divine_name_ar": "المصوّر", "created_ar": "السماء الخامسة وخانسها والتصوير والحسن والجمال ويوسف", "day_ar": "الجمعة", "notes_ar": "" },
+    { "n": 16, "name_ar": "الزبانى",  "aliases": ["الزبانا"], "letter_ar": "الطاء", "divine_name_ar": "المحصي", "created_ar": "السماء السادسة وخانسها وعيسى والاعتدال", "day_ar": "الأربعاء", "notes_ar": "" },
+    { "n": 17, "name_ar": "الإكليل",  "aliases": [], "letter_ar": "الدال", "divine_name_ar": "المتين", "created_ar": "السماء الدنيا والقمر وآدم والمدّ والجزر", "day_ar": "الاثنين", "notes_ar": "في النسخة الثانية للفصل: الاسم «المبين»" },
+    { "n": 18, "name_ar": "القلب",    "aliases": [], "letter_ar": "التاء", "divine_name_ar": "القابض", "created_ar": "الأثير وما يظهر فيه من ذوات الأذناب والاحتراقات", "day_ar": null, "notes_ar": "" },
+    { "n": 19, "name_ar": "الشولة",   "aliases": [], "letter_ar": "الزاي", "divine_name_ar": "الحي", "created_ar": "ما ظهر في ركن الهواء", "day_ar": null, "notes_ar": "" },
+    { "n": 20, "name_ar": "النعائم",  "aliases": [], "letter_ar": "السين", "divine_name_ar": "المحيي", "created_ar": "ما ظهر في الماء", "day_ar": null, "notes_ar": "" },
+    { "n": 21, "name_ar": "البلدة",   "aliases": [], "letter_ar": "الصاد", "divine_name_ar": "المميت", "created_ar": "التراب (الأرض)", "day_ar": null, "notes_ar": "الأرض أول مخلوق من الأركان؛ محلّ الخلافة والتدبير" },
+    { "n": 22, "name_ar": "سعد الذابح", "aliases": ["الذابح"], "letter_ar": "الظاء", "divine_name_ar": "العزيز", "created_ar": "المعادن", "day_ar": null, "notes_ar": "" },
+    { "n": 23, "name_ar": "سعد بلع",  "aliases": ["بلع"], "letter_ar": "الثاء", "divine_name_ar": "الرزاق", "created_ar": "النبات", "day_ar": null, "notes_ar": "" },
+    { "n": 24, "name_ar": "سعد السعود", "aliases": ["السعود"], "letter_ar": "الذال", "divine_name_ar": "المذل",
+    "divine_name_witness_ar": "المدل", "created_ar": "الحيوان", "day_ar": null, "notes_ar": "الشاهد المطبوع يقرأ «المدل» وهو تصحيف ظاهر لـ«المذل» (مقابل «العزيز» في المنزلة 22). أُبقيت صيغة الشاهد في divine_name_witness_ar للتحقق الحرفي." },
+    { "n": 25, "name_ar": "سعد الأخبية", "aliases": ["الأخبية"], "letter_ar": "الفاء", "divine_name_ar": "القوي", "created_ar": "الملائكة", "day_ar": null, "notes_ar": "" },
+    { "n": 26, "name_ar": "فرغ المقدم", "aliases": ["الفرع المقدم"], "letter_ar": "الباء", "divine_name_ar": "اللطيف", "created_ar": "الجن", "day_ar": null, "notes_ar": "" },
+    { "n": 27, "name_ar": "فرغ المؤخر", "aliases": ["الفرع المؤخر", "المؤخر"], "letter_ar": "الميم", "divine_name_ar": "الجامع", "created_ar": "الإنسان", "day_ar": null, "notes_ar": "" },
+    { "n": 28, "name_ar": "بطن الحوت", "aliases": ["الرشا"], "letter_ar": "الواو", "divine_name_ar": "رفيع الدرجات", "created_ar": "تعيين الرتب والمقامات والمنازل", "day_ar": null, "notes_ar": "آخر المنازل — يعود الدور" }
+  ]
+}

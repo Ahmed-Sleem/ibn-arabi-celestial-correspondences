@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/awrad.schema.json",
+  "meta": {
+    "title": "أوراد الطريقة الأكبرية — سجلّ المصادر والأحزاب",
+    "title_en": "Registry of Akbarian Awrād (litany offices)",
+    "collection_used": {
+      "title_ar": "مجموعة أحزاب وأوراد الشيخ الأكبر محيي الدين محمد بن عربي الحاتمي",
+      "editor_ar": "ضبطها واعتنى بها: الشيخ الدكتور عاصم إبراهيم الكيالي الحسيني الشاذلي الدرقاوي",
+      "compiler_ar": "جمعها: الشيخ خواجة أحمد ضياء الدين أفندي الكمشخانوي",
+      "died_ah": 638,
+      "pages": 365,
+      "scan": "https://archive.org/details/awrad-ibn-arabi",
+      "ocr_text": "https://archive.org/download/awrad-ibn-arabi/awrad-ibn-arabi_djvu.txt",
+      "archive_note": "النسخة المرفوعة على archive.org هي طبعة الكيالي (365 ص). النسخ المطبوعة الأخرى تختلف في ترتيب الملحقات، فالمحتويات أدناه مأخوذة من فهرس هذه الطبعة نفسها (ص365).",
+      "ocr_quality_warning": "OCR هذه النسخة رديء في صلب النصوص (تشويه المتن العربي بنسبة عالية). مواضع العناوين والفهارس موثوقة؛ متون الأوراد تحتاج مقابلة على الصورة (PDF/JP2) قبل الاعتماد عليها في التطبيق."
+    },
+    "verification_policy": {
+      "verified": "ما أُثبت نصًّا في المصدر أو فُهرس في فهرسه",
+      "unverified": "ما يُنسب إلى ابن عربي في كتب أخرى ولم يُقابل على أصل — يُوسم دائمًا",
+      "attribution_caution_ar": "كثير من الأوراد المتداولة باسم «أوراد ابن عربي» هي من جمع الشيوخ اللاحقين (ومنهم الكمشخانوي جامع هذه المجموعة). يجب في التطبيق التمييز بين: (أ) ما هو من ابن عربي نصًّا، (ب) ما جمعه غيره ونسبه إليه، (ج) ما هو من الطريقة الأكبرية عمومًا."
+    }
+  },
+  "categories": [
+    { "id": "weekly",     "name_ar": "الأوراد الأسبوعية", "desc_ar": "ورد لكل يوم من أيام الأسبوع السبعة" },
+    { "id": "nightly",    "name_ar": "أوراد الليالي الأسبوعية", "desc_ar": "ورد لكل ليلة — «الكبريت الأحمر»" },
+    { "id": "ahzab",      "name_ar": "الأحزاب الكبرى", "desc_ar": "حزب الدور الأعلى، اعتصام الدور الأعلى، حزب الشأن، وغيرها" },
+    { "id": "asma",       "name_ar": "الأسماء والدعوات", "desc_ar": "دعوات بالاسم الأعظم، أسماء أربعين، تسبيحات الأنبياء" },
+    { "id": "occasional", "name_ar": "أدعية المناسبات", "desc_ar": "السفر، النوم، دخول البلد، النكاح، المجلس، وغيرها" },
+    { "id": "salawat",    "name_ar": "الصلوات", "desc_ar": "صلوات شريفة مختلفة الأسانيد والنسب" }
+  ],
+  "items": [
+    {
+      "id": "hizb-al-dawr-al-ala",
+      "category": "ahzab",
+      "title_ar": "حزب الدور الأعلى",
+      "attribution": "ابن عربي",
+      "attribution_basis": "منسوب إليه في فهرس المجموعة ص365 («حزب الدور الأعلى للشيخ الأكبر قدّس سرّه»)",
+      "in_toc": true,
+      "verified_text": false,
+      "status": "index_only",
+      "note_ar": "لم يُستخرج متنه بعد؛ مطلوب مقابلته على صورة الصفحات."
+    },
+    {
+      "id": "itisam-al-dawr-al-ala",
+      "category": "ahzab",
+      "title_ar": "اعتصام الدور الأعلى",
+      "attribution": "ابن عربي",
+      "attribution_basis": "فهرس المجموعة ص365",
+      "in_toc": true,
+      "verified_text": false,
+      "status": "index_only",
+      "note_ar": null
+    },
+    {
+      "id": "awrad-asbuyya",
+      "category": "weekly",
+      "title_ar": "الأوراد الأسبوعية — محيي الدين بن عربي",
+      "attribution": "ابن عربي",
+      "attribution_basis": "فهرس المجموعة ص365 («الأوراد الأسبوعية محيي الدين بن عربي»)؛ والنصّ يبدأ ص72–73 بعنوان «الورد الأول» ثم الورد الثاني…",
+      "in_toc": true,
+      "verified_text": false,
+      "status": "text_location_known",
+      "text_locus": "ص72 وما بعدها من طبعة الكيالي",
+      "note_ar": "هذه هي المادة الأساسية لمحاكي الأيام السبعة. المتون في OCR مشوّهة ويجب مقابلتها على الصور."
+    },
+    {
+      "id": "awrad-layali-asbuyya",
+      "category": "nightly",
+      "title_ar": "أوراد الليالي الأسبوعية — المسمّاة «الكبريت الأحمر»",
+      "attribution": "ابن عربي",
+      "attribution_basis": "فهرس المجموعة ص365",
+      "in_toc": true,
+      "verified_text": false,
+      "status": "index_only",
+      "note_ar": "سبعة أوراد لسبع ليالٍ. لم يُستخرج متنها بعد."
+    },
+    {
+      "id": "hizb-dua-jahl-nama",
+      "category": "asma",
+      "title_ar": "حزب دعاء جهل نام — أسماء أربعين لدفع يأجوج ومأجوج",
+      "attribution": "ابن عربي",
+      "attribution_basis": "فهرس المجموعة ص365",
+      "in_toc": true,
+      "verified_text": false,
+      "status": "index_only",
+      "note_ar": null
+    },
+    {
+      "id": "salawat-al-qutb",
+      "category": "salawat",
+      "title_ar": "صلاة القطب لمحيي الدين بن عربي",
+      "attribution": "ابن عربي",
+      "attribution_basis": "فهرس المجموعة ص365",
+      "in_toc": true,
+      "verified_text": false,
+      "status": "index_only",
+      "note_ar": null
+    },
+    {
+      "id": "dua-al-safar",
+      "category": "occasional",
+      "title_ar": "دعاء السفر وما يتصل به (الركوب، البحر، النزول، دخول البلدة والبيت)",
+      "attribution": "الطريقة الأكبرية (جمع الكمشخانوي)",
+      "attribution_basis": "ورد في ص354–355 من المجموعة بصيغة «فإذا ركب فرسًا يقرأ هذا الدعاء»",
+      "in_toc": false,
+      "verified_text": true,
+      "status": "verified_partial",
+      "text_locus": "ص354–355",
+      "note_ar": "أدعية مأثورة عامّة أدرجها الجامع؛ ليست من إنشاء ابن عربي، وتُنسب في التطبيق إلى «الطريقة» لا إليه."
+    },
+    {
+      "id": "dua-maruf-al-karkhi",
+      "category": "occasional",
+      "title_ar": "دعاء معروف الكرخي — «من قرأه كفاه الله الدنيا والآخرة»",
+      "attribution": "معروف الكرخي (نُقل في المجموعة)",
+      "attribution_basis": "ص361 من المجموعة",
+      "in_toc": false,
+      "verified_text": true,
+      "status": "verified_partial",
+      "text_locus": "ص361",
+      "note_ar": null
+    },
+    {
+      "id": "dua-nikah",
+      "category": "occasional",
+      "title_ar": "دعاء خطبة النكاح ووقت الزفاف",
+      "attribution": "الطريقة الأكبرية (جمع الكمشخانوي)",
+      "attribution_basis": "ص360 من المجموعة",
+      "in_toc": false,
+      "verified_text": true,
+      "status": "verified_partial",
+      "text_locus": "ص360",
+      "note_ar": null
+    }
+  ],
+  "gaps": [
+    "متون «الأوراد الأسبوعية» السبعة لم تُستخرج ولم تُقابل — أهمّ فجوة لهذا المشروع.",
+    "متون «أوراد الليالي» (الكبريت الأحمر) غير مستخرجة.",
+    "أحزاب الدور الأعلى / اعتصام الدور الأعلى / جهل نام: عناوين فقط.",
+    "لا توجد في المجموعة إشارة إلى ربط الأوراد بالمنازل الثمانية والعشرين؛ هذا الربط يُستنبط من الفتوحات (الباب 198) لا من الأوراد، ويجب أن يُوسم في التطبيق كـ«استنتاج» لا «نصّ»."
+  ]
+}

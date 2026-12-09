@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences/schema/mansions.schema.json",
+  "title": "المنازل الثمانية والعشرون / The 28 lunar mansions",
+  "description": "One row per mansion, binding a divine Name, a created thing and an Arabic letter. Source: Futūḥāt II.390–392.",
+  "type": "object",
+  "required": ["meta", "mansions"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["primary_source", "reading_of_the_table"],
+      "properties": {
+        "title": { "type": "string" },
+        "title_en": { "type": "string" },
+        "primary_source": {
+          "type": "object",
+          "required": ["work", "chapter", "locus"],
+          "properties": {
+            "work": { "type": "string" },
+            "chapter": { "type": "integer" },
+            "locus": { "type": "string" },
+            "edition_used": { "type": "string" },
+            "url": { "type": "string" }
+          }
+        },
+        "reading_of_the_table": { "type": "object" },
+        "second_witness": { "type": "object" }
+      }
+    },
+    "mansions": {
+      "type": "array",
+      "minItems": 28,
+      "maxItems": 28,
+      "items": {
+        "type": "object",
+        "required": ["n", "name_ar", "aliases", "letter_ar", "divine_name_ar", "created_ar", "day_ar"],
+        "additionalProperties": false,
+        "properties": {
+          "n": { "type": "integer", "minimum": 1, "maximum": 28 },
+          "name_ar": { "type": "string", "minLength": 2 },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "letter_ar": { "type": "string", "minLength": 2 },
+          "divine_name_ar": { "type": "string", "minLength": 2 },
+          "divine_name_witness_ar": { "type": "string" },
+          "created_ar": { "type": "string", "minLength": 2 },
+          "day_ar": { "type": ["string", "null"], "enum": ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", null] },
+          "notes_ar": { "type": "string" }
+        }
+      }
+    }
+  }
+}

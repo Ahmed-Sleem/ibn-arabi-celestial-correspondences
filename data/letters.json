@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema/letters.schema.json",
+  "meta": {
+    "title": "توجّهات الحروف عند ابن عربي — الباب الثاني من الفتوحات المكية",
+    "title_en": "The Letters' Orientations (tawajjuḥāt al-ḥurūf) — Futūḥāt, Chapter 2",
+    "primary_source": {
+      "work": "الفتوحات المكية",
+      "chapter": 2,
+      "chapter_title_ar": "في معرفة مراتب الحروف والحركات من العالم وما لها من الأسماء الحسنى",
+      "locus": "ج1 ص112–127 تقريبًا (OpenITI JK_009237, lines 2552–4800)",
+      "url": "https://github.com/OpenITI/RELEASE/blob/master/data/0638IbnCarabi/0638IbnCarabi.FutuhatMakkiyya/0638IbnCarabi.FutuhatMakkiyya.JK009237-ara1"
+    },
+    "why_29_letters": "ابن عربي يعدّ الحروف 29 لا 28: يفصل الهمزة عن الألف، فيكون «الألف» حرفًا للذات و«الهمزة» حرفًا للعالم. القاعدة الأصعبية: الألف أول الحروف خطًّا والهمزة أولها لفظًا (ج1 ص100).",
+    "fields_meaning": {
+      "world_ar": "العالم الذي ينتمي إليه الحرف: الملك / الملكوت / الجبروت / العظمة / الشهادة",
+      "makhraj_ar": "مخرج الحرف من مخارج الحلق واللسان والشفتين",
+      "rank_ar": "رتبة الحرف في سلّم الأولياء-الحروف: عالم، أو خاصة، أو خاصة الخاصة، أو خلاصة خاصة الخاصة",
+      "element_ar": "عنصره: النار / الهواء / الماء / التراب، والأقلّ منه",
+      "nature_ar": "طبعه: حرارة/برودة/رطوبة/يبوسة",
+      "falak_ar": "الفلك الذي ينتسب إليه الحرف (غالبًا «الفلك الثاني» أو «الأول» في هذا الباب)",
+      "movement_ar": "حركته: مستقيمة / معوّجة / ممتزجة",
+      "sphere_ar": "ظهور سلطانه: في أيّ عالم يظهر أثره",
+      "perfection_ar": "خالص/ممتزج — كامل/ناقص — مفرد/مثنى — مؤنس/موحش"
+    },
+    "note_on_completeness": "هذا الملف يلتقط الحقول التي وردت صريحة في نصّ الباب 2 لكل حرف. الحقول التي لم ترد للحرف تُركت فارغة (null) عمدًا ولم تُستنبط. النصّ الكامل لكل حرف محفوظ في sources/futuhat/futuhat-ch02-letters.md."
+  },
+  "letters": [
+    { "order": 1,  "letter_ar": "الألف",  "letter_latin": "alif",  "name_ar": "ألف الذات",        "world_ar": null, "element_ar": null, "nature_ar": null, "rank_ar": null, "mansion_hint_ar": null, "note_ar": "حرف الذات؛ لا يقبل التركيب؛ «حرف تأبيد تضمنت الأزل»" },
+    { "order": 2,  "letter_ar": "الهمزة", "letter_latin": "hamza", "name_ar": "همزة القطع والوصل", "world_ar": "العظمة (عالم الجبروت عند أبي طالب المكي)", "element_ar": null, "nature_ar": null, "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "الشرطان", "note_ar": "«فهي الدهر»؛ أول الحروف لفظًا؛ تقطع وتصل" },
+    { "order": 3,  "letter_ar": "الهاء",  "letter_latin": "ha",    "name_ar": "هاء الهوية",       "world_ar": "العظمة", "element_ar": null, "nature_ar": null, "rank_ar": "خاصة", "mansion_hint_ar": "البطين", "note_ar": "هاء الكنايات؛ من عالم الملك والجبروت" },
+    { "order": 4,  "letter_ar": "العين",  "letter_latin": "ayn",   "name_ar": "عين العيون",       "world_ar": "الملكوت", "element_ar": null, "nature_ar": "الحرارة والرطوبة", "rank_ar": null, "mansion_hint_ar": "الثريا", "note_ar": "حقيقة الإيجاد؛ من عالم الشهادة والجبروت" },
+    { "order": 5,  "letter_ar": "الحاء",  "letter_latin": "ha2",   "name_ar": "حاء الحواميم",     "world_ar": "الملكوت (وقيل: امتزاج الجبروت الأعظم بالملكوت)", "element_ar": "الماء", "nature_ar": "البرودة والرطوبة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "الدبران", "note_ar": "من عالم الغيب؛ «حروف الأعراق»؛ خالص غير ممتزج؛ كامل؛ حركته معوّجة" },
+    { "order": 6,  "letter_ar": "الغين",  "letter_latin": "ghayn", "name_ar": "غين الغيب",        "world_ar": "الملكوت", "element_ar": "الماء", "nature_ar": "البرودة والرطوبة", "rank_ar": "خالص كامل", "mansion_hint_ar": "الهقعة", "note_ar": "«الغين مثل العين في أحواله»؛ فيها أسرار التجلي الأقهر" },
+    { "order": 7,  "letter_ar": "الخاء",  "letter_latin": "kha",   "name_ar": "خاء الخفاء",       "world_ar": "الملكوت", "element_ar": "الهواء", "nature_ar": null, "rank_ar": "ممتزج كامل", "mansion_hint_ar": "الهنعة", "note_ar": "غلبة التخلّق بأوصاف الحق" },
+    { "order": 8,  "letter_ar": "القاف",  "letter_latin": "qaf",   "name_ar": "قاف القدرة",       "world_ar": "ممتزج بين الجبروت الوسط والملكوت", "element_ar": "الماء والنار", "nature_ar": null, "rank_ar": "ممتزج", "mansion_hint_ar": "الذراع", "note_ar": "سرّ كماله في رأسه؛ القاف سرّ الجبل المحيط" },
+    { "order": 9,  "letter_ar": "الكاف",  "letter_latin": "kaf",   "name_ar": "كاف الكفاية",      "world_ar": "ممتزج (جبروت/ملكوت)", "element_ar": "النار", "nature_ar": "الحرارة واليبوسة", "rank_ar": "ممتزج", "mansion_hint_ar": "النثرة", "note_ar": "الفلك الثاني في بعض النسخ؛ «كاف الرجاء»" },
+    { "order": 10, "letter_ar": "الضاد",  "letter_latin": "dad",   "name_ar": "ضاد الضرورة",      "world_ar": "الجبروت الوسط", "element_ar": "الماء", "nature_ar": "البرودة والرطوبة", "rank_ar": "ممتزج", "mansion_hint_ar": "الصرفة", "note_ar": "«في الضاد سرّ لو أبوح بذكره لرأيت سرّ الله في جبروته»" },
+    { "order": 11, "letter_ar": "الجيم",  "letter_latin": "jim",   "name_ar": "جيم الجمال",       "world_ar": "الجبروت الوسط", "element_ar": "التراب", "nature_ar": "البرودة والحرارة واليبوسة", "rank_ar": "ممتزج كامل", "mansion_hint_ar": "الطرف", "note_ar": "«الجيم يرفع من يريد وصاله»؛ من العامّة في تقسيم آخر" },
+    { "order": 12, "letter_ar": "الشين",  "letter_latin": "shin",  "name_ar": "شين الشهود",       "world_ar": "الجبروت الوسط", "element_ar": "الماء", "nature_ar": "بارد", "rank_ar": "ممتزج", "mansion_hint_ar": "الجبهة", "note_ar": "«في الشين سبعة أسرار»؛ منها ظهور الحضرة في عالم الشهادة" },
+    { "order": 13, "letter_ar": "الياء",  "letter_latin": "ya",    "name_ar": "ياء الرسالة",      "world_ar": "عالم يشبه عالمنا (لا يدخل ولا يخرج)", "element_ar": "النار", "nature_ar": null, "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "الزبرة", "note_ar": "«ياء الرسالة حرف في الثرى ظهرا»؛ حرف السماء الأولى/السبت" },
+    { "order": 14, "letter_ar": "اللام",  "letter_latin": "lam",   "name_ar": "لام الأزل",        "world_ar": "الجبروت الوسط", "element_ar": "النار (والأقل التراب)", "nature_ar": "الحرارة والبرودة واليبوسة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "العوّاء", "note_ar": "«اللام للأزل السني الأقدس»؛ حرف السماء الثالثة/الثلاثاء" },
+    { "order": 15, "letter_ar": "الراء",  "letter_latin": "ra",    "name_ar": "راء المحبة",       "world_ar": "الجبروت الوسط", "element_ar": "النار", "nature_ar": "الحرارة واليبوسة", "rank_ar": "ممتزج", "mansion_hint_ar": "الغفر", "note_ar": "«راء المحبة في مقام وصاله»؛ حرف السماء الخامسة/الجمعة" },
+    { "order": 16, "letter_ar": "النون",  "letter_latin": "nun",   "name_ar": "نون الوجود",       "world_ar": "الملك والجبروت", "element_ar": "التراب", "nature_ar": "البرودة واليبوسة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "السماك", "note_ar": "«نون الوجود تدل نقطة ذاتها»؛ حرف السماء الرابعة/الأحد" },
+    { "order": 17, "letter_ar": "الطاء",  "letter_latin": "ta",    "name_ar": "طاء الطهارة",      "world_ar": "الجبروت الوسط (ممتزج بالملكوت)", "element_ar": "الماء", "nature_ar": "البرودة والرطوبة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "الزبانى", "note_ar": "«في الطاء خمسة أسرار مخبأة»؛ حرف السماء السادسة/الأربعاء" },
+    { "order": 18, "letter_ar": "الدال",  "letter_latin": "dal",   "name_ar": "دال الدنوّ",       "world_ar": "الجبروت الوسط", "element_ar": "التراب", "nature_ar": "البرودة واليبوسة", "rank_ar": "خاصة", "mansion_hint_ar": "الإكليل", "note_ar": "«الدال من عالم الكون الذي انتقلا عن الكيان»؛ حرف السماء الدنيا/الاثنين" },
+    { "order": 19, "letter_ar": "التاء",  "letter_latin": "ta2",   "name_ar": "تاء التلوين",      "world_ar": "الجبروت الوسط", "element_ar": "التراب", "nature_ar": "البرودة واليبوسة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "القلب", "note_ar": "«التاء يظهر أحيانًا ويستتر»" },
+    { "order": 20, "letter_ar": "الصاد",  "letter_latin": "sad",   "name_ar": "صاد الصفاء",       "world_ar": "الجبروت الوسط (ممتزج)", "element_ar": "الهواء", "nature_ar": "الحرارة والرطوبة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "البلدة", "note_ar": "«في الصاد نور لقلب بات يرقبه»؛ حرف سماء التراب/المميت" },
+    { "order": 21, "letter_ar": "الزاي",  "letter_latin": "zay",   "name_ar": "زاي الزلفى",       "world_ar": "الجبروت الوسط", "element_ar": "النار", "nature_ar": "الحرارة واليبوسة", "rank_ar": "خاصة", "mansion_hint_ar": "الشولة", "note_ar": "«في الزاي سرّ إذا حققت معناه»" },
+    { "order": 22, "letter_ar": "السين",  "letter_latin": "sin",   "name_ar": "سين السرّ",        "world_ar": "الجبروت الوسط", "element_ar": "النار", "nature_ar": "الحرارة واليبوسة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "النعائم", "note_ar": "«في السين أسرار الوجود الأربع»" },
+    { "order": 23, "letter_ar": "الظاء",  "letter_latin": "za",    "name_ar": "ظاء الظهور",       "world_ar": "الجبروت الوسط (ممتزج)", "element_ar": "الماء (والأقل…)", "nature_ar": null, "rank_ar": "ممتزج", "mansion_hint_ar": "سعد الذابح", "note_ar": "«في الظاء ستة أسرار مكتتمة»" },
+    { "order": 24, "letter_ar": "الذال",  "letter_latin": "dhal",  "name_ar": "ذال الذكر",        "world_ar": "الجبروت الوسط", "element_ar": "الهواء", "nature_ar": "الحرارة والرطوبة", "rank_ar": "خاصة", "mansion_hint_ar": "سعد السعود", "note_ar": "«الذال ينزل أحيانًا على جسدي»" },
+    { "order": 25, "letter_ar": "الثاء",  "letter_latin": "tha",   "name_ar": "ثاء الثبات",       "world_ar": "الجبروت الوسط", "element_ar": "التراب", "nature_ar": "البرودة واليبوسة", "rank_ar": "ممتزج", "mansion_hint_ar": "سعد بلع", "note_ar": "«الثاء ذاتية الأوصاف عالية»" },
+    { "order": 26, "letter_ar": "الفاء",  "letter_latin": "fa",    "name_ar": "فاء الفتح",        "world_ar": "ممتزج بين الشهادة والجبروت الوسط", "element_ar": "الماء (والأقل…)", "nature_ar": "الحرارة والبرودة والرطوبة", "rank_ar": "ممتزج", "mansion_hint_ar": "سعد الأخبية", "note_ar": "«الفاء من عالم التحقيق»؛ لها مع الياء مزج في الوجود" },
+    { "order": 27, "letter_ar": "الباء",  "letter_latin": "ba",    "name_ar": "باء البقاء",       "world_ar": "الملك والشهادة", "element_ar": "النار", "nature_ar": "الحرارة واليبوسة", "rank_ar": "خلاصة خاصة الخاصة", "mansion_hint_ar": "فرغ المقدم", "note_ar": "«الباء للعارف الشبلي معتبر»؛ نقطتها للقلب" },
+    { "order": 28, "letter_ar": "الميم",  "letter_latin": "mim",   "name_ar": "ميم الملك",        "world_ar": "الملك والشهادة", "element_ar": "التراب", "nature_ar": "البرودة واليبوسة", "rank_ar": "خاصة", "mansion_hint_ar": "فرغ المؤخر", "note_ar": "«الميم كالنون إن حققت سرهما... والنون للحق والميم الكريمة لي»" },
+    { "order": 29, "letter_ar": "الواو",  "letter_latin": "waw",   "name_ar": "واو الوصل",        "world_ar": "الملك والشهادة", "element_ar": "الهواء", "nature_ar": "الحرارة والرطوبة", "rank_ar": "خاصة الخاصة", "mansion_hint_ar": "بطن الحوت", "note_ar": "«واو إياك أقدس»؛ سرّ مسدّس؛ تخرج من الشفتين — آخر مخارج الحروف" }
+  ]
+}

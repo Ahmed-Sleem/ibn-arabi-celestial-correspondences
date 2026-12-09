@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences/schema/letters.schema.json",
+  "title": "الحروف التسعة والعشرون / The 29 letters",
+  "description": "One row per letter. Alif and hamza are counted separately, so the set is 29, not 28. Source: Futūḥāt ch. 2 (I.100–127).",
+  "type": "object",
+  "required": ["meta", "letters"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["primary_source", "why_29_letters"],
+      "properties": {
+        "title": { "type": "string" },
+        "title_en": { "type": "string" },
+        "primary_source": { "type": "object" },
+        "why_29_letters": { "type": "string" },
+        "fields_meaning": { "type": "object" },
+        "note_on_completeness": { "type": "string" }
+      }
+    },
+    "letters": {
+      "type": "array",
+      "minItems": 29,
+      "maxItems": 29,
+      "items": {
+        "type": "object",
+        "required": ["order", "letter_ar", "letter_latin", "name_ar"],
+        "properties": {
+          "order": { "type": "integer", "minimum": 1, "maximum": 29 },
+          "letter_ar": { "type": "string", "minLength": 2 },
+          "letter_latin": { "type": "string" },
+          "name_ar": { "type": "string" },
+          "world_ar": { "type": ["string", "null"] },
+          "makhraj_ar": { "type": ["string", "null"] },
+          "number_ar": { "type": ["string", "null"] },
+          "basait_ar": { "type": ["string", "null"] },
+          "falak_ar": { "type": ["string", "null"] },
+          "sunna_ar": { "type": ["string", "null"] },
+          "rank_ar": { "type": ["string", "null"] },
+          "sphere_ar": { "type": ["string", "null"] },
+          "nature_ar": { "type": ["string", "null"] },
+          "element_ar": { "type": ["string", "null"] },
+          "movement_ar": { "type": ["string", "null"] },
+          "perfection_ar": { "type": ["string", "null"] },
+          "mansion_hint_ar": { "type": ["string", "null"] },
+          "note_ar": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
