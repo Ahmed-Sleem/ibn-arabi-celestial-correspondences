@@ -7,6 +7,34 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
+## Session 2 — 2026-12-09
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-122 | No single document answered "do we have everything" | `docs/STATUS.md` — per-register completeness matrix |
+| G-123 | README carried the full front-matter | README → URL only; content preserved verbatim in `docs/PROJECT-OVERVIEW.md` |
+
+### Withdrawn — I reported these in error
+
+| ID | Claimed | Reality |
+|---|---|---|
+| G-119 | `*_witness_ar` fields had been dropped from the data | **false** — present in the committed data |
+| G-120 | Mansion 24's printed typo was no longer stored | **false** — `"المدل"` is present |
+| G-121 | Monday's المتين/المبين conflict had been dropped | **false** — present in `conflicts[]` |
+
+The confusion came from a corrupted working copy plus my own draft rewrite of the
+verifier, which dropped 6 checks. Baseline re-checked out; 253 checks pass.
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-124 | The provenance check falls back to the canonical spelling when a witness field is missing, so a genuinely dropped witness field would still pass. | MEDIUM | Fix by requiring the witness field whenever the canonical form is absent from the extract — and assert the expected check count, since the first attempt at this silently dropped 6 checks. |
+| G-125 | Nothing checks that `conflicts[]` covers the conflicts the docs name. | LOW | Doc↔data consistency check. |
+| G-126 | `data/heavens.json` has no witness-spelling fields. | LOW | Its read comes from a table, not prose; inspect the table for odd spellings first. |
+
 ## Session 1 — 2026-12-09
 
 ### Closed this session

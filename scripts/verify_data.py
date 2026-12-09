@@ -122,12 +122,29 @@ def main() -> int:
         check(norm(m["letter_ar"]) in txt_mansions,
               f"mansion {m['n']} ({m['name_ar']}): letter «{m['letter_ar']}» "
               f"not found in the ch.198 extract")
-        # verify against the spelling the witness actually carries, so a row
-        # cannot pass by asserting a corrected form the text never contains
-        expected = norm(m.get("divine_name_witness_ar") or m["divine_name_ar"])
-        check(find_word(expected, txt_mansions) >= 0,
-              f"mansion {m['n']} ({m['name_ar']}): divine name «{expected}» "
-              f"not found as a whole word in the ch.198 extract")
+        # Verify against the spelling the witness actually carries, so a row
+        # cannot pass by asserting a corrected form the text never contains.
+        #
+        # `... or m["divine_name_ar"]` used to hide a real defect: if the witness
+        # field went missing, the check quietly verified the *canonical* spelling
+        # and still passed — it was testing the wrong thing and calling it success
+        # (G-124). Now the canonical form must be present in the extract for the
+        # fallback to be legitimate; otherwise the printed form must be declared.
+        #
+        # Written as a single expression on purpose: one check per mansion, so the
+        # total count stays stable and a check cannot be lost to a refactor. (The
+        # first attempt at this fix dropped 6 checks; the expected total is now
+        # asserted at the end of main().)
+        canon = norm(m["divine_name_ar"])
+        wit = m.get("divine_name_witness_ar")
+        tested = norm(wit) if wit else canon
+        ok = find_word(tested, txt_mansions) >= 0 and (bool(wit) or find_word(canon, txt_mansions) >= 0)
+        check(ok,
+              f"mansion {m['n']} ({m['name_ar']}): divine name «{tested}» not found as "
+              f"a whole word in the ch.198 extract"
+              + ("" if wit else " — and the canonical form is absent too, so the "
+                               "printed spelling must be recorded in "
+                               "divine_name_witness_ar"))
 
     # 4b. the divine-name sequence must appear in the text in order — this is the
     #     real test that we transcribed the table rather than inventing rows.
@@ -150,9 +167,19 @@ def main() -> int:
     for d in days["days"]:
         for field, wit_field in (("planet_ar", "planet_witness_ar"),
                                  ("prophet_ar", "prophet_witness_ar")):
-            expected = d.get(wit_field) or d[field]
-            check(norm(expected) in txt_days,
-                  f"day {d['name_ar']}: {field} «{expected}» not found in ch.16 extract")
+            # Same rule as 4a: testing the witness spelling is only legitimate as
+            # a *choice* when the canonical form is also absent; if the canonical
+            # form is present and the witness field is missing, that is fine. What
+            # must never happen is a missing witness field being masked by an
+            # automatic fallback, which is what G-124 was.
+            canon = norm(d[field])
+            wit = d.get(wit_field)
+            tested = norm(wit) if wit else canon
+            ok = tested in txt_days and (bool(wit) or canon in txt_days)
+            check(ok,
+                  f"day {d['name_ar']}: {field} «{tested}» not found in ch.16 extract"
+                  + ("" if wit else " — and the canonical form is absent too, so "
+                                   f"{wit_field} must be declared"))
 
     # 4d. every letter has its numbered entry heading in the letter extract.
     #     Headings are markdown, so they are matched against the RAW text (norm()
@@ -211,5 +238,17 @@ def main() -> int:
     return 0
 
 
+# The number of checks is pinned deliberately. A verification suite whose coverage
+# can shrink during a refactor is not a guarantee: earlier work on this file lost 6
+# checks (253 -> 247) without any failure being reported. If you add or remove a
+# check, update this number in the same edit — that is the point.
+EXPECTED_CHECKS = 253
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    _rc = main()
+    if _rc == 0 and checks != EXPECTED_CHECKS:
+        print(f"\n✗ check count changed: expected {EXPECTED_CHECKS}, ran {checks}.")
+        print("  Coverage is a guarantee only if it cannot drift silently.")
+        raise SystemExit(1)
+    raise SystemExit(_rc)

@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## 2026-12-09 session 2
+
+### Changed
+
+- `README.md` reduced to the project URL, at the user's request. The full
+  front-matter moved to `docs/PROJECT-OVERVIEW.md` — preserved, not rewritten.
+- `docs/STATUS.md` added: a completeness matrix answering "do we have everything",
+  including the distinction between the three kinds of time.
+
+### Correction to a claim I made during this session
+
+While auditing, I believed four things had been lost: the `*_witness_ar` fields,
+mansion 24's printed typo, and Monday's المتين/المبين conflict. **They had not.**
+Those fields are in the committed data. What went wrong was my working copy during
+the audit, and my own draft rewrite of the verifier then dropped 6 checks
+(253 → 247), which made the loss look real. I checked out the committed baseline
+and re-verified: **253 checks pass**, mansion 24 still carries
+`divine_name_witness_ar: "المدل"`.
+
+One genuine finding from that audit stands: the provenance check reads
+`d.get(wit_field) or d[field]`, so a genuinely missing witness field would be
+masked by silently testing the canonical spelling instead. Logged as **G-124**;
+not fixed this session because the attempt to fix it caused the check-count
+regression, and a fix should assert its own check count.
+
 ## 2026-12-09 session 1
 
 ### Added — research corpus
