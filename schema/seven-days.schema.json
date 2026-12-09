@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences/schema/seven-days.schema.json",
+  "title": "الأيام السبعة / The seven days",
+  "description": "One row per day, binding a planet, a heaven, a divine Name, a prophet, a clime, a letter and a mansion. Sources: Futūḥāt I.155, I.208, II.390.",
+  "type": "object",
+  "required": ["meta", "days", "planetary_hours"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["primary_sources", "conventions"],
+      "properties": {
+        "primary_sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "work", "locus"],
+            "properties": {
+              "id": { "type": "string" },
+              "work": { "type": "string" },
+              "locus": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "conventions": { "type": "object" },
+        "method_note": { "type": "string" },
+        "title": { "type": "string" },
+        "title_en": { "type": "string" }
+      }
+    },
+    "days": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["index", "id", "name_ar", "planet_ar", "heaven", "divine_name_ar",
+                     "prophet_ar", "clime", "letter_ar", "mansion_ar", "sciences_ar", "sources"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "id": { "type": "string" },
+          "name_ar": { "type": "string" },
+          "name_en": { "type": "string" },
+          "translit": { "type": "string" },
+          "also_ar": { "type": "string" },
+          "planet_ar": { "type": "string" },
+          "planet_en": { "type": "string" },
+          "planet_alias_ar": { "type": "string" },
+          "planet_witness_ar": { "type": "string" },
+          "heaven": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "heaven_note": { "type": "string" },
+          "divine_name_ar": { "type": "string" },
+          "divine_name_en": { "type": "string" },
+          "attribute_ar": { "type": "string" },
+          "prophet_ar": { "type": "string" },
+          "prophet_en": { "type": "string" },
+          "prophet_witness_ar": { "type": "string" },
+          "clime": { "type": "integer", "minimum": 1, "maximum": 7 },
+          "angel_of_clime_note": { "type": "string" },
+          "letter_ar": { "type": "string" },
+          "mansion_ar": { "type": "string" },
+          "mansion_n": { "type": "integer", "minimum": 1, "maximum": 28 },
+          "ruling_principle_ar": { "type": "string" },
+          "sciences_ar": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "sources": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["field", "values", "resolution"],
+              "properties": {
+                "field": { "type": "string" },
+                "values": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+                "resolution": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "planetary_hours": {
+      "type": "object",
+      "required": ["status", "note_ar", "citation", "implementation_rule"],
+      "properties": {
+        "status": { "type": "string", "const": "NOT_ATTRIBUTED_TO_IBN_ARABI" },
+        "note_ar": { "type": "string" },
+        "citation": { "type": "string" },
+        "implementation_rule": { "type": "string" }
+      }
+    }
+  }
+}

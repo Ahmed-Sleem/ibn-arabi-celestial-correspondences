@@ -1,0 +1,38 @@
+# Continuous verification. The research data is only trustworthy if the corpus it
+# is checked against is present, so the witness is fetched (and cached) first.
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Cache the 17 MB public-domain witness between runs.
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: .corpus-cache
+          key: openiti-futuhat-jk009237-cc2782fd
+
+      - name: Install dev dependency
+        run: python -m pip install --quiet -r requirements-dev.txt
+
+      - name: Fetch corpus
+        run: ./scripts/fetch_corpus.sh
+
+      - name: Verify
+        run: ./scripts/verify.sh

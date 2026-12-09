@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences/schema/awrad.schema.json",
+  "title": "سجلّ الأوراد / Awrād registry",
+  "description": "Every item must carry its attribution and the basis for it, because the source volume mixes Ibn ʿArabī's own texts with later accretions.",
+  "type": "object",
+  "required": ["meta", "categories", "items", "gaps"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["collection_used", "verification_policy"],
+      "properties": {
+        "title": { "type": "string" },
+        "title_en": { "type": "string" },
+        "collection_used": { "type": "object" },
+        "verification_policy": { "type": "object" }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name_ar", "desc_ar"],
+        "properties": {
+          "id": { "type": "string" },
+          "name_ar": { "type": "string" },
+          "desc_ar": { "type": "string" }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "title_ar", "attribution", "attribution_basis", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "category": { "type": "string" },
+          "title_ar": { "type": "string" },
+          "attribution": { "type": "string" },
+          "attribution_basis": { "type": "string" },
+          "in_toc": { "type": "boolean" },
+          "verified_text": { "type": "boolean" },
+          "status": { "enum": ["index_only", "text_location_known", "verified_partial", "verified_text", "transcribed"] },
+          "text_locus": { "type": "string" },
+          "note_ar": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "gaps": { "type": "array", "items": { "type": "string" } }
+  }
+}
