@@ -130,6 +130,22 @@ else
   note "node not installed — page smoke test NOT run"
 fi
 
+# ---- 4e. orbital mechanics -------------------------------------------------
+# The chart's positions are a claim about the world, so they are tested the way
+# the hours are: against Kepler's equation, the third law, and the calendar's own
+# equinoxes. A wrong distance is not a cosmetic bug.
+stage "4e. orbital mechanics"
+if command -v node >/dev/null 2>&1; then
+  if node tests/sim.test.mjs >/tmp/sim.log 2>&1; then
+    ok "$(grep -oE '[0-9]+ orbital mechanics checks' /tmp/sim.log) passed"
+  else
+    bad "orbital mechanics tests failed:"
+    sed 's/^/      /' /tmp/sim.log
+  fi
+else
+  note "node not installed — orbital mechanics tests NOT run"
+fi
+
 # ---- 5. secret scan --------------------------------------------------------
 stage "5. secret scan"
 # Look for credential-shaped strings in tracked-ish files. Deliberately simple:

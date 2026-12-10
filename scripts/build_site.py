@@ -28,17 +28,30 @@ DAY_FIELDS = ("index", "id", "name_ar", "name_en", "translit", "planet_ar", "pla
               "mansion_n", "ruling_principle_ar", "sciences_ar")
 MANSION_FIELDS = ("n", "name_ar", "letter_ar", "divine_name_ar", "created_ar", "day_ar")
 LETTER_FIELDS = ("order", "letter_ar", "name_ar", "world_ar", "element_ar", "rank_ar")
+# The simulator needs the orbital elements and the heaven/Name/prophet row for
+# every body it draws. Both are passed through whole rather than field by field:
+# the elements object is the thing tests/sim.test.mjs checks, and silently
+# dropping a key here is exactly the kind of drift that makes a chart lie.
+PLANET_FIELDS = ("id", "name_ar", "name_en", "kind", "frame", "elements",
+                 "jpl_rates_per_century", "physical", "correspondence", "note_ar")
+HEAVEN_FIELDS = ("heaven_from_earth", "name_ar", "planet_ar", "divine_name_ar",
+                 "prophet_ar", "day_ar", "mansion_ar", "mansion_n", "letter_ar",
+                 "special_ar")
 
 
 def payload() -> dict:
     days = json.loads((DATA / "seven-days.json").read_text(encoding="utf-8"))
     mans = json.loads((DATA / "lunar-mansions.json").read_text(encoding="utf-8"))
     lets = json.loads((DATA / "letters.json").read_text(encoding="utf-8"))
+    heav = json.loads((DATA / "heavens.json").read_text(encoding="utf-8"))
+    plts = json.loads((DATA / "planets.json").read_text(encoding="utf-8"))
     return {
         "build": "2026-12-09",
         "days": [{k: d.get(k) for k in DAY_FIELDS} for d in days["days"]],
         "mansions": [{k: m.get(k) for k in MANSION_FIELDS} for m in mans["mansions"]],
         "letters": [{k: l.get(k) for k in LETTER_FIELDS} for l in lets["letters"]],
+        "heavens": [{k: h.get(k) for k in HEAVEN_FIELDS} for h in heav["heavens"]],
+        "planets": [{k: p.get(k) for k in PLANET_FIELDS} for p in plts["planets"]],
     }
 
 

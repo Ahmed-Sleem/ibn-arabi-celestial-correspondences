@@ -7,6 +7,27 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
+## Session 5 — 2026-12-09
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-135 | No date/time scrubber; "now" only. | `simTime` is the single source of truth; Play/Pause, a 1 s–1 yr speed slider, and a Now button; the hour, the mansion and every position recompute from it. |
+| G-138 | The page had no solar system at all — astronomy was a Moon longitude and a sunrise. | Nine planets, the Moon and Pluto from JPL/Standish Keplerian elements (`data/planets.json`); 78 orbital checks in `tests/sim.test.mjs`. |
+| G-139 | No physical data existed for any body. | `data/planets.json`: radius, mass, axial tilt, rotation for all 11; `schema/planets.schema.json`; 74 new checks in `verify_data.py` (253 → 327). |
+| G-140 | Nothing connected a planet to its heaven, Name, prophet and day. | `correspondence` in `planets.json` is checked against `heavens.json` and `seven-days.json` by `verify_data.py` §6c–6d, so a misassigned heaven cannot pass. |
+| G-141 | The three defects found in the rejected engine were only described in a document. | Each is now a test: inclination as a plane tilt, mean anomaly from the elements, and a stated epoch (J2000.0) — `tests/sim.test.mjs` §2, §4, §5. |
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-142 | Gany­mede, Titan's siblings, Triton, Charon, the dwarf planets and both belts are absent. | MEDIUM | Deliberate: 11 bodies first, each with checked elements. Adding a moon means adding its elements to `planets.json` and a check — not pasting a number into JS. |
+| G-143 | The chart is a flat ecliptic projection. | MEDIUM | Disclosed in the UI (`simCaveat`), not hidden. A tilted 3D view is a renderer question, and the renderer is the part still blocked on the licence (G-144). |
+| G-144 | **`solarcg/SolarSys` has no licence file,** so none of its code may be used. | **HIGH** | `docs/PALE-DOTS-STUDY.md`. Nothing of theirs is in this repository. The astronomy and the chart here are ours. |
+| G-145 | Body sizes on the chart are logarithmic, distances linear. | LOW | Stated in `simCaveat`. Any true-scale chart is a blank page with dots. |
+
 ## Session 3 — 2026-12-09
 
 ### Closed
