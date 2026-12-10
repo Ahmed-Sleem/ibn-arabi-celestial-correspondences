@@ -1,10 +1,16 @@
 # Deploys site/ to GitHub Pages.
 #
-# `enablement: true` matters: the repository's Pages site had never been created,
-# and the REST endpoint for creating it is not reachable with the token used here
-# (403 "Resource not accessible by integration"). The Actions token, however, may
-# enable Pages itself — so the first run of this workflow both creates the site and
-# publishes it.
+# PREREQUISITE, one click, once: Settings → Pages → Build and deployment →
+# Source: "GitHub Actions".
+#
+# Why it cannot be automated from here: creating the Pages site needs either a
+# personal token with `pages: write` on the *repository administration* API, or an
+# App installation permitted to administer Pages. The token used in this session is
+# an App installation token whose scope list is empty, so
+#   POST /repos/{owner}/{repo}/pages
+# returns 403 "Resource not accessible by integration", and
+# actions/configure-pages's `enablement: true` fails for the same reason.
+# Everything else in this workflow is standard and works unattended.
 name: deploy-pages
 
 on:
@@ -27,22 +33,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Regenerate site payload from data/
+      - name: Site payload matches data/
         run: python3 scripts/build_site.py --check
 
       - name: Astronomy tests
         run: node tests/astro.test.mjs
 
+      - name: Page smoke test
+        run: node tests/page.test.mjs
+
+      # Not `enablement: true`: enabling Pages needs admin rights this workflow does
+      # not have, and a step that fails on a permission it cannot obtain is worse
+      # than a step that says what is missing. Run this *after* the one-click setup.
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        id: pages
+        continue-on-error: true
+
+      - name: Explain if Pages is not enabled
+        if: steps.pages.outcome == 'failure'
+        run: |
+          echo "::warning::GitHub Pages is not enabled for this repository."
+          echo "Open Settings → Pages and set Source to 'GitHub Actions', then re-run this workflow."
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outcome == 'success'
         with:
           path: site
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages_ready != 'false'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
