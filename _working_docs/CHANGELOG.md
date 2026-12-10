@@ -1,5 +1,58 @@
 # CHANGELOG
 
+## 2026-12-09 session 3
+
+### Added — the app
+
+- `site/index.html` — the whole simulator in one self-contained file: no framework,
+  no build step, no runtime network. Live day, planet, divine Name, prophet, letter,
+  mansion and sciences; a 28-mansion wheel and a 7-day wheel, both clickable; a
+  planetary-hour panel from real sunrise/sunset; bilingual AR/EN with an RTL switch.
+- `scripts/build_site.py` — regenerates the inlined payload from `data/`, with a
+  `--check` mode so the page cannot drift from the verified rows.
+- `docs/STATIC-APP.md` — why the page is shaped this way, and what is deliberately
+  absent.
+
+### Added — tests
+
+- `tests/astro.test.mjs` — 49 invariants. Found three bugs that were **silent in the
+  UI**: a broken `sunTimes` (a "sunset" of 14:55, an undefined sunrise), `floor()` at
+  hour boundaries repeating a planet, and an epsilon of `1e-9` where `Date`
+  truncates to whole milliseconds.
+- `tests/page.test.mjs` — 26 checks: the page's script runs against a DOM stub in both
+  languages, and all 28 mansions and 7 days are clicked.
+- Both wired into `verify.sh` as stages 4b–4d.
+
+### Research — the weekly awrād are unblocked
+
+- Found `archive.org/details/13_20190907`, a **second digitization of the same
+  Kayyālī edition**, whose OCR is readable — a different quality class from the scan
+  used in session 1.
+- Located the weekly section at pp. 72+ and established its structure: a long opening
+  *ṣalāt*, a prophetic roll-call, an angelic roll-call, then the day-specific
+  supplications — **not** one short litany per day.
+- `sources/awrad/WEEKLY-AWRAD-LOCUS.md` records the page/chunk map, what is still
+  unknown, the transcription method, the acceptance test, and the public-domain
+  fallback (the 1299 AH lithograph).
+- `data/awrad.json`: the weekly and nightly entries moved from `index_only` to
+  `text_location_known`, with the new locus recorded. Still `verified_text: false`.
+
+### Deploy
+
+- `.github/workflows/deploy-pages.yml`, plus `docs/DEPLOY.md`.
+- **GitHub Pages could not be enabled from here.** The token is an App installation
+  token with an empty scope list: `POST /pages` → 403, `PATCH /pages` → 404,
+  `configure-pages` with `enablement: true` → fails. Every route and status code is
+  recorded. The workflow now warns, names the setting to change, and skips deploy.
+- Two workflow bugs fixed on the way: `configure-pages` failing the whole build, and
+  a job output that was referenced but never declared (so the deploy job ran anyway).
+
+### Still open
+
+- Awrād bodies not transcribed (G-101) — now *unblocked*, not closed.
+- Pages needs one click: Settings → Pages → Source: GitHub Actions.
+- No date/time scrubber yet.
+
 ## 2026-12-09 session 2
 
 ### Changed

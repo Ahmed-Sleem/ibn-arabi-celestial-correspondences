@@ -7,6 +7,29 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
+## Session 3 — 2026-12-09
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-127 | No application existed at all, only a corpus | `site/index.html`, deployed via `.github/workflows/deploy-pages.yml` |
+| G-128 | No tests for the computed layer | 49 astronomy checks + 26 page checks, wired into `verify.sh` |
+| G-129 | The page could drift from `data/` | `build_site.py --check` as stage 4b |
+| G-130 | The weekly awrād OCR was believed unusable | a second digitization (`13_20190907`) has readable OCR; text located, structure established |
+| G-131 | No record of what the hour arithmetic rests on, in code | the Chaldean warning is rendered in the UI *and* asserted by `tests/astro.test.mjs` |
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-132 | **GitHub Pages is not enabled.** The URL 404s. | **HIGH** | Needs one click: Settings → Pages → Source: GitHub Actions. The token here cannot do it (403). `docs/DEPLOY.md` records every route tried. |
+| G-133 | Awrād bodies still untranscribed. | **HIGH** | Unblocked, not done. `sources/awrad/WEEKLY-AWRAD-LOCUS.md`. |
+| G-134 | No per-day headings located in the weekly section yet. | HIGH | Next bounded task: chunks 16–20 of `13_djvu.txt`. |
+| G-135 | No date/time scrubber; "now" only. | MEDIUM | The hard half (unequal hours) is done. |
+| G-136 | The moon series is truncated (10 terms), ±0.2°. | LOW | Fine for deciding a 12.86° mansion, except within ~0.2° of a boundary; the UI shows the longitude so the nearness is visible. |
+| G-137 | No browser-based visual test. | MEDIUM | Playwright's browser download is blocked here; the DOM-stub test covers behaviour but not layout. |
+
 ## Session 2 — 2026-12-09
 
 ### Closed
