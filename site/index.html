@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المراسلات السماوية · Celestial Correspondences</title>
+<meta name="description" content="توجّهات الأيام والمنازل والحروف عند ابن عربي — Ibn ʿArabī's celestial correspondences, live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070a12; --bg2:#0c1120; --panel:#101728; --line:#1e2b45;
+    --ink:#e8e3d6; --dim:#8c9ab5; --gold:#c9a227; --gold2:#e8c86a;
+    --cyan:#5fd0d8; --rose:#d98a9e; --green:#7fc99a;
+    --ar:"Amiri","Scheherazade New","Noto Naskh Arabic",serif;
+    --en:"Inter",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 700px at 75% -10%, #14203a 0%, transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, #161021 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink); font-family:var(--ar); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  body[data-lang="en"]{font-family:var(--en); font-weight:300}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+
+  /* stars */
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55}
+  .stars i{position:absolute;background:#fff;border-radius:50%;animation:tw 4s infinite ease-in-out}
+  @keyframes tw{0%,100%{opacity:.15}50%{opacity:.85}}
+
+  header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+  .brand h1{margin:0;font-size:clamp(26px,4vw,42px);font-weight:700;letter-spacing:0;line-height:1.25}
+  .brand h1 span{color:var(--gold2)}
+  .brand p{margin:8px 0 0;color:var(--dim);font-size:15px;max-width:56ch;line-height:1.7}
+  body[data-lang="en"] .brand p{font-size:13.5px;line-height:1.75}
+
+  .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#0b1222}
+  .lang button{background:none;border:0;color:var(--dim);padding:8px 16px;cursor:pointer;font:inherit;font-size:13px;letter-spacing:.06em}
+  .lang button[aria-pressed="true"]{background:var(--gold);color:#12100a;font-weight:600}
+
+  .grid{position:relative;z-index:1;display:grid;gap:18px}
+  @media(min-width:900px){ .grid.two{grid-template-columns:1.15fr .85fr} }
+
+  .card{background:linear-gradient(180deg,rgba(20,29,48,.96),rgba(12,17,32,.96));
+    border:1px solid var(--line);border-radius:16px;padding:20px 22px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,162,39,.55),transparent)}
+  .card h2{margin:0 0 4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  body[data-lang="ar"] .card h2{letter-spacing:0;font-size:15px;text-transform:none}
+  .hint{color:var(--dim);font-size:12.5px;line-height:1.65;margin:6px 0 0}
+  body[data-lang="ar"] .hint{font-size:14px}
+
+  /* now panel */
+  .now-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0 18px}
+  .dayname{font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1.1}
+  .clock{font-family:var(--en);font-size:15px;color:var(--dim);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--dim)}
+  .pill.warn{border-color:rgba(217,138,158,.5);color:var(--rose)}
+  .pill.ok{border-color:rgba(127,201,154,.45);color:var(--green)}
+
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:6px}
+  .kv div{background:#0a0f1c;border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .kv b{display:block;font-size:11px;letter-spacing:.1em;color:var(--dim);font-weight:400;margin-bottom:5px;text-transform:uppercase}
+  body[data-lang="ar"] .kv b{letter-spacing:0;font-size:12.5px;text-transform:none}
+  .kv em{font-style:normal;font-size:19px;font-weight:700;color:var(--gold2)}
+  body[data-lang="en"] .kv em{font-size:16px}
+
+  /* wheels */
+  .wheels{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  svg{overflow:visible}
+  .wheel-label{fill:var(--dim);font-size:9px;font-family:var(--en)}
+  .wheel-name{fill:var(--ink);font-size:9.5px;font-family:var(--ar)}
+  .wheel-letter{fill:var(--gold2);font-size:11px;font-family:var(--ar);font-weight:700}
+  .arc{fill:none;stroke-width:1;stroke:var(--line)}
+  .seg{transition:fill .25s}
+  .seg.active{fill:rgba(201,162,39,.32)!important;stroke:var(--gold);stroke-width:1.4}
+  .seg:hover{fill:rgba(95,208,216,.22)!important;cursor:pointer}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  body[data-lang="en"] table{font-size:12.5px}
+  th,td{padding:8px 10px;border-bottom:1px solid rgba(30,43,69,.7);text-align:start;vertical-align:top}
+  th{color:var(--gold);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  body[data-lang="ar"] th{letter-spacing:0;font-size:13px;text-transform:none}
+  tbody tr:hover{background:rgba(95,208,216,.05)}
+  td.num{color:var(--dim);font-family:var(--en);width:2.4em;font-variant-numeric:tabular-nums}
+  td.letter{color:var(--gold2);font-weight:700}
+  .scroll{max-height:460px;overflow:auto;border-radius:10px}
+  .scroll::-webkit-scrollbar{width:8px}
+  .scroll::-webkit-scrollbar-thumb{background:#22304c;border-radius:8px}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+  .tabs button{border:1px solid var(--line);background:#0a0f1c;color:var(--dim);border-radius:9px;
+    padding:7px 14px;cursor:pointer;font:inherit;font-size:13px}
+  .tabs button[aria-pressed="true"]{background:rgba(201,162,39,.14);border-color:var(--gold);color:var(--gold2)}
+
+  .note{position:relative;z-index:1;margin-top:26px;padding:16px 18px;border-radius:12px;
+    border:1px solid rgba(217,138,158,.28);background:rgba(217,138,158,.05);color:var(--dim);
+    font-size:12.5px;line-height:1.75}
+  body[data-lang="ar"] .note{font-size:14px}
+  .note b{color:var(--rose);font-weight:600}
+  footer{position:relative;z-index:1;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--dim);font-size:12px;line-height:1.9;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer a{color:var(--cyan);text-decoration:none}
+  .src{color:var(--dim);font-size:10.5px;font-family:var(--en);letter-spacing:.04em;white-space:nowrap}
+  .hidden{display:none}
+  [dir="ltr"] .wheel-name{font-family:var(--ar)}
+</style>
+</head>
+<body data-lang="ar">
+<div class="stars" id="stars"></div>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <h1>المراسلات السماوية <span>·</span> <span style="color:var(--gold2)">ابن عربي</span></h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="lang" role="group" aria-label="language">
+    <button id="btn-ar" aria-pressed="true">العربية</button>
+    <button id="btn-en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<div class="grid two">
+  <section class="card">
+    <h2 id="now-h"></h2>
+    <p class="hint" id="now-where"></p>
+    <div class="now-top">
+      <div class="dayname" id="day-name">—</div>
+      <div class="clock" id="clock"></div>
+    </div>
+    <div class="kv" id="now-kv"></div>
+    <p class="hint" id="now-note" style="margin-top:14px"></p>
+  </section>
+
+  <section class="card">
+    <h2 id="hour-h"></h2>
+    <p class="hint" id="hour-hint"></p>
+    <div class="kv" id="hour-kv"></div>
+    <p class="hint" id="hour-warn" style="margin-top:12px"></p>
+  </section>
+</div>
+
+<section class="card" style="margin-top:18px">
+  <h2 id="wheel-h"></h2>
+  <p class="hint" id="wheel-hint"></p>
+  <div class="wheels">
+    <svg id="wheel-mansions" width="440" height="440" viewBox="-220 -220 440 440" role="img"></svg>
+    <svg id="wheel-days" width="290" height="290" viewBox="-145 -145 290 290" role="img"></svg>
+  </div>
+  <div id="wheel-detail" class="hint" style="margin-top:14px;min-height:3.2em"></div>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2 id="table-h"></h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="scroll"><table id="tbl"></table></div>
+</section>
+
+<div class="note" id="caveat"></div>
+
+<footer>
+  <div id="credits"></div>
+  <div class="src" id="buildid"></div>
+</footer>
+</div>
+
+<script id="data" type="application/json">{"build":"2026-12-09","days":[{"index":1,"id":"ahad","name_ar":"الأحد","name_en":"Sunday","translit":"al-aḥad","planet_ar":"الشمس","planet_en":"Sun","heaven":4,"divine_name_ar":"النور","divine_name_en":"al-Nūr","attribute_ar":"الحياة","prophet_ar":"إدريس","prophet_en":"Idrīs (Enoch)","clime":4,"letter_ar":"النون","mansion_ar":"السماك الأعزل","mansion_n":14,"ruling_principle_ar":"ظهور الليل والنهار وقسمة الحكم الإلهي في العالم بالحركة","sciences_ar":["علم أسرار الروحانيات","علم النور والضياء","علم البرق والشعاع","علم كل جسم مستنير ولماذا استنار","علم الحركة المستقيمة","علم النغمات الفلكية وأصوات آلات الطرب","علم المناسبة بينها وبين طبائع الحيوان والنبات","علم معالم التأسيس وأنفاس الأنوار"]},{"index":2,"id":"ithnayn","name_ar":"الاثنين","name_en":"Monday","translit":"al-ithnayn","planet_ar":"القمر","planet_en":"Moon","heaven":1,"divine_name_ar":"المتين","divine_name_en":"al-Matīn","attribute_ar":"الحياة","prophet_ar":"آدم","prophet_en":"Adam","clime":7,"letter_ar":"الدال","mansion_ar":"الإكليل","mansion_n":17,"ruling_principle_ar":"سرعة الخواطر وتقلّب باطن الإنسان؛ المدّ والجزر","sciences_ar":["علم السعادة والشقاء","علم الأسماء وخواصّها","علم المدّ والجزر والربو والهواء"]},{"index":3,"id":"thulatha","name_ar":"الثلاثاء","name_en":"Tuesday","translit":"al-thulāthāʾ","planet_ar":"المريخ","planet_en":"Mars","heaven":5,"divine_name_ar":"القاهر","divine_name_en":"al-Qāhir","attribute_ar":"القدرة","prophet_ar":"هارون","prophet_en":"Aaron (Hārūn)","clime":3,"letter_ar":"اللام","mansion_ar":"العوّاء","mansion_n":13,"ruling_principle_ar":"إهراق الدماء والحمّيات؛ وكل علم وسرّ يظهر على العارفين يوم الثلاثاء فمن روح هارون","sciences_ar":["علم تدبير الملك وسياسته","علم الحمية والحماية","علم ترتيب الجيوش والقتال ومكايد الحروب","علم القرابين وذبح الحيوان","علم أسرار أيام النحر","علم الهدى والضلال وتمييز الشبهة من الدليل"]},{"index":4,"id":"arbia","name_ar":"الأربعاء","name_en":"Wednesday","translit":"al-arbiʿāʾ","planet_ar":"عطارد","planet_en":"Mercury","heaven":2,"divine_name_ar":"المحصي","divine_name_en":"al-Muḥṣī","attribute_ar":"العلم","prophet_ar":"عيسى","prophet_en":"Jesus (ʿĪsā)","clime":6,"letter_ar":"الطاء","mansion_ar":"الزبانى","mansion_n":16,"ruling_principle_ar":"يوم النور والاعتدال؛ يختصّ بظهور الآثار الحسية والمعنوية وما يحصل للعارفين في قلوبهم","sciences_ar":["علم الأوهام والإلهام والوحي والآراء والأقيسة","علم الرؤيا","علم العبادة والاختراع الصناعي","العطاردية (علم الكتابة والحساب)","علم الغلط الذي يعلق ببعض الفهم","علم التعاليم","علم الكتابة والآداب","علم الزجر والكهانة والسحر والطلسمات والعزائم"]},{"index":5,"id":"khamis","name_ar":"الخميس","name_en":"Thursday","translit":"al-khamīs","planet_ar":"المشتري","planet_en":"Jupiter","heaven":6,"divine_name_ar":"العليم","divine_name_en":"al-ʿAlīm","attribute_ar":"الإرادة","prophet_ar":"موسى","prophet_en":"Moses (Mūsā)","clime":2,"letter_ar":"الضاد","mansion_ar":"الصرفة","mansion_n":12,"ruling_principle_ar":"حياة قلوب العلماء بالعلم واللين والرفق ومكارم الأخلاق","sciences_ar":["علم النبات والنواميس","علم أسباب الخير ومكارم الأخلاق","علم القربات","علم قبول الأعمال وأين ينتهي بصاحبها"]},{"index":6,"id":"jumua","name_ar":"الجمعة","name_en":"Friday","translit":"al-jumʿa","planet_ar":"الزهرة","planet_en":"Venus","heaven":3,"divine_name_ar":"المصور","divine_name_en":"al-Muṣawwir","attribute_ar":"العلم","prophet_ar":"يوسف","prophet_en":"Joseph (Yūsuf)","clime":5,"letter_ar":"الراء","mansion_ar":"الغفر","mansion_n":15,"ruling_principle_ar":"أفضل أيام الأسبوع؛ فيه خُلقت النشأة الإنسانية وفيه «ساعة» كليلة القدر؛ ظهور صور الأرواح والأجسام","sciences_ar":["علم التصوير من حضرة الجمال والأنس","علم الأحوال"]},{"index":7,"id":"sabt","name_ar":"السبت","name_en":"Saturday","translit":"al-sabt","planet_ar":"زحل","planet_en":"Saturn","heaven":7,"divine_name_ar":"الرب","divine_name_en":"al-Rabb","attribute_ar":"الكلام","prophet_ar":"إبراهيم","prophet_en":"Abraham (Ibrāhīm)","clime":1,"letter_ar":"الياء","mansion_ar":"الخرثان (الزبرة)","mansion_n":11,"ruling_principle_ar":"الثبات والتمكين والدوام والبقاء؛ «السدرة» و«البيت المعمور» في هذه السماء","sciences_ar":["علم الثبات والتمكين","علم الدوام والبقاء","علم الإمام بمقامات الأبدال وهجيراهم"]}],"mansions":[{"n":1,"name_ar":"الشرطان","letter_ar":"الهمزة","divine_name_ar":"البديع","created_ar":"العقل والعقول، وهو القلم الأعلى","day_ar":null},{"n":2,"name_ar":"البطين","letter_ar":"الهاء","divine_name_ar":"الباعث","created_ar":"اللوح المحفوظ، وهو النفس الكلية","day_ar":null},{"n":3,"name_ar":"الثريا","letter_ar":"العين","divine_name_ar":"الباطن","created_ar":"الطبيعة وأنفاس العالم (محصورة في أربع حقائق)","day_ar":null},{"n":4,"name_ar":"الدبران","letter_ar":"الحاء","divine_name_ar":"الآخر","created_ar":"الجوهر الهبابي الذي ظهرت فيه صور الأجسام","day_ar":null},{"n":5,"name_ar":"الهقعة","letter_ar":"الغين","divine_name_ar":"الظاهر","created_ar":"الجسم الكل","day_ar":null},{"n":6,"name_ar":"الهنعة","letter_ar":"الخاء","divine_name_ar":"الحكيم","created_ar":"الشكل","day_ar":null},{"n":7,"name_ar":"الذراع","letter_ar":"القاف","divine_name_ar":"المحيط","created_ar":"العرش والعروش المعظّمة المكرّمة الممجّدة","day_ar":null},{"n":8,"name_ar":"النثرة","letter_ar":"الكاف","divine_name_ar":"الشكور","created_ar":"الكرسي والقدمان","day_ar":null},{"n":9,"name_ar":"الطرف","letter_ar":"الجيم","divine_name_ar":"الغني","created_ar":"الفلك الأطلس (فلك البروج) وحدوث الأيام بحركة الفلك","day_ar":null},{"n":10,"name_ar":"الجبهة","letter_ar":"الشين","divine_name_ar":"المقدّر","created_ar":"فلك الكواكب الثابتة والجنّات وتقدير صور الكواكب في مقعّره","day_ar":null},{"n":11,"name_ar":"الزبرة","letter_ar":"الياء","divine_name_ar":"الرب","created_ar":"السماء الأولى والبيت المعمور والسدرة وإبراهيم الخليل","day_ar":"السبت"},{"n":12,"name_ar":"الصرفة","letter_ar":"الضاد","divine_name_ar":"العليم","created_ar":"السماء الثانية وخانسها وموسى","day_ar":"الخميس"},{"n":13,"name_ar":"العوّاء","letter_ar":"اللام","divine_name_ar":"القاهر","created_ar":"السماء الثالثة وخانسها","day_ar":"الثلاثاء"},{"n":14,"name_ar":"السماك","letter_ar":"النون","divine_name_ar":"النور","created_ar":"السماء الرابعة — قلب جسم العالم — والشمس وروح إدريس وقطبيته","day_ar":"الأحد"},{"n":15,"name_ar":"الغفر","letter_ar":"الراء","divine_name_ar":"المصوّر","created_ar":"السماء الخامسة وخانسها والتصوير والحسن والجمال ويوسف","day_ar":"الجمعة"},{"n":16,"name_ar":"الزبانى","letter_ar":"الطاء","divine_name_ar":"المحصي","created_ar":"السماء السادسة وخانسها وعيسى والاعتدال","day_ar":"الأربعاء"},{"n":17,"name_ar":"الإكليل","letter_ar":"الدال","divine_name_ar":"المتين","created_ar":"السماء الدنيا والقمر وآدم والمدّ والجزر","day_ar":"الاثنين"},{"n":18,"name_ar":"القلب","letter_ar":"التاء","divine_name_ar":"القابض","created_ar":"الأثير وما يظهر فيه من ذوات الأذناب والاحتراقات","day_ar":null},{"n":19,"name_ar":"الشولة","letter_ar":"الزاي","divine_name_ar":"الحي","created_ar":"ما ظهر في ركن الهواء","day_ar":null},{"n":20,"name_ar":"النعائم","letter_ar":"السين","divine_name_ar":"المحيي","created_ar":"ما ظهر في الماء","day_ar":null},{"n":21,"name_ar":"البلدة","letter_ar":"الصاد","divine_name_ar":"المميت","created_ar":"التراب (الأرض)","day_ar":null},{"n":22,"name_ar":"سعد الذابح","letter_ar":"الظاء","divine_name_ar":"العزيز","created_ar":"المعادن","day_ar":null},{"n":23,"name_ar":"سعد بلع","letter_ar":"الثاء","divine_name_ar":"الرزاق","created_ar":"النبات","day_ar":null},{"n":24,"name_ar":"سعد السعود","letter_ar":"الذال","divine_name_ar":"المذل","created_ar":"الحيوان","day_ar":null},{"n":25,"name_ar":"سعد الأخبية","letter_ar":"الفاء","divine_name_ar":"القوي","created_ar":"الملائكة","day_ar":null},{"n":26,"name_ar":"فرغ المقدم","letter_ar":"الباء","divine_name_ar":"اللطيف","created_ar":"الجن","day_ar":null},{"n":27,"name_ar":"فرغ المؤخر","letter_ar":"الميم","divine_name_ar":"الجامع","created_ar":"الإنسان","day_ar":null},{"n":28,"name_ar":"بطن الحوت","letter_ar":"الواو","divine_name_ar":"رفيع الدرجات","created_ar":"تعيين الرتب والمقامات والمنازل","day_ar":null}],"letters":[{"order":1,"letter_ar":"الألف","name_ar":"ألف الذات","world_ar":null,"element_ar":null,"rank_ar":null},{"order":2,"letter_ar":"الهمزة","name_ar":"همزة القطع والوصل","world_ar":"العظمة (عالم الجبروت عند أبي طالب المكي)","element_ar":null,"rank_ar":"خاصة الخاصة"},{"order":3,"letter_ar":"الهاء","name_ar":"هاء الهوية","world_ar":"العظمة","element_ar":null,"rank_ar":"خاصة"},{"order":4,"letter_ar":"العين","name_ar":"عين العيون","world_ar":"الملكوت","element_ar":null,"rank_ar":null},{"order":5,"letter_ar":"الحاء","name_ar":"حاء الحواميم","world_ar":"الملكوت (وقيل: امتزاج الجبروت الأعظم بالملكوت)","element_ar":"الماء","rank_ar":"خاصة الخاصة"},{"order":6,"letter_ar":"الغين","name_ar":"غين الغيب","world_ar":"الملكوت","element_ar":"الماء","rank_ar":"خالص كامل"},{"order":7,"letter_ar":"الخاء","name_ar":"خاء الخفاء","world_ar":"الملكوت","element_ar":"الهواء","rank_ar":"ممتزج كامل"},{"order":8,"letter_ar":"القاف","name_ar":"قاف القدرة","world_ar":"ممتزج بين الجبروت الوسط والملكوت","element_ar":"الماء والنار","rank_ar":"ممتزج"},{"order":9,"letter_ar":"الكاف","name_ar":"كاف الكفاية","world_ar":"ممتزج (جبروت/ملكوت)","element_ar":"النار","rank_ar":"ممتزج"},{"order":10,"letter_ar":"الضاد","name_ar":"ضاد الضرورة","world_ar":"الجبروت الوسط","element_ar":"الماء","rank_ar":"ممتزج"},{"order":11,"letter_ar":"الجيم","name_ar":"جيم الجمال","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"ممتزج كامل"},{"order":12,"letter_ar":"الشين","name_ar":"شين الشهود","world_ar":"الجبروت الوسط","element_ar":"الماء","rank_ar":"ممتزج"},{"order":13,"letter_ar":"الياء","name_ar":"ياء الرسالة","world_ar":"عالم يشبه عالمنا (لا يدخل ولا يخرج)","element_ar":"النار","rank_ar":"خاصة الخاصة"},{"order":14,"letter_ar":"اللام","name_ar":"لام الأزل","world_ar":"الجبروت الوسط","element_ar":"النار (والأقل التراب)","rank_ar":"خاصة الخاصة"},{"order":15,"letter_ar":"الراء","name_ar":"راء المحبة","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"ممتزج"},{"order":16,"letter_ar":"النون","name_ar":"نون الوجود","world_ar":"الملك والجبروت","element_ar":"التراب","rank_ar":"خاصة الخاصة"},{"order":17,"letter_ar":"الطاء","name_ar":"طاء الطهارة","world_ar":"الجبروت الوسط (ممتزج بالملكوت)","element_ar":"الماء","rank_ar":"خاصة الخاصة"},{"order":18,"letter_ar":"الدال","name_ar":"دال الدنوّ","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"خاصة"},{"order":19,"letter_ar":"التاء","name_ar":"تاء التلوين","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"خاصة الخاصة"},{"order":20,"letter_ar":"الصاد","name_ar":"صاد الصفاء","world_ar":"الجبروت الوسط (ممتزج)","element_ar":"الهواء","rank_ar":"خاصة الخاصة"},{"order":21,"letter_ar":"الزاي","name_ar":"زاي الزلفى","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"خاصة"},{"order":22,"letter_ar":"السين","name_ar":"سين السرّ","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"خاصة الخاصة"},{"order":23,"letter_ar":"الظاء","name_ar":"ظاء الظهور","world_ar":"الجبروت الوسط (ممتزج)","element_ar":"الماء (والأقل…)","rank_ar":"ممتزج"},{"order":24,"letter_ar":"الذال","name_ar":"ذال الذكر","world_ar":"الجبروت الوسط","element_ar":"الهواء","rank_ar":"خاصة"},{"order":25,"letter_ar":"الثاء","name_ar":"ثاء الثبات","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"ممتزج"},{"order":26,"letter_ar":"الفاء","name_ar":"فاء الفتح","world_ar":"ممتزج بين الشهادة والجبروت الوسط","element_ar":"الماء (والأقل…)","rank_ar":"ممتزج"},{"order":27,"letter_ar":"الباء","name_ar":"باء البقاء","world_ar":"الملك والشهادة","element_ar":"النار","rank_ar":"خلاصة خاصة الخاصة"},{"order":28,"letter_ar":"الميم","name_ar":"ميم الملك","world_ar":"الملك والشهادة","element_ar":"التراب","rank_ar":"خاصة"},{"order":29,"letter_ar":"الواو","name_ar":"واو الوصل","world_ar":"الملك والشهادة","element_ar":"الهواء","rank_ar":"خاصة الخاصة"}]}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const T = {
+  ar: {
+    subtitle:"توجّهات الأسماء الإلهية في الأيام والمنازل والحروف عند الشيخ الأكبر محيي الدين بن عربي — تُحسب الآن، وتُعرَض مع أصلها من النصّ المطبوع.",
+    nowH:"الحالة الآن", where:"محسوبة في المتصفح من ساعتك وموقعك التقريبي.",
+    hourH:"الساعة الكوكبية", hourHint:"اليوم والليل يُقسَم كلٌّ منهما إلى اثنتي عشرة ساعة غير متساوية.",
+    wheelH:"العجلتان", wheelHint:"اضغط على منزلة أو يوم لعرض تفاصيله.",
+    tableH:"الجداول الكاملة",
+    day:"اليوم", planet:"الكوكب", name:"الاسم الإلهي", prophet:"النبي", letter:"الحرف", mansion:"المنزلة", heaven:"السماء", clime:"الإقليم",
+    night:"ليلي", daytime:"نهاري", hourN:"الساعة", ruler:"ربّ الساعة", sunrise:"الشروق", sunset:"الغروب",
+    hourWarn:"⚠ ترتيب الساعات الكلداني — لا يوجد عند ابن عربي جدول للساعات. يُعرض للفائدة، لا نَقْلًا عن الشيخ.",
+    caveat:"<b>ملاحظة أمانة:</b> الأيام والمنازل والحروف والأسماء مأخوذة من الفتوحات المكية بمكان محدّد لكل صفّ. أما حساب الساعة الفلكية فمبني على الترتيب الكلداني التقليدي، ولم يرد عن ابن عربي جدول للساعات. وربط الأوراد بالمنازل اختيار اجتهادي لا نصّ فيه.",
+    credits:"مبني على <em>الفتوحات المكية</em> (المتوفى ٦٣٨هـ، ملك عام) — البيانات والتحقّق في المستودع.",
+    tabs:["الأيام السبعة","المنازل الثمانية والعشرون","الحروف التسعة والعشرون"],
+    thDays:["#","اليوم","الكوكب","السماء","الاسم","النبي","الحرف","المنزلة"],
+    thMans:["#","المنزلة","الحرف","الاسم","المخلوق","اليوم"],
+    thLetters:["#","الحرف","الاسم","العالَم","العنصر","المرتبة"],
+    sciences:"العلوم الممنوحة",
+    clickDay:"يوم", clickMansion:"منزلة",
+    moonLon:"موضع القمر", moonMansion:"منزلة القمر الآن",
+    updated:"آخر تحديث"
+  },
+  en: {
+    subtitle:"How the divine Names disclose themselves through the days, the lunar mansions and the letters — computed now, shown with its printed source.",
+    nowH:"Now", where:"Computed in your browser from your clock and approximate location.",
+    hourH:"Planetary hour", hourHint:"Day and night are each divided into twelve unequal hours.",
+    wheelH:"The two wheels", wheelHint:"Click a mansion or a day for its detail.",
+    tableH:"Full tables",
+    day:"Day", planet:"Planet", name:"Divine Name", prophet:"Prophet", letter:"Letter", mansion:"Mansion", heaven:"Heaven", clime:"Clime",
+    night:"night", daytime:"day", hourN:"Hour", ruler:"Ruler of the hour", sunrise:"Sunrise", sunset:"Sunset",
+    hourWarn:"⚠ The planetary-hour sequence is Chaldean. Ibn ʿArabī gives no table of hours. Shown for orientation, not as his teaching.",
+    caveat:"<b>Honesty note:</b> days, mansions, letters and Names come from the Futūḥāt with a printed locus for every row. The planetary-hour calculation rests on the traditional Chaldean order — Ibn ʿArabī gives no hour table. Pairing a wird with a mansion is a curatorial choice, not a text.",
+    credits:"Built on the <em>Futūḥāt al-Makkiyya</em> (d. 638 AH, public domain). Data and verification live in the repository.",
+    tabs:["The seven days","The 28 mansions","The 29 letters"],
+    thDays:["#","Day","Planet","Heaven","Name","Prophet","Letter","Mansion"],
+    thMans:["#","Mansion","Letter","Name","Created thing","Day"],
+    thLetters:["#","Letter","Name","World","Element","Rank"],
+    sciences:"Sciences granted",
+    clickDay:"day", clickMansion:"mansion",
+    moonLon:"Moon longitude", moonMansion:"Moon's mansion now",
+    updated:"Updated"
+  }
+};
+let lang = "ar";
+const $ = s => document.querySelector(s);
+const days = DATA.days, mansions = DATA.mansions, letters = DATA.letters;
+
+/* ---------- astronomy, no dependencies ---------- */
+function rad(d){return d*Math.PI/180}
+function deg(r){return r*180/Math.PI}
+function norm360(x){return ((x%360)+360)%360}
+
+/* Moon ecliptic longitude — low-precision series (Meeus ch.47, truncated).
+   Accuracy ≈ 0.2°, which is ~4× finer than one mansion (12.86°). */
+function moonLongitude(date){
+  const jd = date.getTime()/86400000 + 2440587.5;
+  const T2 = (jd - 2451545.0)/36525;
+  const Lp = norm360(218.3164477 + 481267.88123421*T2 - 0.0015786*T2*T2);
+  const D  = norm360(297.8501921 + 445267.1114034*T2 - 0.0018819*T2*T2);
+  const M  = norm360(357.5291092 + 35999.0502909*T2 - 0.0001536*T2*T2);
+  const Mp = norm360(134.9633964 + 477198.8675055*T2 + 0.0087414*T2*T2);
+  const F  = norm360(93.2720950 + 483202.0175233*T2 - 0.0036539*T2*T2);
+  const lon = Lp
+    + 6.288774*Math.sin(rad(Mp))
+    + 1.274027*Math.sin(rad(2*D-Mp))
+    + 0.658314*Math.sin(rad(2*D))
+    + 0.213618*Math.sin(rad(2*Mp))
+    - 0.185116*Math.sin(rad(M))
+    - 0.114332*Math.sin(rad(2*F))
+    + 0.058793*Math.sin(rad(2*D-2*Mp))
+    + 0.057066*Math.sin(rad(2*D-M-Mp))
+    + 0.053322*Math.sin(rad(2*D+Mp))
+    + 0.045758*Math.sin(rad(2*D-M));
+  return norm360(lon);
+}
+const SEG = 360/28;
+function mansionForLon(lon){
+  // Half-open intervals, with the boundary belonging to the mansion it opens:
+  // exactly 12.8571° is the first instant of mansion 2, not the last of mansion 1.
+  // Without the epsilon, floor(12.8571…/12.8571…) = floor(0.99999999997) = 0.
+  return Math.floor((norm360(lon) + 1e-9) / SEG) % 28;
+} // 0-based
+
+/* Sunrise / sunset — the standard NOAA solar-position algorithm.
+   Returns local Date objects, or null in polar cases (no rise/set that day).
+   This replaced a first attempt that returned nonsense (a "sunset" of 14:55 and
+   an undefined sunrise); sunrise and sunset are load-bearing here, because the
+   unequal-hour arcs are built from them, so it is worth being exact. */
+function sunTimes(date, lat, lon){
+  const zenith = 90.833;
+  const D2R = Math.PI/180, R2D = 180/Math.PI;
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const n = Math.round((Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
+                        - Date.UTC(2000,0,1)) / 86400000) + 0.0008;
+  const Jstar = n - lon/360;
+  const M = (0.9856*Jstar - 3.289) % 360;
+  let L = M + 1.916*Math.sin(M*D2R) + 0.020*Math.sin(2*M*D2R) + 282.634;
+  L = ((L % 360) + 360) % 360;
+
+  let RA = Math.atan(0.91764*Math.tan(L*D2R)) * R2D;
+  const Lq = Math.floor(L/90)*90, RAq = Math.floor(RA/90)*90;
+  RA = ((RA + (Lq - RAq)) % 360 + 360) % 360 / 15;
+
+  const sinDec = 0.39782*Math.sin(L*D2R);
+  const cosDec = Math.cos(Math.asin(sinDec));
+  const cosH = (Math.cos(zenith*D2R) - sinDec*Math.sin(lat*D2R)) / (cosDec*Math.cos(lat*D2R));
+  if (cosH > 1 || cosH < -1) return null;   // sun never rises / never sets
+
+  const localFromUTC = (hoursUT) => {
+    // hoursUT -> local Date. Use UTC arithmetic then shift by the real offset,
+    // including DST, by asking the browser for the offset of that instant.
+    const base = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
+               + hoursUT*3600000;
+    const guess = new Date(base);
+    return new Date(base - guess.getTimezoneOffset()*60000);
+  };
+  const riseH = (360 - Math.acos(cosH)*R2D)/15;
+  const setH  = (Math.acos(cosH)*R2D)/15;
+  const riseUT = ((riseH + RA - 0.06571*Jstar - 6.622 - lon/15) % 24 + 24) % 24;
+  const setUT  = ((setH  + RA - 0.06571*Jstar - 6.622 - lon/15) % 24 + 24) % 24;
+  return { rise: localFromUTC(riseUT), set: localFromUTC(setUT) };
+}
+
+/* Chaldean order, and the weekday rulers */
+const CHALDEAN = ["زحل","المشتري","المريخ","الشمس","الزهرة","عطارد","القمر"];
+const CHALDEAN_EN = ["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
+const WEEK_RULER = ["الشمس","القمر","المريخ","عطارد","المشتري","الزهرة","زحل"]; // Sun..Sat
+
+function planetaryHour(date, lat, lon){
+  const today = sunTimes(date, lat, lon);
+  if (!today) return null;
+  const rise = today.rise, set = today.set;
+
+  // Day and night are each cut into twelve UNEQUAL hours, so the length of an
+  // hour changes with the season. Before sunrise we are still inside yesterday's
+  // night: getting that wrong shifts every small-hours reading by one day, so it
+  // is handled explicitly rather than by clever arithmetic.
+  //
+  // The index is computed as floor((t - start) / hourLength). Writing it as
+  // floor((t - start) / span * 12) instead evaluates as ((t-start)/span)*12, which
+  // lands a hair under the integer at exact boundaries — the cycle then prints the
+  // same planet twice. Both forms were bugs here; tests/astro.test.mjs pins the
+  // invariant that the 24 hours form a strictly monotone Chaldean run.
+  // EPS is ONE MILLISECOND, and that magnitude matters. `new Date(ms)` truncates
+  // to whole milliseconds, so a timestamp built as `rise + i*hourLen` can land up
+  // to 1 ms *below* the true boundary — and with an epsilon of 1e-9 the hour index
+  // then repeated one planet and skipped another. The tolerance has to match the
+  // resolution of the clock, not of the float.
+  const EPS = 1;
+  let isDay, n, base, start, span;
+
+  if (date >= rise && date < set){
+    isDay = true;
+    start = rise; span = set - rise;
+    base = date.getDay();
+  } else if (date >= set){
+    isDay = false;
+    const tmr = sunTimes(new Date(+date + 864e5), lat, lon);
+    start = set;
+    span = (tmr ? +tmr.rise : +set + 12*36e5) - +set;
+    base = date.getDay();
+  } else {
+    isDay = false;
+    const yst = sunTimes(new Date(+date - 864e5), lat, lon);
+    start = yst ? yst.set : new Date(+rise - 12*36e5);
+    span = +rise - +start;
+    base = (date.getDay() + 6) % 7;   // yesterday rules this night
+  }
+
+  // Epsilon goes on the DIVIDEND, in milliseconds. Adding it after the division
+  // (as `ratio + EPS`) is useless: a ratio of 0.9999999996 needs 4e-10, but a
+  // ratio like 1.9999999999 needs 1e-10 while a ratio one full hour short is
+  // 1.99999999995e0 away from the boundary — the two cases want different
+  // tolerances. Shifting the dividend by a microsecond of an hour instead makes
+  // the boundary inclusive for every index at once.
+  const hourLen = Math.max(1, span / 12);
+  n = Math.max(0, Math.min(11, Math.floor(((+date - +start) + EPS) / hourLen)));
+
+  const startIdx = CHALDEAN.indexOf(WEEK_RULER[base]);
+  const seqIndex = isDay ? n : 12 + n;
+  const rulerIdx = ((startIdx + seqIndex) % 7 + 7) % 7;
+  return { rulerAr: CHALDEAN[rulerIdx], rulerEn: CHALDEAN_EN[rulerIdx], rulerIdx,
+           n: n + 1, isDay, rise, set, seqIndex };
+}
+
+/* ---------- location ---------- */
+let loc = { lat: 30.0, lon: 31.2, label: "القاهرة · Cairo", approx: true };
+function initGeo(){
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => {
+    loc = { lat: p.coords.latitude, lon: p.coords.longitude,
+            label: (p.coords.latitude.toFixed(2)) + "°, " + (p.coords.longitude.toFixed(2)) + "°",
+            approx: false };
+    render();
+  }, () => {}, { timeout: 6000, maximumAge: 600000 });
+}
+
+/* ---------- rendering ---------- */
+function weekdayRow(d){ return days[d.getDay()]; }
+function fmtTime(d){
+  if (!d) return "—";
+  return d.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"});
+}
+
+function render(){
+  const t = T[lang];
+  const now = new Date();
+  const row = weekdayRow(now);
+  const lon = moonLongitude(now);
+  const mi = mansionForLon(lon);
+  const m = mansions[mi];
+  const ph = planetaryHour(now, loc.lat, loc.lon);
+
+  $("#subtitle").textContent = t.subtitle;
+  $("#now-h").textContent = t.nowH;
+  $("#now-where").textContent = t.where + "  ·  " + loc.label;
+  $("#day-name").textContent = lang==="ar" ? row.name_ar : row.name_en;
+  $("#clock").textContent = now.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
+
+  const nm = lang==="ar" ? row.divine_name_ar : (row.divine_name_en || row.divine_name_ar);
+  const kv = [
+    [t.planet, lang==="ar" ? row.planet_ar : row.planet_en],
+    [t.name, nm],
+    [t.prophet, lang==="ar" ? row.prophet_ar : row.prophet_en],
+    [t.heaven, row.heaven],
+    [t.letter, row.letter_ar],
+    [t.mansion, lang==="ar" ? row.mansion_ar : (row.mansion_ar + " (" + row.mansion_n + ")")]
+  ];
+  $("#now-kv").innerHTML = kv.map(([k,v])=>`<div><b>${k}</b><em>${v}</em></div>`).join("");
+
+  $("#now-note").innerHTML =
+    `<span class="pill ok">${t.moonMansion}: ${lang==="ar"?m.name_ar:m.name_ar} · #${mi+1}</span> ` +
+    `<span class="pill">${t.moonLon}: ${lon.toFixed(1)}°</span> ` +
+    `<span class="pill">${t.name}: ${m.divine_name_ar}</span> ` +
+    `<span class="pill">${t.letter}: ${m.letter_ar}</span>`;
+
+  // hour
+  $("#hour-h").textContent = t.hourH;
+  $("#hour-hint").textContent = t.hourHint;
+  if (ph){
+    $("#hour-kv").innerHTML = [
+      [t.hourN, ph.n + " / 12"],
+      [ph.isDay?t.daytime:t.night, ""],
+      [t.ruler, lang==="ar"?ph.rulerAr:ph.rulerEn],
+      [t.sunrise, fmtTime(ph.rise)],
+      [t.sunset, fmtTime(ph.set)]
+    ].map(([k,v])=>`<div><b>${k}</b><em>${v}</em></div>`).join("");
+    $("#hour-warn").innerHTML = `<span class="pill warn">${t.hourWarn}</span>`;
+  } else {
+    $("#hour-kv").innerHTML = "";
+    $("#hour-warn").textContent = "—";
+  }
+
+  drawMansionWheel(mi);
+  drawDayWheel(now.getDay());
+  $("#wheel-h").textContent = t.wheelH;
+  $("#wheel-hint").textContent = t.wheelHint;
+  $("#table-h").textContent = t.tableH;
+  $("#caveat").innerHTML = t.caveat;
+  $("#credits").innerHTML = t.credits;
+  $("#buildid").textContent = "v1 · " + (DATA.build || "");
+  renderTabs();
+}
+
+/* mansion wheel */
+function drawMansionWheel(active){
+  const svg = $("#wheel-mansions");
+  const R = 150, r0 = 108, r1 = 148, rt = 168;
+  let out = `<circle cx="0" cy="0" r="${R+18}" class="arc"/>`;
+  mansions.forEach((m,i)=>{
+    const a0 = (i*SEG - 90 - SEG/2) * Math.PI/180;
+    const a1 = ((i+1)*SEG - 90 - SEG/2) * Math.PI/180;
+    const p = (rr,a)=>[rr*Math.cos(a), rr*Math.sin(a)];
+    const [x0,y0]=p(r0,a0),[x1,y1]=p(r1,a0),[x2,y2]=p(r1,a1),[x3,y3]=p(r0,a1);
+    out += `<path class="seg${i===active?" active":""}" data-i="${i}"
+      d="M${x0} ${y0} L${x1} ${y1} A${r1} ${r1} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r0} ${r0} 0 0 0 ${x0} ${y0} Z"
+      fill="rgba(30,43,69,.5)" stroke="#1e2b45" stroke-width=".6"></path>`;
+    const am = (i*SEG + SEG/2 - 90 - SEG/2 + SEG/2) * Math.PI/180;
+    const [tx,ty] = p((r0+r1)/2, (a0+a1)/2);
+    out += `<text class="wheel-name" x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle"
+      transform="rotate(${(i*SEG+SEG/2-90)+90} ${tx} ${ty})">${m.name_ar.replace("سعد ","")}</text>`;
+    const [lx,ly] = p(r0-12, (a0+a1)/2);
+    out += `<text class="wheel-letter" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle">${m.letter_ar}</text>`;
+    out += `<text class="wheel-label" x="${p(rt,(a0+a1)/2)[0]}" y="${p(rt,(a0+a1)/2)[1]}" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;
+  });
+  out += `<circle cx="0" cy="0" r="${r0-24}" class="arc"/>`;
+  out += `<text x="0" y="-6" text-anchor="middle" fill="#c9a227" font-size="13" font-family="var(--ar)">${mansions[active].name_ar}</text>`;
+  out += `<text x="0" y="14" text-anchor="middle" fill="#8c9ab5" font-size="10" font-family="var(--en)">${mansions[active].divine_name_ar}</text>`;
+  svg.innerHTML = out;
+  svg.querySelectorAll(".seg").forEach(el=>{
+    el.addEventListener("click", ()=> onMansion(+el.dataset.i));
+  });
+}
+function onMansion(i){
+  const m = mansions[i];
+  const t = T[lang];
+  $("#wheel-detail").innerHTML =
+    `<b style="color:var(--gold2)">${t.clickMansion} ${i+1} — ${m.name_ar}</b><br>` +
+    `${t.name}: <b>${m.divine_name_ar}</b> · ${t.letter}: <b style="color:var(--gold2)">${m.letter_ar}</b>` +
+    (m.day_ar?` · ${t.day}: <b>${m.day_ar}</b>`:"") + `<br>` +
+    `<span style="color:var(--dim)">${m.created_ar}</span>`;
+  drawMansionWheel(i);
+}
+
+/* day wheel */
+function drawDayWheel(active){
+  const svg = $("#wheel-days");
+  const R = 96, r0 = 60, r1 = 94;
+  let out = `<circle cx="0" cy="0" r="${R+12}" class="arc"/>`;
+  const A = 360/7;
+  for (let i=0;i<7;i++){
+    const a0 = (i*A - 90 - A/2)*Math.PI/180, a1 = ((i+1)*A - 90 - A/2)*Math.PI/180;
+    const p=(rr,a)=>[rr*Math.cos(a),rr*Math.sin(a)];
+    const [x0,y0]=p(r0,a0),[x1,y1]=p(r1,a0),[x2,y2]=p(r1,a1),[x3,y3]=p(r0,a1);
+    out += `<path class="seg${i===active?" active":""}" data-i="${i}"
+      d="M${x0} ${y0} L${x1} ${y1} A${r1} ${r1} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r0} ${r0} 0 0 0 ${x0} ${y0} Z"
+      fill="rgba(30,43,69,.5)" stroke="#1e2b45" stroke-width=".6"></path>`;
+    const [tx,ty]=p((r0+r1)/2,(a0+a1)/2);
+    out += `<text class="wheel-name" x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle">${days[i].name_ar}</text>`;
+    const [px,py]=p(r0-13,(a0+a1)/2);
+    out += `<text class="wheel-label" x="${px}" y="${py}" text-anchor="middle" dominant-baseline="middle">${days[i].planet_ar}</text>`;
+  }
+  svg.innerHTML = out;
+  svg.querySelectorAll(".seg").forEach(el=>el.addEventListener("click",()=>onDay(+el.dataset.i)));
+}
+function onDay(i){
+  const d = days[i], t = T[lang];
+  $("#wheel-detail").innerHTML =
+    `<b style="color:var(--gold2)">${t.clickDay} ${d.name_ar} — ${d.planet_ar}</b><br>` +
+    `${t.name}: <b>${d.divine_name_ar}</b> · ${t.prophet}: <b>${d.prophet_ar}</b> · ${t.letter}: <b>${d.letter_ar}</b> · ${t.heaven}: ${d.heaven}<br>` +
+    `${t.sciences}: <span style="color:var(--dim)">${(d.sciences_ar||[]).slice(0,4).join(" · ")}</span>`;
+  drawDayWheel(i);
+}
+
+/* tables */
+let tab = 0;
+function renderTabs(){
+  const t = T[lang];
+  $("#tabs").innerHTML = t.tabs.map((s,i)=>
+    `<button aria-pressed="${i===tab}" data-i="${i}">${s}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{tab=+b.dataset.i;renderTabs();}));
+  const tbl = $("#tbl");
+  if (tab===0){
+    tbl.innerHTML = `<thead><tr>${t.thDays.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+      days.map(d=>`<tr><td class="num">${d.index}</td><td><b>${lang==="ar"?d.name_ar:d.name_en}</b></td>
+        <td>${lang==="ar"?d.planet_ar:d.planet_en}</td><td class="num">${d.heaven}</td>
+        <td>${lang==="ar"?d.divine_name_ar:(d.divine_name_en||d.divine_name_ar)}</td>
+        <td>${lang==="ar"?d.prophet_ar:d.prophet_en}</td><td class="letter">${d.letter_ar}</td>
+        <td>${d.mansion_ar}</td></tr>`).join("") + "</tbody>";
+  } else if (tab===1){
+    tbl.innerHTML = `<thead><tr>${t.thMans.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+      mansions.map(m=>`<tr><td class="num">${m.n}</td><td>${m.name_ar}</td>
+        <td class="letter">${m.letter_ar}</td><td>${m.divine_name_ar}</td>
+        <td>${m.created_ar}</td><td>${m.day_ar||"—"}</td></tr>`).join("") + "</tbody>";
+  } else {
+    tbl.innerHTML = `<thead><tr>${t.thLetters.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+      letters.map(l=>`<tr><td class="num">${l.order}</td><td class="letter">${l.letter_ar}</td>
+        <td>${l.name_ar}</td><td>${l.world_ar||"—"}</td><td>${l.element_ar||"—"}</td>
+        <td>${l.rank_ar||"—"}</td></tr>`).join("") + "</tbody>";
+  }
+}
+
+/* stars */
+(function stars(){
+  const box = $("#stars");
+  let h = "";
+  for (let i=0;i<90;i++){
+    const s = (Math.random()*2.2+0.4).toFixed(1);
+    h += `<i style="left:${(Math.random()*100).toFixed(2)}%;top:${(Math.random()*100).toFixed(2)}%;
+      width:${s}px;height:${s}px;animation-delay:${(Math.random()*4).toFixed(2)}s;
+      opacity:${(Math.random()*.5+.15).toFixed(2)}"></i>`;
+  }
+  box.innerHTML = h;
+})();
+
+/* lang */
+function setLang(l){
+  lang = l;
+  document.body.dataset.lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l==="ar" ? "rtl" : "ltr";
+  $("#btn-ar").setAttribute("aria-pressed", l==="ar");
+  $("#btn-en").setAttribute("aria-pressed", l==="en");
+  renderTabs(); render();
+}
+$("#btn-ar").addEventListener("click",()=>setLang("ar"));
+$("#btn-en").addEventListener("click",()=>setLang("en"));
+
+initGeo();
+render();
+setInterval(render, 1000);
+</script>
+</body>
+</html>

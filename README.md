@@ -1,1 +1,1 @@
-https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences
+https://ahmed-sleem.github.io/ibn-arabi-celestial-correspondences/

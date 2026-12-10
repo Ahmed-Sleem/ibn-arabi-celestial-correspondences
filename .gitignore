@@ -35,3 +35,5 @@ __pycache__/
 # Large third-party text dumps fetched by scripts/fetch_corpus.sh
 # (fetched on demand, never vendored into git)
 .corpus-cache/
+
+# site build output is committed on purpose: Pages serves it directly
