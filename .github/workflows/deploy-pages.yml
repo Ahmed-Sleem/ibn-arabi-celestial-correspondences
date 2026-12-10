@@ -30,6 +30,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      # Set by the step below. The deploy job keys off this output, not off the
+      # build job's success: the build succeeding while Pages is unconfigured is
+      # exactly the state that must NOT reach the deploy job.
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -62,7 +67,7 @@ jobs:
 
   deploy:
     needs: build
-    if: needs.build.outputs.pages_ready != 'false'
+    if: needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
