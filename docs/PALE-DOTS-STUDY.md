@@ -259,3 +259,21 @@ planets means extending it with:
 **What we must not do is copy first and ask later.** The repository is MIT, the
 licence you asked for; the whole point of the verification work is that this project
 does not quietly do the convenient wrong thing.
+
+## 8. Postscript — what we built instead
+
+Session 5 answered the licence question by not needing an answer. Everything Pale
+Dots would have given us that is *load-bearing* turned out to be either
+unprotectable (Keplerian elements are astronomical fact) or ours already (the
+Meeus moon, the unequal hours, the mansions). So `site/index.html` now carries:
+
+- `data/planets.json` — 11 bodies, JPL/Standish elements, IAU physical data;
+- Kepler's equation by Newton iteration, inclination as a plane rotation, an epoch
+  at J2000.0, all pinned by `tests/sim.test.mjs` (78 checks);
+- a canvas chart in the ecliptic plane with the 28-mansion ring, a position table,
+  per-body cards and a Play/Pause/speed/Now clock.
+
+What remains worth having from Pale Dots is its *look*: the atmosphere shader, the
+rings, the camera flight. That is precisely the part their licence withholds, so
+route A (ask the author) is still the right next move — but it is now an
+improvement, not a prerequisite.

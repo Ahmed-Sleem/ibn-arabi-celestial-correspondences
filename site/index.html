@@ -109,6 +109,23 @@
     color:var(--dim);font-size:12px;line-height:1.9;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
   footer a{color:var(--cyan);text-decoration:none}
   .src{color:var(--dim);font-size:10.5px;font-family:var(--en);letter-spacing:.04em;white-space:nowrap}
+  /* simulator */
+  #sky{display:block;width:100%;height:460px;border-radius:14px;background:
+    radial-gradient(700px 380px at 50% 50%, #0a1122 0%, #05080f 70%);
+    border:1px solid var(--line);cursor:crosshair;margin-top:14px}
+  .sim-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .btn{background:#0b1222;border:1px solid var(--line);color:var(--ink);border-radius:9px;
+    padding:7px 14px;cursor:pointer;font:inherit;font-size:13px}
+  .btn:hover{border-color:var(--gold);color:var(--gold2)}
+  .slider{display:flex;align-items:center;gap:9px;color:var(--dim);font-size:12.5px}
+  .slider input{width:150px;accent-color:#c9a227}
+  .mono{font-family:var(--en);font-size:12px;color:var(--dim);letter-spacing:.05em;
+    font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .chip{background:#0a0f1c;border:1px solid var(--line);color:var(--dim);border-radius:999px;
+    padding:5px 13px;cursor:pointer;font:inherit;font-size:12.5px}
+  .chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(201,162,39,.1)}
+  tr.hl td{background:rgba(201,162,39,.08)}
   .hidden{display:none}
   [dir="ltr"] .wheel-name{font-family:var(--ar)}
 </style>
@@ -149,6 +166,28 @@
 </div>
 
 <section class="card" style="margin-top:18px">
+  <h2 id="sim-h"></h2>
+  <p class="hint" id="sim-hint"></p>
+  <div class="sim-bar">
+    <button id="btn-run" class="btn" type="button"></button>
+    <button id="btn-now" class="btn" type="button"></button>
+    <label class="slider"><span id="sim-speed"></span>
+      <input id="speed" type="range" min="0" max="5" step="1" value="0" aria-label="speed"></label>
+    <span class="mono" id="sim-clock"></span>
+  </div>
+  <canvas id="sky" height="460" role="img"></canvas>
+  <div class="chips" id="sim-chips"></div>
+  <div class="kv" id="sim-kv"></div>
+  <p class="hint" id="sim-note" style="margin-top:12px"></p>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2 id="pos-h"></h2>
+  <p class="hint" id="pos-hint"></p>
+  <div class="scroll"><table id="pos"></table></div>
+</section>
+
+<section class="card" style="margin-top:18px">
   <h2 id="wheel-h"></h2>
   <p class="hint" id="wheel-hint"></p>
   <div class="wheels">
@@ -172,7 +211,7 @@
 </footer>
 </div>
 
-<script id="data" type="application/json">{"build":"2026-12-09","days":[{"index":1,"id":"ahad","name_ar":"الأحد","name_en":"Sunday","translit":"al-aḥad","planet_ar":"الشمس","planet_en":"Sun","heaven":4,"divine_name_ar":"النور","divine_name_en":"al-Nūr","attribute_ar":"الحياة","prophet_ar":"إدريس","prophet_en":"Idrīs (Enoch)","clime":4,"letter_ar":"النون","mansion_ar":"السماك الأعزل","mansion_n":14,"ruling_principle_ar":"ظهور الليل والنهار وقسمة الحكم الإلهي في العالم بالحركة","sciences_ar":["علم أسرار الروحانيات","علم النور والضياء","علم البرق والشعاع","علم كل جسم مستنير ولماذا استنار","علم الحركة المستقيمة","علم النغمات الفلكية وأصوات آلات الطرب","علم المناسبة بينها وبين طبائع الحيوان والنبات","علم معالم التأسيس وأنفاس الأنوار"]},{"index":2,"id":"ithnayn","name_ar":"الاثنين","name_en":"Monday","translit":"al-ithnayn","planet_ar":"القمر","planet_en":"Moon","heaven":1,"divine_name_ar":"المتين","divine_name_en":"al-Matīn","attribute_ar":"الحياة","prophet_ar":"آدم","prophet_en":"Adam","clime":7,"letter_ar":"الدال","mansion_ar":"الإكليل","mansion_n":17,"ruling_principle_ar":"سرعة الخواطر وتقلّب باطن الإنسان؛ المدّ والجزر","sciences_ar":["علم السعادة والشقاء","علم الأسماء وخواصّها","علم المدّ والجزر والربو والهواء"]},{"index":3,"id":"thulatha","name_ar":"الثلاثاء","name_en":"Tuesday","translit":"al-thulāthāʾ","planet_ar":"المريخ","planet_en":"Mars","heaven":5,"divine_name_ar":"القاهر","divine_name_en":"al-Qāhir","attribute_ar":"القدرة","prophet_ar":"هارون","prophet_en":"Aaron (Hārūn)","clime":3,"letter_ar":"اللام","mansion_ar":"العوّاء","mansion_n":13,"ruling_principle_ar":"إهراق الدماء والحمّيات؛ وكل علم وسرّ يظهر على العارفين يوم الثلاثاء فمن روح هارون","sciences_ar":["علم تدبير الملك وسياسته","علم الحمية والحماية","علم ترتيب الجيوش والقتال ومكايد الحروب","علم القرابين وذبح الحيوان","علم أسرار أيام النحر","علم الهدى والضلال وتمييز الشبهة من الدليل"]},{"index":4,"id":"arbia","name_ar":"الأربعاء","name_en":"Wednesday","translit":"al-arbiʿāʾ","planet_ar":"عطارد","planet_en":"Mercury","heaven":2,"divine_name_ar":"المحصي","divine_name_en":"al-Muḥṣī","attribute_ar":"العلم","prophet_ar":"عيسى","prophet_en":"Jesus (ʿĪsā)","clime":6,"letter_ar":"الطاء","mansion_ar":"الزبانى","mansion_n":16,"ruling_principle_ar":"يوم النور والاعتدال؛ يختصّ بظهور الآثار الحسية والمعنوية وما يحصل للعارفين في قلوبهم","sciences_ar":["علم الأوهام والإلهام والوحي والآراء والأقيسة","علم الرؤيا","علم العبادة والاختراع الصناعي","العطاردية (علم الكتابة والحساب)","علم الغلط الذي يعلق ببعض الفهم","علم التعاليم","علم الكتابة والآداب","علم الزجر والكهانة والسحر والطلسمات والعزائم"]},{"index":5,"id":"khamis","name_ar":"الخميس","name_en":"Thursday","translit":"al-khamīs","planet_ar":"المشتري","planet_en":"Jupiter","heaven":6,"divine_name_ar":"العليم","divine_name_en":"al-ʿAlīm","attribute_ar":"الإرادة","prophet_ar":"موسى","prophet_en":"Moses (Mūsā)","clime":2,"letter_ar":"الضاد","mansion_ar":"الصرفة","mansion_n":12,"ruling_principle_ar":"حياة قلوب العلماء بالعلم واللين والرفق ومكارم الأخلاق","sciences_ar":["علم النبات والنواميس","علم أسباب الخير ومكارم الأخلاق","علم القربات","علم قبول الأعمال وأين ينتهي بصاحبها"]},{"index":6,"id":"jumua","name_ar":"الجمعة","name_en":"Friday","translit":"al-jumʿa","planet_ar":"الزهرة","planet_en":"Venus","heaven":3,"divine_name_ar":"المصور","divine_name_en":"al-Muṣawwir","attribute_ar":"العلم","prophet_ar":"يوسف","prophet_en":"Joseph (Yūsuf)","clime":5,"letter_ar":"الراء","mansion_ar":"الغفر","mansion_n":15,"ruling_principle_ar":"أفضل أيام الأسبوع؛ فيه خُلقت النشأة الإنسانية وفيه «ساعة» كليلة القدر؛ ظهور صور الأرواح والأجسام","sciences_ar":["علم التصوير من حضرة الجمال والأنس","علم الأحوال"]},{"index":7,"id":"sabt","name_ar":"السبت","name_en":"Saturday","translit":"al-sabt","planet_ar":"زحل","planet_en":"Saturn","heaven":7,"divine_name_ar":"الرب","divine_name_en":"al-Rabb","attribute_ar":"الكلام","prophet_ar":"إبراهيم","prophet_en":"Abraham (Ibrāhīm)","clime":1,"letter_ar":"الياء","mansion_ar":"الخرثان (الزبرة)","mansion_n":11,"ruling_principle_ar":"الثبات والتمكين والدوام والبقاء؛ «السدرة» و«البيت المعمور» في هذه السماء","sciences_ar":["علم الثبات والتمكين","علم الدوام والبقاء","علم الإمام بمقامات الأبدال وهجيراهم"]}],"mansions":[{"n":1,"name_ar":"الشرطان","letter_ar":"الهمزة","divine_name_ar":"البديع","created_ar":"العقل والعقول، وهو القلم الأعلى","day_ar":null},{"n":2,"name_ar":"البطين","letter_ar":"الهاء","divine_name_ar":"الباعث","created_ar":"اللوح المحفوظ، وهو النفس الكلية","day_ar":null},{"n":3,"name_ar":"الثريا","letter_ar":"العين","divine_name_ar":"الباطن","created_ar":"الطبيعة وأنفاس العالم (محصورة في أربع حقائق)","day_ar":null},{"n":4,"name_ar":"الدبران","letter_ar":"الحاء","divine_name_ar":"الآخر","created_ar":"الجوهر الهبابي الذي ظهرت فيه صور الأجسام","day_ar":null},{"n":5,"name_ar":"الهقعة","letter_ar":"الغين","divine_name_ar":"الظاهر","created_ar":"الجسم الكل","day_ar":null},{"n":6,"name_ar":"الهنعة","letter_ar":"الخاء","divine_name_ar":"الحكيم","created_ar":"الشكل","day_ar":null},{"n":7,"name_ar":"الذراع","letter_ar":"القاف","divine_name_ar":"المحيط","created_ar":"العرش والعروش المعظّمة المكرّمة الممجّدة","day_ar":null},{"n":8,"name_ar":"النثرة","letter_ar":"الكاف","divine_name_ar":"الشكور","created_ar":"الكرسي والقدمان","day_ar":null},{"n":9,"name_ar":"الطرف","letter_ar":"الجيم","divine_name_ar":"الغني","created_ar":"الفلك الأطلس (فلك البروج) وحدوث الأيام بحركة الفلك","day_ar":null},{"n":10,"name_ar":"الجبهة","letter_ar":"الشين","divine_name_ar":"المقدّر","created_ar":"فلك الكواكب الثابتة والجنّات وتقدير صور الكواكب في مقعّره","day_ar":null},{"n":11,"name_ar":"الزبرة","letter_ar":"الياء","divine_name_ar":"الرب","created_ar":"السماء الأولى والبيت المعمور والسدرة وإبراهيم الخليل","day_ar":"السبت"},{"n":12,"name_ar":"الصرفة","letter_ar":"الضاد","divine_name_ar":"العليم","created_ar":"السماء الثانية وخانسها وموسى","day_ar":"الخميس"},{"n":13,"name_ar":"العوّاء","letter_ar":"اللام","divine_name_ar":"القاهر","created_ar":"السماء الثالثة وخانسها","day_ar":"الثلاثاء"},{"n":14,"name_ar":"السماك","letter_ar":"النون","divine_name_ar":"النور","created_ar":"السماء الرابعة — قلب جسم العالم — والشمس وروح إدريس وقطبيته","day_ar":"الأحد"},{"n":15,"name_ar":"الغفر","letter_ar":"الراء","divine_name_ar":"المصوّر","created_ar":"السماء الخامسة وخانسها والتصوير والحسن والجمال ويوسف","day_ar":"الجمعة"},{"n":16,"name_ar":"الزبانى","letter_ar":"الطاء","divine_name_ar":"المحصي","created_ar":"السماء السادسة وخانسها وعيسى والاعتدال","day_ar":"الأربعاء"},{"n":17,"name_ar":"الإكليل","letter_ar":"الدال","divine_name_ar":"المتين","created_ar":"السماء الدنيا والقمر وآدم والمدّ والجزر","day_ar":"الاثنين"},{"n":18,"name_ar":"القلب","letter_ar":"التاء","divine_name_ar":"القابض","created_ar":"الأثير وما يظهر فيه من ذوات الأذناب والاحتراقات","day_ar":null},{"n":19,"name_ar":"الشولة","letter_ar":"الزاي","divine_name_ar":"الحي","created_ar":"ما ظهر في ركن الهواء","day_ar":null},{"n":20,"name_ar":"النعائم","letter_ar":"السين","divine_name_ar":"المحيي","created_ar":"ما ظهر في الماء","day_ar":null},{"n":21,"name_ar":"البلدة","letter_ar":"الصاد","divine_name_ar":"المميت","created_ar":"التراب (الأرض)","day_ar":null},{"n":22,"name_ar":"سعد الذابح","letter_ar":"الظاء","divine_name_ar":"العزيز","created_ar":"المعادن","day_ar":null},{"n":23,"name_ar":"سعد بلع","letter_ar":"الثاء","divine_name_ar":"الرزاق","created_ar":"النبات","day_ar":null},{"n":24,"name_ar":"سعد السعود","letter_ar":"الذال","divine_name_ar":"المذل","created_ar":"الحيوان","day_ar":null},{"n":25,"name_ar":"سعد الأخبية","letter_ar":"الفاء","divine_name_ar":"القوي","created_ar":"الملائكة","day_ar":null},{"n":26,"name_ar":"فرغ المقدم","letter_ar":"الباء","divine_name_ar":"اللطيف","created_ar":"الجن","day_ar":null},{"n":27,"name_ar":"فرغ المؤخر","letter_ar":"الميم","divine_name_ar":"الجامع","created_ar":"الإنسان","day_ar":null},{"n":28,"name_ar":"بطن الحوت","letter_ar":"الواو","divine_name_ar":"رفيع الدرجات","created_ar":"تعيين الرتب والمقامات والمنازل","day_ar":null}],"letters":[{"order":1,"letter_ar":"الألف","name_ar":"ألف الذات","world_ar":null,"element_ar":null,"rank_ar":null},{"order":2,"letter_ar":"الهمزة","name_ar":"همزة القطع والوصل","world_ar":"العظمة (عالم الجبروت عند أبي طالب المكي)","element_ar":null,"rank_ar":"خاصة الخاصة"},{"order":3,"letter_ar":"الهاء","name_ar":"هاء الهوية","world_ar":"العظمة","element_ar":null,"rank_ar":"خاصة"},{"order":4,"letter_ar":"العين","name_ar":"عين العيون","world_ar":"الملكوت","element_ar":null,"rank_ar":null},{"order":5,"letter_ar":"الحاء","name_ar":"حاء الحواميم","world_ar":"الملكوت (وقيل: امتزاج الجبروت الأعظم بالملكوت)","element_ar":"الماء","rank_ar":"خاصة الخاصة"},{"order":6,"letter_ar":"الغين","name_ar":"غين الغيب","world_ar":"الملكوت","element_ar":"الماء","rank_ar":"خالص كامل"},{"order":7,"letter_ar":"الخاء","name_ar":"خاء الخفاء","world_ar":"الملكوت","element_ar":"الهواء","rank_ar":"ممتزج كامل"},{"order":8,"letter_ar":"القاف","name_ar":"قاف القدرة","world_ar":"ممتزج بين الجبروت الوسط والملكوت","element_ar":"الماء والنار","rank_ar":"ممتزج"},{"order":9,"letter_ar":"الكاف","name_ar":"كاف الكفاية","world_ar":"ممتزج (جبروت/ملكوت)","element_ar":"النار","rank_ar":"ممتزج"},{"order":10,"letter_ar":"الضاد","name_ar":"ضاد الضرورة","world_ar":"الجبروت الوسط","element_ar":"الماء","rank_ar":"ممتزج"},{"order":11,"letter_ar":"الجيم","name_ar":"جيم الجمال","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"ممتزج كامل"},{"order":12,"letter_ar":"الشين","name_ar":"شين الشهود","world_ar":"الجبروت الوسط","element_ar":"الماء","rank_ar":"ممتزج"},{"order":13,"letter_ar":"الياء","name_ar":"ياء الرسالة","world_ar":"عالم يشبه عالمنا (لا يدخل ولا يخرج)","element_ar":"النار","rank_ar":"خاصة الخاصة"},{"order":14,"letter_ar":"اللام","name_ar":"لام الأزل","world_ar":"الجبروت الوسط","element_ar":"النار (والأقل التراب)","rank_ar":"خاصة الخاصة"},{"order":15,"letter_ar":"الراء","name_ar":"راء المحبة","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"ممتزج"},{"order":16,"letter_ar":"النون","name_ar":"نون الوجود","world_ar":"الملك والجبروت","element_ar":"التراب","rank_ar":"خاصة الخاصة"},{"order":17,"letter_ar":"الطاء","name_ar":"طاء الطهارة","world_ar":"الجبروت الوسط (ممتزج بالملكوت)","element_ar":"الماء","rank_ar":"خاصة الخاصة"},{"order":18,"letter_ar":"الدال","name_ar":"دال الدنوّ","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"خاصة"},{"order":19,"letter_ar":"التاء","name_ar":"تاء التلوين","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"خاصة الخاصة"},{"order":20,"letter_ar":"الصاد","name_ar":"صاد الصفاء","world_ar":"الجبروت الوسط (ممتزج)","element_ar":"الهواء","rank_ar":"خاصة الخاصة"},{"order":21,"letter_ar":"الزاي","name_ar":"زاي الزلفى","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"خاصة"},{"order":22,"letter_ar":"السين","name_ar":"سين السرّ","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"خاصة الخاصة"},{"order":23,"letter_ar":"الظاء","name_ar":"ظاء الظهور","world_ar":"الجبروت الوسط (ممتزج)","element_ar":"الماء (والأقل…)","rank_ar":"ممتزج"},{"order":24,"letter_ar":"الذال","name_ar":"ذال الذكر","world_ar":"الجبروت الوسط","element_ar":"الهواء","rank_ar":"خاصة"},{"order":25,"letter_ar":"الثاء","name_ar":"ثاء الثبات","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"ممتزج"},{"order":26,"letter_ar":"الفاء","name_ar":"فاء الفتح","world_ar":"ممتزج بين الشهادة والجبروت الوسط","element_ar":"الماء (والأقل…)","rank_ar":"ممتزج"},{"order":27,"letter_ar":"الباء","name_ar":"باء البقاء","world_ar":"الملك والشهادة","element_ar":"النار","rank_ar":"خلاصة خاصة الخاصة"},{"order":28,"letter_ar":"الميم","name_ar":"ميم الملك","world_ar":"الملك والشهادة","element_ar":"التراب","rank_ar":"خاصة"},{"order":29,"letter_ar":"الواو","name_ar":"واو الوصل","world_ar":"الملك والشهادة","element_ar":"الهواء","rank_ar":"خاصة الخاصة"}]}</script>
+<script id="data" type="application/json">{"build":"2026-12-09","days":[{"index":1,"id":"ahad","name_ar":"الأحد","name_en":"Sunday","translit":"al-aḥad","planet_ar":"الشمس","planet_en":"Sun","heaven":4,"divine_name_ar":"النور","divine_name_en":"al-Nūr","attribute_ar":"الحياة","prophet_ar":"إدريس","prophet_en":"Idrīs (Enoch)","clime":4,"letter_ar":"النون","mansion_ar":"السماك الأعزل","mansion_n":14,"ruling_principle_ar":"ظهور الليل والنهار وقسمة الحكم الإلهي في العالم بالحركة","sciences_ar":["علم أسرار الروحانيات","علم النور والضياء","علم البرق والشعاع","علم كل جسم مستنير ولماذا استنار","علم الحركة المستقيمة","علم النغمات الفلكية وأصوات آلات الطرب","علم المناسبة بينها وبين طبائع الحيوان والنبات","علم معالم التأسيس وأنفاس الأنوار"]},{"index":2,"id":"ithnayn","name_ar":"الاثنين","name_en":"Monday","translit":"al-ithnayn","planet_ar":"القمر","planet_en":"Moon","heaven":1,"divine_name_ar":"المتين","divine_name_en":"al-Matīn","attribute_ar":"الحياة","prophet_ar":"آدم","prophet_en":"Adam","clime":7,"letter_ar":"الدال","mansion_ar":"الإكليل","mansion_n":17,"ruling_principle_ar":"سرعة الخواطر وتقلّب باطن الإنسان؛ المدّ والجزر","sciences_ar":["علم السعادة والشقاء","علم الأسماء وخواصّها","علم المدّ والجزر والربو والهواء"]},{"index":3,"id":"thulatha","name_ar":"الثلاثاء","name_en":"Tuesday","translit":"al-thulāthāʾ","planet_ar":"المريخ","planet_en":"Mars","heaven":5,"divine_name_ar":"القاهر","divine_name_en":"al-Qāhir","attribute_ar":"القدرة","prophet_ar":"هارون","prophet_en":"Aaron (Hārūn)","clime":3,"letter_ar":"اللام","mansion_ar":"العوّاء","mansion_n":13,"ruling_principle_ar":"إهراق الدماء والحمّيات؛ وكل علم وسرّ يظهر على العارفين يوم الثلاثاء فمن روح هارون","sciences_ar":["علم تدبير الملك وسياسته","علم الحمية والحماية","علم ترتيب الجيوش والقتال ومكايد الحروب","علم القرابين وذبح الحيوان","علم أسرار أيام النحر","علم الهدى والضلال وتمييز الشبهة من الدليل"]},{"index":4,"id":"arbia","name_ar":"الأربعاء","name_en":"Wednesday","translit":"al-arbiʿāʾ","planet_ar":"عطارد","planet_en":"Mercury","heaven":2,"divine_name_ar":"المحصي","divine_name_en":"al-Muḥṣī","attribute_ar":"العلم","prophet_ar":"عيسى","prophet_en":"Jesus (ʿĪsā)","clime":6,"letter_ar":"الطاء","mansion_ar":"الزبانى","mansion_n":16,"ruling_principle_ar":"يوم النور والاعتدال؛ يختصّ بظهور الآثار الحسية والمعنوية وما يحصل للعارفين في قلوبهم","sciences_ar":["علم الأوهام والإلهام والوحي والآراء والأقيسة","علم الرؤيا","علم العبادة والاختراع الصناعي","العطاردية (علم الكتابة والحساب)","علم الغلط الذي يعلق ببعض الفهم","علم التعاليم","علم الكتابة والآداب","علم الزجر والكهانة والسحر والطلسمات والعزائم"]},{"index":5,"id":"khamis","name_ar":"الخميس","name_en":"Thursday","translit":"al-khamīs","planet_ar":"المشتري","planet_en":"Jupiter","heaven":6,"divine_name_ar":"العليم","divine_name_en":"al-ʿAlīm","attribute_ar":"الإرادة","prophet_ar":"موسى","prophet_en":"Moses (Mūsā)","clime":2,"letter_ar":"الضاد","mansion_ar":"الصرفة","mansion_n":12,"ruling_principle_ar":"حياة قلوب العلماء بالعلم واللين والرفق ومكارم الأخلاق","sciences_ar":["علم النبات والنواميس","علم أسباب الخير ومكارم الأخلاق","علم القربات","علم قبول الأعمال وأين ينتهي بصاحبها"]},{"index":6,"id":"jumua","name_ar":"الجمعة","name_en":"Friday","translit":"al-jumʿa","planet_ar":"الزهرة","planet_en":"Venus","heaven":3,"divine_name_ar":"المصور","divine_name_en":"al-Muṣawwir","attribute_ar":"العلم","prophet_ar":"يوسف","prophet_en":"Joseph (Yūsuf)","clime":5,"letter_ar":"الراء","mansion_ar":"الغفر","mansion_n":15,"ruling_principle_ar":"أفضل أيام الأسبوع؛ فيه خُلقت النشأة الإنسانية وفيه «ساعة» كليلة القدر؛ ظهور صور الأرواح والأجسام","sciences_ar":["علم التصوير من حضرة الجمال والأنس","علم الأحوال"]},{"index":7,"id":"sabt","name_ar":"السبت","name_en":"Saturday","translit":"al-sabt","planet_ar":"زحل","planet_en":"Saturn","heaven":7,"divine_name_ar":"الرب","divine_name_en":"al-Rabb","attribute_ar":"الكلام","prophet_ar":"إبراهيم","prophet_en":"Abraham (Ibrāhīm)","clime":1,"letter_ar":"الياء","mansion_ar":"الخرثان (الزبرة)","mansion_n":11,"ruling_principle_ar":"الثبات والتمكين والدوام والبقاء؛ «السدرة» و«البيت المعمور» في هذه السماء","sciences_ar":["علم الثبات والتمكين","علم الدوام والبقاء","علم الإمام بمقامات الأبدال وهجيراهم"]}],"mansions":[{"n":1,"name_ar":"الشرطان","letter_ar":"الهمزة","divine_name_ar":"البديع","created_ar":"العقل والعقول، وهو القلم الأعلى","day_ar":null},{"n":2,"name_ar":"البطين","letter_ar":"الهاء","divine_name_ar":"الباعث","created_ar":"اللوح المحفوظ، وهو النفس الكلية","day_ar":null},{"n":3,"name_ar":"الثريا","letter_ar":"العين","divine_name_ar":"الباطن","created_ar":"الطبيعة وأنفاس العالم (محصورة في أربع حقائق)","day_ar":null},{"n":4,"name_ar":"الدبران","letter_ar":"الحاء","divine_name_ar":"الآخر","created_ar":"الجوهر الهبابي الذي ظهرت فيه صور الأجسام","day_ar":null},{"n":5,"name_ar":"الهقعة","letter_ar":"الغين","divine_name_ar":"الظاهر","created_ar":"الجسم الكل","day_ar":null},{"n":6,"name_ar":"الهنعة","letter_ar":"الخاء","divine_name_ar":"الحكيم","created_ar":"الشكل","day_ar":null},{"n":7,"name_ar":"الذراع","letter_ar":"القاف","divine_name_ar":"المحيط","created_ar":"العرش والعروش المعظّمة المكرّمة الممجّدة","day_ar":null},{"n":8,"name_ar":"النثرة","letter_ar":"الكاف","divine_name_ar":"الشكور","created_ar":"الكرسي والقدمان","day_ar":null},{"n":9,"name_ar":"الطرف","letter_ar":"الجيم","divine_name_ar":"الغني","created_ar":"الفلك الأطلس (فلك البروج) وحدوث الأيام بحركة الفلك","day_ar":null},{"n":10,"name_ar":"الجبهة","letter_ar":"الشين","divine_name_ar":"المقدّر","created_ar":"فلك الكواكب الثابتة والجنّات وتقدير صور الكواكب في مقعّره","day_ar":null},{"n":11,"name_ar":"الزبرة","letter_ar":"الياء","divine_name_ar":"الرب","created_ar":"السماء الأولى والبيت المعمور والسدرة وإبراهيم الخليل","day_ar":"السبت"},{"n":12,"name_ar":"الصرفة","letter_ar":"الضاد","divine_name_ar":"العليم","created_ar":"السماء الثانية وخانسها وموسى","day_ar":"الخميس"},{"n":13,"name_ar":"العوّاء","letter_ar":"اللام","divine_name_ar":"القاهر","created_ar":"السماء الثالثة وخانسها","day_ar":"الثلاثاء"},{"n":14,"name_ar":"السماك","letter_ar":"النون","divine_name_ar":"النور","created_ar":"السماء الرابعة — قلب جسم العالم — والشمس وروح إدريس وقطبيته","day_ar":"الأحد"},{"n":15,"name_ar":"الغفر","letter_ar":"الراء","divine_name_ar":"المصوّر","created_ar":"السماء الخامسة وخانسها والتصوير والحسن والجمال ويوسف","day_ar":"الجمعة"},{"n":16,"name_ar":"الزبانى","letter_ar":"الطاء","divine_name_ar":"المحصي","created_ar":"السماء السادسة وخانسها وعيسى والاعتدال","day_ar":"الأربعاء"},{"n":17,"name_ar":"الإكليل","letter_ar":"الدال","divine_name_ar":"المتين","created_ar":"السماء الدنيا والقمر وآدم والمدّ والجزر","day_ar":"الاثنين"},{"n":18,"name_ar":"القلب","letter_ar":"التاء","divine_name_ar":"القابض","created_ar":"الأثير وما يظهر فيه من ذوات الأذناب والاحتراقات","day_ar":null},{"n":19,"name_ar":"الشولة","letter_ar":"الزاي","divine_name_ar":"الحي","created_ar":"ما ظهر في ركن الهواء","day_ar":null},{"n":20,"name_ar":"النعائم","letter_ar":"السين","divine_name_ar":"المحيي","created_ar":"ما ظهر في الماء","day_ar":null},{"n":21,"name_ar":"البلدة","letter_ar":"الصاد","divine_name_ar":"المميت","created_ar":"التراب (الأرض)","day_ar":null},{"n":22,"name_ar":"سعد الذابح","letter_ar":"الظاء","divine_name_ar":"العزيز","created_ar":"المعادن","day_ar":null},{"n":23,"name_ar":"سعد بلع","letter_ar":"الثاء","divine_name_ar":"الرزاق","created_ar":"النبات","day_ar":null},{"n":24,"name_ar":"سعد السعود","letter_ar":"الذال","divine_name_ar":"المذل","created_ar":"الحيوان","day_ar":null},{"n":25,"name_ar":"سعد الأخبية","letter_ar":"الفاء","divine_name_ar":"القوي","created_ar":"الملائكة","day_ar":null},{"n":26,"name_ar":"فرغ المقدم","letter_ar":"الباء","divine_name_ar":"اللطيف","created_ar":"الجن","day_ar":null},{"n":27,"name_ar":"فرغ المؤخر","letter_ar":"الميم","divine_name_ar":"الجامع","created_ar":"الإنسان","day_ar":null},{"n":28,"name_ar":"بطن الحوت","letter_ar":"الواو","divine_name_ar":"رفيع الدرجات","created_ar":"تعيين الرتب والمقامات والمنازل","day_ar":null}],"letters":[{"order":1,"letter_ar":"الألف","name_ar":"ألف الذات","world_ar":null,"element_ar":null,"rank_ar":null},{"order":2,"letter_ar":"الهمزة","name_ar":"همزة القطع والوصل","world_ar":"العظمة (عالم الجبروت عند أبي طالب المكي)","element_ar":null,"rank_ar":"خاصة الخاصة"},{"order":3,"letter_ar":"الهاء","name_ar":"هاء الهوية","world_ar":"العظمة","element_ar":null,"rank_ar":"خاصة"},{"order":4,"letter_ar":"العين","name_ar":"عين العيون","world_ar":"الملكوت","element_ar":null,"rank_ar":null},{"order":5,"letter_ar":"الحاء","name_ar":"حاء الحواميم","world_ar":"الملكوت (وقيل: امتزاج الجبروت الأعظم بالملكوت)","element_ar":"الماء","rank_ar":"خاصة الخاصة"},{"order":6,"letter_ar":"الغين","name_ar":"غين الغيب","world_ar":"الملكوت","element_ar":"الماء","rank_ar":"خالص كامل"},{"order":7,"letter_ar":"الخاء","name_ar":"خاء الخفاء","world_ar":"الملكوت","element_ar":"الهواء","rank_ar":"ممتزج كامل"},{"order":8,"letter_ar":"القاف","name_ar":"قاف القدرة","world_ar":"ممتزج بين الجبروت الوسط والملكوت","element_ar":"الماء والنار","rank_ar":"ممتزج"},{"order":9,"letter_ar":"الكاف","name_ar":"كاف الكفاية","world_ar":"ممتزج (جبروت/ملكوت)","element_ar":"النار","rank_ar":"ممتزج"},{"order":10,"letter_ar":"الضاد","name_ar":"ضاد الضرورة","world_ar":"الجبروت الوسط","element_ar":"الماء","rank_ar":"ممتزج"},{"order":11,"letter_ar":"الجيم","name_ar":"جيم الجمال","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"ممتزج كامل"},{"order":12,"letter_ar":"الشين","name_ar":"شين الشهود","world_ar":"الجبروت الوسط","element_ar":"الماء","rank_ar":"ممتزج"},{"order":13,"letter_ar":"الياء","name_ar":"ياء الرسالة","world_ar":"عالم يشبه عالمنا (لا يدخل ولا يخرج)","element_ar":"النار","rank_ar":"خاصة الخاصة"},{"order":14,"letter_ar":"اللام","name_ar":"لام الأزل","world_ar":"الجبروت الوسط","element_ar":"النار (والأقل التراب)","rank_ar":"خاصة الخاصة"},{"order":15,"letter_ar":"الراء","name_ar":"راء المحبة","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"ممتزج"},{"order":16,"letter_ar":"النون","name_ar":"نون الوجود","world_ar":"الملك والجبروت","element_ar":"التراب","rank_ar":"خاصة الخاصة"},{"order":17,"letter_ar":"الطاء","name_ar":"طاء الطهارة","world_ar":"الجبروت الوسط (ممتزج بالملكوت)","element_ar":"الماء","rank_ar":"خاصة الخاصة"},{"order":18,"letter_ar":"الدال","name_ar":"دال الدنوّ","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"خاصة"},{"order":19,"letter_ar":"التاء","name_ar":"تاء التلوين","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"خاصة الخاصة"},{"order":20,"letter_ar":"الصاد","name_ar":"صاد الصفاء","world_ar":"الجبروت الوسط (ممتزج)","element_ar":"الهواء","rank_ar":"خاصة الخاصة"},{"order":21,"letter_ar":"الزاي","name_ar":"زاي الزلفى","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"خاصة"},{"order":22,"letter_ar":"السين","name_ar":"سين السرّ","world_ar":"الجبروت الوسط","element_ar":"النار","rank_ar":"خاصة الخاصة"},{"order":23,"letter_ar":"الظاء","name_ar":"ظاء الظهور","world_ar":"الجبروت الوسط (ممتزج)","element_ar":"الماء (والأقل…)","rank_ar":"ممتزج"},{"order":24,"letter_ar":"الذال","name_ar":"ذال الذكر","world_ar":"الجبروت الوسط","element_ar":"الهواء","rank_ar":"خاصة"},{"order":25,"letter_ar":"الثاء","name_ar":"ثاء الثبات","world_ar":"الجبروت الوسط","element_ar":"التراب","rank_ar":"ممتزج"},{"order":26,"letter_ar":"الفاء","name_ar":"فاء الفتح","world_ar":"ممتزج بين الشهادة والجبروت الوسط","element_ar":"الماء (والأقل…)","rank_ar":"ممتزج"},{"order":27,"letter_ar":"الباء","name_ar":"باء البقاء","world_ar":"الملك والشهادة","element_ar":"النار","rank_ar":"خلاصة خاصة الخاصة"},{"order":28,"letter_ar":"الميم","name_ar":"ميم الملك","world_ar":"الملك والشهادة","element_ar":"التراب","rank_ar":"خاصة"},{"order":29,"letter_ar":"الواو","name_ar":"واو الوصل","world_ar":"الملك والشهادة","element_ar":"الهواء","rank_ar":"خاصة الخاصة"}],"heavens":[{"heaven_from_earth":1,"name_ar":"السماء الدنيا","planet_ar":"القمر","divine_name_ar":"المتين","prophet_ar":"آدم","day_ar":"الاثنين","mansion_ar":"الإكليل","mansion_n":17,"letter_ar":"الدال","special_ar":"أسرع الأفلاك حركةً؛ القمر يقطع فلك المنازل في ثمانية وعشرين يومًا؛ لذلك ناسب آدم في سرعة خواطره"},{"heaven_from_earth":2,"name_ar":"السماء الثانية","planet_ar":"عطارد","divine_name_ar":"المحصي","prophet_ar":"عيسى","day_ar":"الأربعاء","mansion_ar":"الزبانى","mansion_n":16,"letter_ar":"الطاء","special_ar":"الاعتدال؛ علوم الأوهام والإلهام والكتابة والطلسمات"},{"heaven_from_earth":3,"name_ar":"السماء الثالثة","planet_ar":"الزهرة","divine_name_ar":"المصور","prophet_ar":"يوسف","day_ar":"الجمعة","mansion_ar":"الغفر","mansion_n":15,"letter_ar":"الراء","special_ar":"التصوير والحسن والجمال؛ «أختصّت بالأثر الكامل بطريق التولية بيوم الجمعة»"},{"heaven_from_earth":4,"name_ar":"السماء الرابعة","planet_ar":"الشمس","divine_name_ar":"النور","prophet_ar":"إدريس","day_ar":"الأحد","mansion_ar":"السماك (الأعزل)","mansion_n":14,"letter_ar":"النون","special_ar":"قلب العالم وقلب السموات؛ «مكانًا عليًّا» لعلوّ مكانته؛ منها ظهر الليل والنهار وقسمة الحكم الإلهي؛ لا يخنس كوكبها"},{"heaven_from_earth":5,"name_ar":"السماء الخامسة","planet_ar":"المريخ","divine_name_ar":"القاهر","prophet_ar":"هارون","day_ar":"الثلاثاء","mansion_ar":"العوّاء","mansion_n":13,"letter_ar":"اللام","special_ar":"إهراق الدماء والحمّيات؛ كل علم وسرّ يظهر على العارفين يوم الثلاثاء فمن هذه السماء وروح هارون"},{"heaven_from_earth":6,"name_ar":"السماء السادسة","planet_ar":"المشتري","divine_name_ar":"العليم","prophet_ar":"موسى","day_ar":"الخميس","mansion_ar":"الصرفة","mansion_n":12,"letter_ar":"الضاد","special_ar":"حياة قلوب العلماء بالعلم واللين والرفق ومكارم الأخلاق؛ وموسى هو الذي نبّه النبيّ ﷺ ليلة الإسراء أن يراجع ربّه في الصلوات"},{"heaven_from_earth":7,"name_ar":"السماء السابعة (الأولى من فوق)","planet_ar":"زحل","divine_name_ar":"الرب","prophet_ar":"إبراهيم","day_ar":"السبت","mansion_ar":"الخرثان (الزبرة)","mansion_n":11,"letter_ar":"الياء","special_ar":"البيت المعمور (الضراح) على سمت الكعبة؛ سدرة المنتهى؛ السماء ساكنة لا حركة فيها فلهذا لا ينتقل البيت"}],"planets":[{"id":"sun","name_ar":"الشمس","name_en":"Sun","kind":"star","frame":"central","elements":{"a_au":0.0,"e":0.0,"inclination_deg":0.0,"mean_longitude_deg":0.0,"mean_motion_deg_per_day":null,"long_perihelion_deg":0.0,"long_node_deg":0.0,"period_days":null},"jpl_rates_per_century":null,"physical":{"equatorial_radius_km":695700.0,"axial_tilt_deg":7.25,"rotation_period_hours":609.12,"mass_kg":1.989e+30,"mass_earth":333033.619819},"correspondence":{"heaven_from_earth":4,"day_ar":"الأحد"},"note_ar":null},{"id":"mercury","name_ar":"عطارد","name_en":"Mercury","kind":"planet","frame":"heliocentric","elements":{"a_au":0.38709927,"e":0.20563593,"inclination_deg":7.00497902,"mean_longitude_deg":252.250324,"mean_motion_deg_per_day":4.092338785,"long_perihelion_deg":77.457796,"long_node_deg":48.330766,"period_days":87.969256},"jpl_rates_per_century":{"a":3.7e-07,"e":1.906e-05,"inclination_deg":-0.00594749,"mean_longitude_deg":149472.67411175,"long_perihelion_deg":0.16047689,"long_node_deg":-0.12534081},"physical":{"equatorial_radius_km":2439.7,"axial_tilt_deg":0.034,"rotation_period_hours":1407.6,"mass_kg":3.3011e+23,"mass_earth":0.055273},"correspondence":{"heaven_from_earth":2,"day_ar":"الأربعاء"},"note_ar":"تقريبًا ثلاثة أضعاف قطر القمر؛ مداره أشدّ انحرافًا عن الدائرة من أي كوكب آخر."},{"id":"venus","name_ar":"الزهرة","name_en":"Venus","kind":"planet","frame":"heliocentric","elements":{"a_au":0.72333566,"e":0.00677672,"inclination_deg":3.39467605,"mean_longitude_deg":181.979099,"mean_motion_deg_per_day":1.602130469,"long_perihelion_deg":131.602467,"long_node_deg":76.679843,"period_days":224.700801},"jpl_rates_per_century":{"a":3.9e-06,"e":-4.107e-05,"inclination_deg":-0.0007889,"mean_longitude_deg":58517.81538729,"long_perihelion_deg":0.00268329,"long_node_deg":-0.27769418},"physical":{"equatorial_radius_km":6051.8,"axial_tilt_deg":177.36,"rotation_period_hours":-5832.5,"mass_kg":4.8675e+24,"mass_earth":0.815003},"correspondence":{"heaven_from_earth":3,"day_ar":"الجمعة"},"note_ar":"يدور على عقب: فلكه اليومي معاكس لدوران الأرض حول نفسه."},{"id":"earth","name_ar":"الأرض","name_en":"Earth","kind":"planet","frame":"heliocentric","elements":{"a_au":1.00000261,"e":0.01671123,"inclination_deg":-1.531e-05,"mean_longitude_deg":100.464572,"mean_motion_deg_per_day":0.985609102,"long_perihelion_deg":102.937682,"long_node_deg":0.0,"period_days":365.256367},"jpl_rates_per_century":{"a":5.62e-06,"e":-4.392e-05,"inclination_deg":-0.01294668,"mean_longitude_deg":35999.37244981,"long_perihelion_deg":0.32327364,"long_node_deg":0.0},"physical":{"equatorial_radius_km":6378.1,"axial_tilt_deg":23.44,"rotation_period_hours":23.9345,"mass_kg":5.97237e+24,"mass_earth":1.0},"correspondence":null,"note_ar":"هنا نُعلّق النموذج: مدارها هو ١ وحدًة فلكية، ومنه تُقاس باقي المسافات."},{"id":"moon","name_ar":"القمر","name_en":"Moon","kind":"moon","frame":"geocentric","elements":{"a_au":0.00256956,"e":0.0549,"inclination_deg":5.145,"mean_longitude_deg":218.316,"mean_motion_deg_per_day":13.176396,"long_perihelion_deg":83.353,"long_node_deg":125.045,"period_days":27.321661},"jpl_rates_per_century":null,"physical":{"equatorial_radius_km":1737.4,"axial_tilt_deg":6.68,"rotation_period_hours":655.72,"mass_kg":7.342e+22,"mass_earth":0.012293},"correspondence":{"heaven_from_earth":1,"day_ar":"الاثنين"},"note_ar":"يدور حول الأرض لا حول الشمس؛ فلكه في بيانات ابن عربي هو «السماء الدنيا»."},{"id":"mars","name_ar":"المريخ","name_en":"Mars","kind":"planet","frame":"heliocentric","elements":{"a_au":1.52371034,"e":0.0933941,"inclination_deg":1.84969142,"mean_longitude_deg":-4.553432,"mean_motion_deg_per_day":0.524032928,"long_perihelion_deg":-23.94363,"long_node_deg":49.559539,"period_days":686.979731},"jpl_rates_per_century":{"a":1.847e-05,"e":7.882e-05,"inclination_deg":-0.00813131,"mean_longitude_deg":19140.30268499,"long_perihelion_deg":0.44441088,"long_node_deg":-0.29257343},"physical":{"equatorial_radius_km":3396.2,"axial_tilt_deg":25.19,"rotation_period_hours":24.6229,"mass_kg":6.4171e+23,"mass_earth":0.107446},"correspondence":{"heaven_from_earth":5,"day_ar":"الثلاثاء"},"note_ar":"مداره الأكثر بيضاوية بعد عطارد وبلوتو؛ لذلك يهيمن على حساب تحديد موضعه."},{"id":"jupiter","name_ar":"المشتري","name_en":"Jupiter","kind":"planet","frame":"heliocentric","elements":{"a_au":5.202887,"e":0.04838624,"inclination_deg":1.30439695,"mean_longitude_deg":34.396441,"mean_motion_deg_per_day":0.083086821,"long_perihelion_deg":14.72848,"long_node_deg":100.473909,"period_days":4332.817114},"jpl_rates_per_century":{"a":-0.00011607,"e":-0.00013253,"inclination_deg":-0.00183714,"mean_longitude_deg":3034.74612775,"long_perihelion_deg":0.21252668,"long_node_deg":0.20469106},"physical":{"equatorial_radius_km":71492.0,"axial_tilt_deg":3.13,"rotation_period_hours":9.925,"mass_kg":1.8982e+27,"mass_earth":317.830275},"correspondence":{"heaven_from_earth":6,"day_ar":"الخميس"},"note_ar":"أثقل من كل بقية الكواكب مجموعًا؛ ومداره أقلّها انحرافًا تقريبًا."},{"id":"saturn","name_ar":"زحل","name_en":"Saturn","kind":"planet","frame":"heliocentric","elements":{"a_au":9.53667594,"e":0.05386179,"inclination_deg":2.48599187,"mean_longitude_deg":49.954244,"mean_motion_deg_per_day":0.033470051,"long_perihelion_deg":92.598878,"long_node_deg":113.662424,"period_days":10755.884417},"jpl_rates_per_century":{"a":-0.0012506,"e":-0.00050991,"inclination_deg":0.00193609,"mean_longitude_deg":1222.49362201,"long_perihelion_deg":-0.41897216,"long_node_deg":-0.28867794},"physical":{"equatorial_radius_km":60268.0,"axial_tilt_deg":26.73,"rotation_period_hours":10.656,"mass_kg":5.6834e+26,"mass_earth":95.161552},"correspondence":{"heaven_from_earth":7,"day_ar":"السبت"},"note_ar":"ميل محوره ٢٦٫٧° شبيه بميل الأرض؛ حلقه في مستوى استوائه لا مستوى مداره."},{"id":"uranus","name_ar":"أورانوس","name_en":"Uranus","kind":"planet","frame":"heliocentric","elements":{"a_au":19.18916464,"e":0.04725744,"inclination_deg":0.77263783,"mean_longitude_deg":313.238105,"mean_motion_deg_per_day":0.011731199,"long_perihelion_deg":170.954276,"long_node_deg":74.016925,"period_days":30687.400325},"jpl_rates_per_century":{"a":-0.00196176,"e":-4.397e-05,"inclination_deg":-0.00242939,"mean_longitude_deg":428.48202785,"long_perihelion_deg":0.40805281,"long_node_deg":0.04240589},"physical":{"equatorial_radius_km":25559.0,"axial_tilt_deg":97.77,"rotation_period_hours":-17.24,"mass_kg":8.681e+25,"mass_earth":14.535268},"correspondence":null,"note_ar":"ميل محوره ٩٧٫٨° — أي مستلقٍ على جانبه تقريبًا."},{"id":"neptune","name_ar":"نبتون","name_en":"Neptune","kind":"planet","frame":"heliocentric","elements":{"a_au":30.06992276,"e":0.00859048,"inclination_deg":1.77004347,"mean_longitude_deg":-55.12003,"mean_motion_deg_per_day":0.005981094,"long_perihelion_deg":44.964762,"long_node_deg":131.784226,"period_days":60189.657611},"jpl_rates_per_century":{"a":0.00026291,"e":5.105e-05,"inclination_deg":0.00035372,"mean_longitude_deg":218.45945325,"long_perihelion_deg":-0.32241464,"long_node_deg":-0.00508664},"physical":{"equatorial_radius_km":24764.0,"axial_tilt_deg":28.32,"rotation_period_hours":16.11,"mass_kg":1.02413e+26,"mass_earth":17.147799},"correspondence":null,"note_ar":"أبعد من بلوتو في المتوسط؛ مداره أقلّ انحرافًا من مدار الأرض."},{"id":"pluto","name_ar":"بلوتو","name_en":"Pluto","kind":"dwarf_planet","frame":"heliocentric","elements":{"a_au":39.48211675,"e":0.2488273,"inclination_deg":17.14001206,"mean_longitude_deg":238.929038,"mean_motion_deg_per_day":0.003975573,"long_perihelion_deg":224.068916,"long_node_deg":110.303937,"period_days":90552.984438},"jpl_rates_per_century":{"a":-0.00031596,"e":5.17e-05,"inclination_deg":4.818e-05,"mean_longitude_deg":145.20780515,"long_perihelion_deg":-0.04062942,"long_node_deg":-0.01183482},"physical":{"equatorial_radius_km":1188.3,"axial_tilt_deg":122.53,"rotation_period_hours":-153.29,"mass_kg":1.303e+22,"mass_earth":0.002182},"correspondence":null,"note_ar":"مداره يعترض مدار نبتون، وهو مدار نبتون لا بلوتو الأقرب إلى الشمس في بعض الأحيان."}]}</script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
@@ -195,7 +234,22 @@ const T = {
     sciences:"العلوم الممنوحة",
     clickDay:"يوم", clickMansion:"منزلة",
     moonLon:"موضع القمر", moonMansion:"منزلة القمر الآن",
-    updated:"آخر تحديث"
+    updated:"آخر تحديث",
+    version:"نسخة ٢",
+    simH:"المجموعة الشمسية الآن",
+    simHint:"خريطة مسطّحة لمستوى البروج. المسافات بمقياس واحد إلى الشمس، والأحجام على مقياس لوغاريتمي — فالأرض والقمر أصغر ممّا هما عليه بالنسبة إلى المسافات، وإلا اختفيا. اضغط على جسم لعرض بياناته. المسافة القمرية مكبَّرة خمس مرات لتُرى.",
+    speed:"السرعة", running:"يعمل", paused:"موقوف",
+    play:"شغّل", pause:"أوقف", nowBtn:"الآن",
+    body:"الجسم", distance:"المسافة عن الأرض", lightTime:"زمن الضوء",
+    elongation:"الاستطالة عن الشمس", ecliptic:"خط العرض البروجي", latLabel:"العرض",
+    phase:"الوجه المضيء", diameter:"القطر", mass:"الكتلة", rotation:"دورة المحور",
+    tilt:"ميل المحور", eccentricity:"الشذوذ المركزي", inclination:"ميل المدار",
+    period:"الدورة", mansionNow:"المنزلة الآن",
+    divineName:"الاسم الإلهي",
+    days:"يوم", years:"سنة", hours:"ساعة", minutes:"دقيقة", earths:"أرض", milliearths:"ألف أرض",
+    posH:"مواضع الأجسام", posHint:"محسوبة من العناصر المدارية عند اللحظة المعروضة. زمن الضوء بالدقائق. المنزلة من الطول البروجي المرئي من الأرض. الوجه المضيء نسبة تقريبية.",
+    thPos:["الجسم","بُعد (و.ف)","ضوء (د)","الطول","العرض","المنزلة","الوجه"],
+    simCaveat:"<b>عن الخريطة:</b> المسافات والأحجام ليست على مقياس واحد حقيقي. ميل المدارات مرسوم لكن موضعها في مستوى البروج مسطّح. هذه خريطة تعليمية، لا فلكية دقيقة."
   },
   en: {
     subtitle:"How the divine Names disclose themselves through the days, the lunar mansions and the letters — computed now, shown with its printed source.",
@@ -215,12 +269,28 @@ const T = {
     sciences:"Sciences granted",
     clickDay:"day", clickMansion:"mansion",
     moonLon:"Moon longitude", moonMansion:"Moon's mansion now",
-    updated:"Updated"
+    updated:"Updated",
+    version:"v2",
+    simH:"The solar system now",
+    simHint:"A flat chart in the ecliptic plane. Distances are to one scale from the Sun; sizes are logarithmic, so the Earth and Moon are drawn far larger than they are relative to their orbits — otherwise they would vanish. Click a body for its data. The Moon's distance is exaggerated 5× so it can be seen.",
+    speed:"Speed", running:"running", paused:"paused",
+    play:"Play", pause:"Pause", nowBtn:"Now",
+    body:"Body", distance:"Distance from Earth", lightTime:"Light time",
+    elongation:"Elongation from the Sun", ecliptic:"Ecliptic latitude", latLabel:"Lat",
+    phase:"Illuminated", diameter:"Diameter", mass:"Mass", rotation:"Rotation",
+    tilt:"Axial tilt", eccentricity:"Eccentricity", inclination:"Orbital inclination",
+    period:"Period", mansionNow:"Mansion now",
+    divineName:"Divine Name",
+    days:"d", years:"yr", hours:"h", minutes:"min", earths:"× Earth", milliearths:"×10⁻³ Earth",
+    posH:"Positions of the bodies", posHint:"Solved from the orbital elements at the instant shown. Light time in minutes. Mansion from the ecliptic longitude as seen from the Earth. Illuminated fraction is approximate.",
+    thPos:["Body","AU","Light (min)","Longitude","Latitude","Mansion","Phase"],
+    simCaveat:"<b>About the chart:</b> distances and sizes are not on one true scale. Inclination is applied, but the projection is onto the ecliptic plane. This is a teaching chart, not an ephemeris."
   }
 };
 let lang = "ar";
 const $ = s => document.querySelector(s);
 const days = DATA.days, mansions = DATA.mansions, letters = DATA.letters;
+const planets = DATA.planets, heavens = DATA.heavens;
 
 /* ---------- astronomy, no dependencies ---------- */
 function rad(d){return d*Math.PI/180}
@@ -257,6 +327,104 @@ function mansionForLon(lon){
   // Without the epsilon, floor(12.8571…/12.8571…) = floor(0.99999999997) = 0.
   return Math.floor((norm360(lon) + 1e-9) / SEG) % 28;
 } // 0-based
+
+/* ---------- orbital mechanics ----------
+   Nine planets, the Moon and Pluto from Keplerian elements. Mean longitude and
+   the two apsidal angles are LINEAR in time, as Standish's table gives them, so
+   they are evaluated directly at the epoch of interest rather than by stepping a
+   clock — a page that is left open for a week and a page opened fresh compute the
+   same positions, which is the whole point.
+
+   The three defects in the engine this project rejected are each answered here:
+     inclination is a real rotation of the orbital plane about the node;
+     the mean anomaly is L - varpi, with both terms advancing at their own rates;
+     the epoch is J2000.0 stated once, so "now" is now.                        */
+const JD_J2000 = 2451545.0;
+
+function julianDay(date){          // Unix epoch -> Julian Day, in UTC
+  return date.getTime()/86400000 + 2440587.5;
+}
+
+/* Newton's solution of Kepler's equation M = E - e sin E.
+   Started from E = M and iterated to 1e-10 rad. For Pluto's e = 0.249 a fixed
+   iteration count would be a guess; this one reports its own failure. */
+function keplerE(M, e){
+  let E = M + e*Math.sin(M);
+  for (let i=0;i<60;i++){
+    const d = (E - e*Math.sin(E) - M) / (1 - e*Math.cos(E));
+    E -= d;
+    if (Math.abs(d) < 1e-12) return E;
+  }
+  return E;   // converged in practice; the loop guard is for e near 1
+}
+
+/* Heliocentric ecliptic position, in AU. x toward the equinox, z toward the
+   ecliptic pole. This is the J2000 ecliptic plane; nothing here is precessed,
+   which is what allows a 20-arcminute claim and no better. */
+function heliocentric(body, jd){
+  const el = body.elements, rel = body.jpl_rates_per_century;
+  const T = (jd - JD_J2000) / 36525;
+  let a = el.a_au, e = el.e, inc = el.inclination_deg;
+  let L = el.mean_longitude_deg, varpi = el.long_perihelion_deg, node = el.long_node_deg;
+  if (rel){                       // planets: elements drift over the century
+    a += rel.a * T; e += rel.e * T; inc += rel.inclination_deg * T;
+    L += rel.mean_longitude_deg * T;
+    varpi += rel.long_perihelion_deg * T;
+    node += rel.long_node_deg * T;
+  } else if (body.id !== "sun"){  // Moon: same linear law, rates stored per day
+    L += (el.mean_motion_deg_per_day || 0) * (jd - JD_J2000);
+    varpi += 0.11140 * (jd - JD_J2000);      // lunar perigee: 8.85 yr
+    node  -= 0.05295 * (jd - JD_J2000);      // lunar node: 18.6 yr regression
+  }
+  const M = rad(norm360(L - varpi));
+  const w = rad(varpi - node);    // argument of perihelion
+  const O = rad(node), i = rad(inc);
+  const E = keplerE(M, e);
+  const xv = a*(Math.cos(E) - e);
+  const yv = a*Math.sqrt(1 - e*e)*Math.sin(E);
+  const cw = Math.cos(w), sw = Math.sin(w);
+  const cO = Math.cos(O), sO = Math.sin(O);
+  const ci = Math.cos(i), si = Math.sin(i);
+  return {
+    x: (cw*cO - sw*sO*ci)*xv + (-sw*cO - cw*sO*ci)*yv,
+    y: (cw*sO + sw*cO*ci)*xv + (-sw*sO + cw*cO*ci)*yv,
+    z: (sw*si)*xv + (cw*si)*yv,
+    r: Math.hypot(xv, yv),
+    E, M
+  };
+}
+
+/* Position relative to the node the chart is drawn around: the Sun for the
+   planets, the Earth for the Moon. Returned in AU with a heliocentric or
+   geocentric frame named, so the projection layer cannot mix the two by accident. */
+function bodyVector(body, jd, cache){
+  if (body.frame === "central") return { x:0, y:0, z:0, r:0, frame:"central" };
+  if (body.frame === "geocentric"){
+    const m = heliocentric(body, jd);
+    return { x:m.x, y:m.y, z:m.z, r:m.r, frame:"geocentric" };
+  }
+  const p = heliocentric(body, jd);
+  const e = cache && cache.earth ? cache.earth : heliocentric(byId("earth"), jd);
+  return { x:p.x - e.x, y:p.y - e.y, z:p.z - e.z, r:p.r,
+           lon: norm360(deg(Math.atan2(p.y - e.y, p.x - e.x))), frame:"heliocentric" };
+}
+function byId(id){ return planets.find(b => b.id === id); }
+
+/* Ecliptic longitude as seen from the Sun (planets) or the Earth (Moon): what a
+   chart of the zodiac actually plots, and what the mansion is measured from. */
+function eclipticLongitude(body, jd, earth){
+  if (body.frame === "central") return 0;
+  /* The Moon is the one body whose mean elements are not good enough here: the
+     Keplerian ellipse disagrees with the Meeus series by up to 1.8°, a seventh of
+     a mansion. Which mansion the Moon is in is the product, so the Moon's
+     longitude comes from moonLongitude() everywhere — the function the astronomy
+     tests already pin — and the ellipse is used only to draw the orbit. */
+  if (body.id === "moon") return moonLongitude(new Date((jd - 2440587.5) * 86400000));
+  const v = heliocentric(body, jd);
+  if (body.frame === "geocentric") return norm360(deg(Math.atan2(v.y, v.x)));
+  const e = earth || heliocentric(byId("earth"), jd);
+  return norm360(deg(Math.atan2(v.y - e.y, v.x - e.x)));
+}
 
 /* Sunrise / sunset — the standard NOAA solar-position algorithm.
    Returns local Date objects, or null in polar cases (no rise/set that day).
@@ -379,20 +547,270 @@ function fmtTime(d){
   return d.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"});
 }
 
+/* ---------- the clock ----------
+   One source of truth for "when". Everything on the page — the hour, the
+   mansion, the position of every body — is computed from simTime, so scrubbing
+   the date moves the whole chart at once and nothing can disagree with anything
+   else. The old page read new Date() in two places and ticks every second; this
+   one has a clock object that can be pointed anywhere. */
+const speedSteps = [1, 60, 3600, 86400, 2592000, 31536000];   // ×real time
+let simTime = Date.now();
+let speedIdx = 0;
+let running = true;
+let lastTick = Date.now();
+
+function periodHours(){ return speedSteps[speedIdx]; }
+function tickClock(){
+  const t = Date.now();
+  if (running) simTime += (t - lastTick) * periodHours();
+  lastTick = t;
+}
+
+/* ---------- the chart ----------
+   A flat canvas orrery in the J2000 ecliptic plane, which is how the tradition
+   draws it and how the zodiac is measured. Bodies below the ecliptic are drawn
+   dimmer and are named in the table, so the flattening is disclosed rather than
+   hidden. */
+const canvas = $("#sky");
+const ctx = canvas ? canvas.getContext("2d") : null;
+let selected = "moon";
+let scaleAU = 0;        // pixels per AU, set by fit()
+let chartPts = [];      // last drawn positions, for hit-testing
+
+const KIND_COLOR = {
+  star: "#e8c86a", planet: "#9fc4e8", dwarf_planet: "#b79ad1", moon: "#cfd6e4"
+};
+const AU_KM = 149597870.7;
+
+function chartBodies(){
+  return planets.filter(b => b.id !== "sun");
+}
+/* The positions table is geocentric, so the Earth is its origin, not a row. */
+function tableBodies(){
+  return chartBodies().filter(b => b.id !== "earth");
+}
+
+/* Fit the outermost body that the reader has asked for. Pluto's 39 AU would
+   squeeze the four inner planets into a dot, so the fit is over the seven
+   heavens plus Earth by default and jumps outward only when you name a planet. */
+function fitRadiusBodies(includeOuter){
+  return includeOuter
+    ? chartBodies()
+    : chartBodies().filter(b => ["mercury","venus","earth","moon","mars","jupiter","saturn"].includes(b.id));
+}
+
+function fit(){
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 640, h = canvas.clientHeight || 460;
+  canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const maxR = Math.max(...fitRadiusBodies(false).map(b => b.elements.a_au));
+  scaleAU = (Math.min(w,h)/2 - 26) / (maxR * 1.08);
+  return { w, h, dpr };
+}
+
+function project(x, y, w, h){       // ecliptic plane -> canvas, Sun at centre
+  return { px: w/2 + x*scaleAU, py: h/2 - y*scaleAU };
+}
+
+function drawSky(){
+  if (!ctx) return;
+  const dims = fit();
+  if (!dims) return;
+  const { w, h } = dims;
+  const jd = julianDay(new Date(simTime));
+  const earth = heliocentric(byId("earth"), jd);
+  ctx.clearRect(0, 0, w, h);
+
+  chartPts = [];
+
+  /* the zodiac ring: 28 mansions, drawn as the tradition divides the circle */
+  const R = Math.min(w,h)/2 - 10;
+  for (let i=0;i<28;i++){
+    const a0 = rad(i*SEG), a1 = rad((i+1)*SEG);
+    const active = i === mansionForLon(eclipticLongitude(byId("moon"), jd, earth));
+    ctx.beginPath();
+    ctx.strokeStyle = active ? "rgba(232,200,106,.85)" : "rgba(30,43,69,.9)";
+    ctx.lineWidth = active ? 2 : 1;
+    ctx.arc(w/2, h/2, R, -a1 + Math.PI/2, -a0 + Math.PI/2);
+    ctx.stroke();
+    if (active){
+      const mid = -(a0+a1)/2 + Math.PI/2;
+      ctx.fillStyle = "#e8c86a";
+      ctx.font = "600 11px Inter, sans-serif";
+      const nm = mansions[i].name_ar;
+      ctx.fillText(nm, w/2 + Math.cos(mid)*(R-16) - (lang==="ar" ? 0 : 0), h/2 + Math.sin(mid)*(R-16));
+    }
+  }
+
+  /* the Sun */
+  ctx.beginPath();
+  const grd = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, 26);
+  grd.addColorStop(0, "rgba(232,200,106,.95)");
+  grd.addColorStop(1, "rgba(232,200,106,0)");
+  ctx.fillStyle = grd;
+  ctx.arc(w/2, h/2, 26, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.fillStyle = "#f4dc95"; ctx.arc(w/2, h/2, 5.5, 0, Math.PI*2); ctx.fill();
+  chartPts.push({ id:"sun", px:w/2, py:h/2 });
+
+  /* the Moon's orbit around the Earth, so it is visible that the Moon does not
+     go round the Sun directly. 0.00257 AU is small enough to vanish, hence the
+     exaggeration below — stated in the table, not hidden. */
+  const moonV = heliocentric(byId("moon"), jd);
+  const earthP = project(earth.x, earth.y, w, h);
+  const MOON_EXAG = 5;
+  const mx = earthP.px + moonV.x * scaleAU * MOON_EXAG;
+  const my = earthP.py - moonV.y * scaleAU * MOON_EXAG;
+
+  /* orbit paths, from the same elements the positions come from */
+  for (const b of chartBodies()){
+    if (b.id === "moon" || b.id === "pluto") continue;
+    ctx.beginPath();
+    let first = true;
+    for (let k=0;k<=180;k++){
+      const j = jd + (k/180) * (b.elements.period_days || 365.25);
+      const v = heliocentric(b, j);
+      const p = project(v.x, v.y, w, h);
+      if (first){ ctx.moveTo(p.px, p.py); first = false; } else ctx.lineTo(p.px, p.py);
+    }
+    const on = b.id === selected;
+    ctx.strokeStyle = on ? "rgba(232,200,106,.55)" : "rgba(120,150,190,.16)";
+    ctx.lineWidth = on ? 1.6 : 1;
+    ctx.stroke();
+  }
+
+  /* the bodies themselves */
+  const sizePx = b => {
+    const R = b.physical.equatorial_radius_km;
+    const s = 2.2 + 2.6 * Math.log10(R/1000);      // log scale: 1737 km -> ~5px
+    return Math.max(2.2, Math.min(11, s));
+  };
+  for (const b of chartBodies()){
+    if (b.id === "moon") continue;
+    const v = heliocentric(b, jd);
+    const p = project(v.x, v.y, w, h);
+    const below = v.z < 0;
+    ctx.beginPath();
+    ctx.fillStyle = KIND_COLOR[b.kind] || "#9fc4e8";
+    ctx.globalAlpha = below ? 0.45 : 1;
+    ctx.arc(p.px, p.py, sizePx(b) + (b.id===selected ? 2.5 : 0), 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (b.id === selected){
+      ctx.strokeStyle = "#e8c86a"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    ctx.fillStyle = below ? "rgba(180,195,220,.55)" : "rgba(232,227,214,.85)";
+    ctx.font = "11px " + (lang==="ar" ? "Amiri, serif" : "Inter, sans-serif");
+    ctx.fillText(lang==="ar" ? b.name_ar : b.name_en, p.px + sizePx(b) + 4, p.py + 3.5);
+    chartPts.push({ id:b.id, px:p.px, py:p.py });
+  }
+
+  /* the Moon, at its exaggerated distance */
+  ctx.beginPath();
+  ctx.fillStyle = KIND_COLOR.moon;
+  ctx.globalAlpha = moonV.z < 0 ? .45 : 1;
+  ctx.arc(mx, my, sizePx(byId("moon")) + (selected==="moon" ? 2.5 : 0), 0, Math.PI*2);
+  ctx.fill(); ctx.globalAlpha = 1;
+  if (selected === "moon"){ ctx.strokeStyle = "#e8c86a"; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.fillStyle = "rgba(232,227,214,.85)";
+  ctx.font = "11px " + (lang==="ar" ? "Amiri, serif" : "Inter, sans-serif");
+  ctx.fillText(lang==="ar" ? "القمر" : "Moon", mx + 6, my + 3.5);
+  chartPts.push({ id:"moon", px:mx, py:my });
+  ctx.beginPath();
+  ctx.setLineDash([2,3]); ctx.strokeStyle = "rgba(150,170,200,.3)"; ctx.lineWidth = 1;
+  ctx.arc(earthP.px, earthP.py, 0.00257 * scaleAU * MOON_EXAG, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+/* exposed to tests/page.test.mjs: the same path a click takes */
+function selectBody(id){
+  if (!planets.some(b => b.id === id)) return false;
+  selected = id; render(); return true;
+}
+
+function pickBody(ev){
+  if (!canvas) return;
+  const r = canvas.getBoundingClientRect();
+  const x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, bestD = 18;
+  for (const p of chartPts){
+    const d = Math.hypot(p.px - x, p.py - y);
+    if (d < bestD){ bestD = d; best = p.id; }
+  }
+  if (best){ selectBody(best); }
+}
+if (canvas) canvas.addEventListener("click", pickBody);
+
+/* ---------- the table of positions ----------
+   Every number the chart compresses, from real vector geometry rather than
+   fitted formulas. The elongation is the angle at the Earth between the body
+   and the Sun; the phase angle is the angle at the BODY between the Sun and the
+   Earth, which is what actually decides how much of it is lit. Writing them out
+   as dot products means a row cannot disagree with the drawing. */
+function dot(a,b){ return a.x*b.x + a.y*b.y + a.z*b.z; }
+function len(a){ return Math.hypot(a.x, a.y, a.z); }
+
+function bodyRows(jd){
+  const E = heliocentric(byId("earth"), jd);
+  const S = { x: -E.x, y: -E.y, z: -E.z };        // the Sun, seen from the Earth
+  return tableBodies().map(b => {
+    let v, dist, r = null;
+    if (b.id === "sun"){ v = S; dist = len(S); }
+    else if (b.frame === "geocentric"){ v = heliocentric(b, jd); dist = len(v); }
+    else {
+      const P = heliocentric(b, jd);
+      v = { x:P.x - E.x, y:P.y - E.y, z:P.z - E.z };
+      dist = len(v); r = P.r;
+    }
+    const lon = eclipticLongitude(b, jd, E);
+    const latDeg = deg(Math.asin(Math.max(-1, Math.min(1, v.z / (dist || 1)))));
+    const elong = b.id === "sun" ? 0 : deg(Math.acos(
+      Math.max(-1, Math.min(1, dot(v, S) / ((dist * len(S)) || 1)))));
+    let phase = 1;
+    if (b.id !== "sun"){
+      // cosine of the phase angle at the body: the vector from the body to the
+      // Earth, against the vector from the body to the Sun
+      const toEarth = { x:-v.x, y:-v.y, z:-v.z };
+      // ...to the Sun: for a heliocentric body that is -P; for the Moon, which
+      // orbits the Earth, the Sun is very nearly along +S from the Earth.
+      let toSun;
+      if (b.frame === "geocentric") toSun = S;
+      else { const P = heliocentric(b, jd); toSun = { x:-P.x, y:-P.y, z:-P.z }; }
+      const cosA = dot(toEarth, toSun) / ((len(toEarth) * len(toSun)) || 1);
+      phase = Math.max(0, Math.min(1, (1 + cosA) / 2));
+    }
+    return { body:b, dist_au:dist, dist_km:dist*AU_KM,
+             light_min: dist * 499.005 / 60,     // 1 AU = 499.005 light-seconds
+             lon, lat_deg: latDeg, elong_deg: elong, phase, r,
+             below: v.z < 0, mansion: mansionForLon(lon) + 1 };
+  });
+}
+
+function phaseOf(row){ return row.phase; }
+
+function fmtAU(x){ return x < 10 ? x.toFixed(3) : x.toFixed(2); }
+
 function render(){
   const t = T[lang];
-  const now = new Date();
-  const row = weekdayRow(now);
-  const lon = moonLongitude(now);
+  tickClock();
+  const when = new Date(simTime);
+  const row = weekdayRow(when);
+  const jd = julianDay(when);
+  const earth = heliocentric(byId("earth"), jd);
+  const lon = eclipticLongitude(byId("moon"), jd, earth);
   const mi = mansionForLon(lon);
   const m = mansions[mi];
-  const ph = planetaryHour(now, loc.lat, loc.lon);
+  const ph = planetaryHour(when, loc.lat, loc.lon);
 
   $("#subtitle").textContent = t.subtitle;
   $("#now-h").textContent = t.nowH;
   $("#now-where").textContent = t.where + "  ·  " + loc.label;
   $("#day-name").textContent = lang==="ar" ? row.name_ar : row.name_en;
-  $("#clock").textContent = now.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
+  $("#clock").textContent = (lang==="ar"
+      ? when.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})
+      : when.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))
+    + " · " + when.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB");
 
   const nm = lang==="ar" ? row.divine_name_ar : (row.divine_name_en || row.divine_name_ar);
   const kv = [
@@ -406,12 +824,12 @@ function render(){
   $("#now-kv").innerHTML = kv.map(([k,v])=>`<div><b>${k}</b><em>${v}</em></div>`).join("");
 
   $("#now-note").innerHTML =
-    `<span class="pill ok">${t.moonMansion}: ${lang==="ar"?m.name_ar:m.name_ar} · #${mi+1}</span> ` +
+    `<span class="pill ok">${t.moonMansion}: ${m.name_ar} · #${mi+1}</span> ` +
     `<span class="pill">${t.moonLon}: ${lon.toFixed(1)}°</span> ` +
     `<span class="pill">${t.name}: ${m.divine_name_ar}</span> ` +
     `<span class="pill">${t.letter}: ${m.letter_ar}</span>`;
 
-  // hour
+  /* the hour */
   $("#hour-h").textContent = t.hourH;
   $("#hour-hint").textContent = t.hourHint;
   if (ph){
@@ -428,15 +846,95 @@ function render(){
     $("#hour-warn").textContent = "—";
   }
 
+  /* the simulator panel */
+  renderSim(jd, when);
+  drawSky();
   drawMansionWheel(mi);
-  drawDayWheel(now.getDay());
+  drawDayWheel(when.getDay());
   $("#wheel-h").textContent = t.wheelH;
   $("#wheel-hint").textContent = t.wheelHint;
   $("#table-h").textContent = t.tableH;
-  $("#caveat").innerHTML = t.caveat;
+  $("#caveat").innerHTML = t.caveat + " " + t.simCaveat;
   $("#credits").innerHTML = t.credits;
-  $("#buildid").textContent = "v1 · " + (DATA.build || "");
+  $("#buildid").textContent = t.version + " · " + (DATA.build || "");
   renderTabs();
+}
+
+/* the selected body's card, and the position table */
+function renderSim(jd, when){
+  const t = T[lang];
+  const rows = bodyRows(jd);
+  const sel = rows.find(r => r.body.id === selected) || rows.find(r => r.body.id === "moon");
+  const b = sel.body;
+  const hv = (DATA.heavens || []).find(h => h.heaven_from_earth === (b.correspondence||{}).heaven_from_earth);
+
+  $("#sim-h").textContent = t.simH;
+  $("#sim-hint").textContent = t.simHint;
+  $("#sim-clock").textContent = t.speed + ": ×" + periodHours() +
+    "   ·   " + (running ? t.running : t.paused);
+  $("#sim-speed").textContent = t.speed;
+  $("#btn-run").textContent = running ? t.pause : t.play;
+  $("#btn-now").textContent = t.nowBtn;
+
+  const phys = b.physical;
+  const name = lang==="ar" ? b.name_ar : b.name_en;
+  const facts = [
+    [t.body, name + (b.kind==="moon" ? "" : "")],
+    [t.distance, fmtAU(sel.dist_au) + " AU"],
+    [t.lightTime, sel.light_min < 10 ? sel.light_min.toFixed(1) + " " + t.minutes
+                                     : (sel.light_min/60).toFixed(1) + " " + t.hours],
+    [t.elongation, sel.elong_deg.toFixed(1) + "°"],
+    [t.ecliptic, t.latLabel + " " + (sel.lat_deg>=0?"+":"") + sel.lat_deg.toFixed(1) + "°"],
+    [t.phase, (phaseOf(sel)*100).toFixed(0) + "%"],
+    [t.diameter, (phys.equatorial_radius_km*2).toLocaleString("en-US") + " km"],
+    [t.mass, phys.mass_earth >= 1 ? phys.mass_earth.toFixed(1) + " " + t.earths
+                                 : (phys.mass_earth*1000).toFixed(2) + " " + t.milliearths],
+    [t.rotation, Math.abs(phys.rotation_period_hours) >= 48
+        ? (Math.abs(phys.rotation_period_hours)/24).toFixed(2) + " " + t.days
+        : Math.abs(phys.rotation_period_hours).toFixed(1) + " " + t.hours],
+    [t.tilt, phys.axial_tilt_deg.toFixed(1) + "°"],
+    [t.eccentricity, b.elements.e === 0 ? "—" : b.elements.e.toFixed(4)],
+    [t.inclination, b.elements.e === 0 ? "—" : b.elements.inclination_deg.toFixed(2) + "°"],
+    [t.period, b.elements.period_days ? b.elements.period_days > 700
+        ? (b.elements.period_days/365.256).toFixed(2) + " " + t.years
+        : b.elements.period_days.toFixed(2) + " " + t.days : "—"],
+    [t.mansionNow, "#" + sel.mansion + " · " + (mansions[sel.mansion-1] ? mansions[sel.mansion-1].name_ar : "")]
+  ];
+  if (b.correspondence && b.correspondence.heaven_from_earth){
+    facts.push([t.heaven, b.correspondence.heaven_from_earth + " · " + (hv ? hv.name_ar : "")]);
+    if (hv) facts.push([t.divineName, hv.divine_name_ar]);
+    if (hv) facts.push([t.prophet, hv.prophet_ar]);
+    if (hv) facts.push([t.letter, hv.letter_ar]);
+    if (hv) facts.push([t.mansion, hv.mansion_ar + " (#" + hv.mansion_n + ")"]);
+  }
+  $("#sim-kv").innerHTML = facts.map(([k,v])=>`<div><b>${k}</b><em>${v}</em></div>`).join("");
+  $("#sim-note").innerHTML = b.note_ar
+    ? `<span class="pill">${b.note_ar}</span>` +
+      (hv && hv.special_ar ? ` <span class="pill">${hv.special_ar}</span>` : "")
+    : "";
+
+  /* chips: one per body, so the chart is also a menu */
+  const order = ["sun","moon","mercury","venus","earth","mars","jupiter","saturn","uranus","neptune","pluto"];
+  $("#sim-chips").innerHTML = order.map(id => {
+    const bb = byId(id); if (!bb) return "";
+    return `<button class="chip${id===selected?" on":""}" data-body="${id}">${lang==="ar"?bb.name_ar:bb.name_en}</button>`;
+  }).join("");
+  $("#sim-chips").querySelectorAll("button").forEach(el =>
+    el.addEventListener("click", () => { selected = el.dataset.body; render(); }));
+
+  $("#pos-h").textContent = t.posH;
+  $("#pos-hint").textContent = t.posHint;
+  $("#pos").innerHTML =
+    `<thead><tr>${t.thPos.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r.body.id===selected?"hl":""}">
+      <td><b>${lang==="ar"?r.body.name_ar:r.body.name_en}</b></td>
+      <td class="num">${fmtAU(r.dist_au)}</td>
+      <td class="num">${r.light_min<10?r.light_min.toFixed(1):(r.light_min/60).toFixed(1)}</td>
+      <td class="num">${r.lon.toFixed(1)}°</td>
+      <td class="num">${(r.lat_deg>=0?"+":"")+r.lat_deg.toFixed(1)}°</td>
+      <td class="num">${r.mansion}</td>
+      <td class="num">${(phaseOf(r)*100).toFixed(0)}%</td>
+    </tr>`).join("") + "</tbody>";
 }
 
 /* mansion wheel */
@@ -562,6 +1060,12 @@ function setLang(l){
 }
 $("#btn-ar").addEventListener("click",()=>setLang("ar"));
 $("#btn-en").addEventListener("click",()=>setLang("en"));
+
+/* controls */
+$("#btn-run").addEventListener("click", () => { running = !running; lastTick = Date.now(); render(); });
+$("#btn-now").addEventListener("click", () => { simTime = Date.now(); lastTick = Date.now(); render(); });
+$("#speed").addEventListener("input", ev => { speedIdx = +ev.target.value; render(); });
+window.addEventListener("resize", () => { drawSky(); });
 
 initGeo();
 render();

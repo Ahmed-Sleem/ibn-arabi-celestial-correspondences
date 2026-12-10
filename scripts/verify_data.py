@@ -220,6 +220,83 @@ def main() -> int:
           "planetary_hours must stay flagged as not attributed to Ibn ʿArabī "
           "until a textual table is found")
 
+    # ---- 6. planetary elements -------------------------------------------
+    # This file is the only place in the repository where numbers are asserted
+    # about the physical world rather than about a text. So it is checked twice:
+    # internally (Kepler's third law must hold for what is stored) and against
+    # outside knowledge (a handful of values that are common knowledge, so a
+    # transcription slip in an orbital element cannot pass silently).
+    planets = load("planets.json")
+    pl = planets["planets"]
+    check(len(pl) == 11, f"expected 11 bodies, got {len(pl)}")
+    check([b["id"] for b in pl] == ["sun", "mercury", "venus", "earth", "moon", "mars",
+                                   "jupiter", "saturn", "uranus", "neptune", "pluto"],
+          "bodies are not in the expected order")
+
+    by_id = {b["id"]: b for b in pl}
+
+    # 6a. Kepler III: P^2 = a^3 for heliocentric bodies. a is in AU and P in
+    # years, so this is exact for the idealised two-body case; the tolerance
+    # allows for the different a-epochs in Standish's table.
+    for b in pl:
+        if b["frame"] != "heliocentric" or b["id"] == "earth":
+            continue
+        a, per = b["elements"]["a_au"], b["elements"]["period_days"]
+        check(per is not None and a > 0,
+              f"{b['id']}: heliocentric body needs a and a period")
+        if per is None:
+            continue
+        implied = (a ** 3) ** 0.5 * 365.256363
+        check(abs(implied - per) / per < 0.01,
+              f"{b['id']}: P={per:.2f}d is inconsistent with a={a:.4f} AU "
+              f"(Kepler III implies {implied:.2f}d)")
+
+    # 6b. common knowledge, so that a typo in a= or e= cannot hide
+    fam = {
+        "mercury": (0.387, 0.206), "venus": (0.723, 0.0068), "earth": (1.000, 0.0167),
+        "mars": (1.524, 0.0934), "jupiter": (5.203, 0.0484), "saturn": (9.537, 0.0539),
+        "uranus": (19.19, 0.0473), "neptune": (30.07, 0.0086), "pluto": (39.48, 0.2488),
+    }
+    for bid, (a_exp, e_exp) in fam.items():
+        got_a = by_id[bid]["elements"]["a_au"]
+        got_e = by_id[bid]["elements"]["e"]
+        check(abs(got_a - a_exp) / a_exp < 0.01,
+              f"{bid}: semi-major axis {got_a} AU is not ~{a_exp}")
+        check(abs(got_e - e_exp) < 0.002,
+              f"{bid}: eccentricity {got_e} is not ~{e_exp}")
+
+    radii = {"sun": 695700, "earth": 6378.1, "moon": 1737.4, "jupiter": 71492, "saturn": 60268}
+    for bid, r in radii.items():
+        got = by_id[bid]["physical"]["equatorial_radius_km"]
+        check(abs(got - r) / r < 0.005, f"{bid}: radius {got} km is not ~{r}")
+
+    # 6c. the ordering of the seven heavens, from heavens.json, must match the
+    # planet ids assigned here. This is the one cross-file claim that could
+    # silently disagree: a wrong heaven number misplaces a whole correspondence.
+    hv = {h["heaven_from_earth"]: h["planet_ar"] for h in heavens["heavens"]}
+    order = ["moon", "mercury", "venus", "sun", "mars", "jupiter", "saturn"]
+    for i, bid in enumerate(order, 1):
+        check(by_id[bid].get("correspondence", {}).get("heaven_from_earth") == i,
+              f"{bid}: heaven_from_earth should be {i} (lowest = Moon)")
+        check(by_id[bid]["name_ar"] == hv.get(i),
+              f"{bid}: name_ar «{by_id[bid]['name_ar']}» is not "
+              f"heavens.json's planet for heaven {i} «{hv.get(i)}»")
+
+    # 6d. the day-of-week planetary rulers, checked against seven-days.json
+    day_planet = {d["name_ar"]: d["planet_ar"] for d in days["days"]}
+    for b in pl:
+        c = b.get("correspondence", {})
+        if "day_ar" in c and c["day_ar"]:
+            check(day_planet.get(c["day_ar"]) == b["name_ar"],
+                  f"{b['id']}: day {c['day_ar']} is ruled by "
+                  f"«{day_planet.get(c['day_ar'])}» in seven-days.json, not «{b['name_ar']}»")
+
+    # 6e. honesty: no Ibn Arabi claim may be smuggled into this file
+    for b in pl:
+        check("source_refs" not in b and "attribution" not in b,
+              f"{b['id']}: planets.json must not carry textual attribution")
+    check(len(planets["meta"]["valid_span"]) > 10, "validity span is not stated")
+
     awrad = load("awrad.json")
     for item in awrad["items"]:
         check("attribution" in item and "attribution_basis" in item,
@@ -242,7 +319,7 @@ def main() -> int:
 # can shrink during a refactor is not a guarantee: earlier work on this file lost 6
 # checks (253 -> 247) without any failure being reported. If you add or remove a
 # check, update this number in the same edit — that is the point.
-EXPECTED_CHECKS = 253
+EXPECTED_CHECKS = 327
 
 
 if __name__ == "__main__":

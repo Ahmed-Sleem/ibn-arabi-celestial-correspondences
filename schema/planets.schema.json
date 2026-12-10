@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ahmed-Sleem/ibn-arabi-celestial-correspondences/schema/planets.schema.json",
+  "title": "بيانات الكواكب / Planetary bodies",
+  "description": "Orbital elements and physical data for the sun, the planets, the Moon and Pluto. Elements are E. M. Standish's approximate Keplerian set (JPL), valid 1800–2050; physical data are IAU nominal values. This file contains no Ibn ʿArabī claims: the heaven/Name/prophet links live in heavens.json and are cross-referenced here only by id.",
+  "type": "object",
+  "required": ["meta", "planets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "required": ["epoch", "valid_span", "method", "source_en", "source_ar"],
+      "properties": {
+        "title_ar": { "type": "string" },
+        "title_en": { "type": "string" },
+        "epoch": { "type": "string" },
+        "valid_span": { "type": "string" },
+        "method": { "type": "string" },
+        "source_en": { "type": "string" },
+        "source_ar": { "type": "string" },
+        "honesty_ar": { "type": "string" },
+        "honesty_en": { "type": "string" }
+      }
+    },
+    "planets": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "required": ["id", "name_ar", "name_en", "kind", "frame", "elements", "physical"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+$" },
+          "name_ar": { "type": "string" },
+          "name_en": { "type": "string" },
+          "kind": { "enum": ["star", "planet", "dwarf_planet", "moon"] },
+          "frame": { "enum": ["central", "heliocentric", "geocentric"] },
+          "elements": {
+            "type": "object",
+            "required": ["a_au", "e", "inclination_deg", "mean_longitude_deg",
+                         "long_perihelion_deg", "long_node_deg"],
+            "properties": {
+              "a_au": { "type": "number", "minimum": 0 },
+              "e": { "type": "number", "minimum": 0, "maximum": 1 },
+              "inclination_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+              "mean_longitude_deg": { "type": "number" },
+              "mean_motion_deg_per_day": { "type": ["number", "null"] },
+              "long_perihelion_deg": { "type": "number" },
+              "long_node_deg": { "type": "number" },
+              "period_days": { "type": ["number", "null"] }
+            }
+          },
+          "jpl_rates_per_century": {
+            "type": "object",
+            "additionalProperties": { "type": "number" }
+          },
+          "physical": {
+            "type": "object",
+            "required": ["equatorial_radius_km", "axial_tilt_deg", "rotation_period_hours", "mass_kg"],
+            "properties": {
+              "equatorial_radius_km": { "type": "number", "exclusiveMinimum": 0 },
+              "axial_tilt_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+              "rotation_period_hours": { "type": "number" },
+              "mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+              "mass_earth": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          },
+          "correspondence": {
+            "type": "object",
+            "required": ["heaven_from_earth"],
+            "properties": {
+              "heaven_from_earth": { "type": "integer", "minimum": 1, "maximum": 7 },
+              "day_ar": { "type": ["string", "null"] }
+            }
+          },
+          "note_ar": { "type": "string" }
+        }
+      }
+    }
+  }
+}

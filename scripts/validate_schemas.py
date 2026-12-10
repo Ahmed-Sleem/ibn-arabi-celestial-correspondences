@@ -34,6 +34,7 @@ PAIRS = [
     ("letters.json", "letters.schema.json"),
     ("heavens.json", "heavens.schema.json"),
     ("awrad.json", "awrad.schema.json"),
+    ("planets.json", "planets.schema.json"),
 ]
 
 
