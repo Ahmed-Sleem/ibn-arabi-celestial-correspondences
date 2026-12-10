@@ -66,6 +66,8 @@ Friday's are short because the text is short there, not because extraction stopp
 
 ## 6. Verdict
 
+- **The structure: yes, complete, and now deployed.** A working static page reads
+  `data/` and resolves the current moment; see `docs/STATIC-APP.md`.
 - **The structure: yes, complete.** 7 + 7 + 28 + 29 + 16 rows, every one anchored.
 - **The texts: the Futūḥāt half is here; the Awrād half is not.**
 - **The times: the day is sourced, the hour is not, and the honest move is to say so
