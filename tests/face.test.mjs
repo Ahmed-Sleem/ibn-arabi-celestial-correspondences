@@ -554,6 +554,35 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
      `the canvas only listens to drag/touch input (${canvasHandlers.join(", ")})`);
 }
 
+// ---- 15b. the page shell: English by default, an icon, adaptive columns ----
+{
+  ok(/<html lang="en" dir="ltr">/.test(html), "the page opens in English, left to right");
+  ok(/<body data-lang="en">/.test(html), "the body's language is English before any script runs");
+  ok(/<link rel="icon" href="favicon\.svg" type="image\/svg\+xml">/.test(html),
+     "the page declares an SVG favicon");
+  const iconPath = new URL("../app/favicon.svg", import.meta.url);
+  ok(fs.existsSync(iconPath), "app/favicon.svg exists (so Pages can serve it)");
+  const icon = fs.readFileSync(iconPath, "utf8");
+  ok(/^<svg[^>]+viewBox="0 0 64 64"/.test(icon.trim()), "the icon is an SVG with its own viewBox");
+  ok(icon.includes("<circle") && icon.includes("#c9a227"),
+     "the icon is the wheel: rings and the present mansion in gold");
+  ok(!/font-family|text>/.test(icon), "the icon carries no type, so it reads at 16px");
+
+  /* the columns are NOT halves: the panel is clamped to a text measure */
+  const cols = html.match(/body\{display:grid;\s*\n?\s*grid-template-columns:([^;]+);/);
+  ok(cols && /clamp\(340px,27vw,430px\)/.test(cols[1]),
+     `the panel column is a clamped text measure, not half the window (${cols && cols[1]})`);
+  ok(cols && !/1fr\s+1fr/.test(cols[1]), "the window is never split into equal halves");
+
+  /* the controls come before the details in the markup, so they are first for a
+     reader and first on a phone sheet */
+  const panelHtml = html.slice(html.indexOf('id="panel"'));
+  const firstCtl = panelHtml.indexOf('class="ctl"');
+  const firstNow = panelHtml.indexOf('class="now"');
+  ok(firstCtl > -1 && firstNow > -1 && firstCtl < firstNow,
+     "the controls come before the details in the panel");
+}
+
 // ---- 16. the panel carries the state, and the controls -------------------
 {
   const panelHtml = html;

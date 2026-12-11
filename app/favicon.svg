@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="The Face: a geocentric wheel">
+  <title>The Face</title>
+  <!-- the night the face is drawn on -->
+  <rect width="64" height="64" rx="14" fill="#070b14"/>
+  <!-- the mansion belt: a band of cells, wider than the rings so it survives 16px -->
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#233049" stroke-width="7"/>
+  <!-- the present mansion, lit, at the top: the one cell that is now -->
+  <path d="M32 4.2 A27.8 27.8 0 0 1 44.2 7.4 L37.9 18.2 A15.6 15.6 0 0 0 32 16.6 Z" fill="#c9a227"/>
+  <!-- the heavens: three rings, because five merge to grey at 16px -->
+  <g fill="none" stroke="#7d8ca8" stroke-width="1.6">
+    <circle cx="32" cy="32" r="20.5"/>
+    <circle cx="32" cy="32" r="17"/>
+    <circle cx="32" cy="32" r="13.5"/>
+  </g>
+  <!-- the hour ring, and the earth at the centre of the instrument -->
+  <circle cx="32" cy="32" r="9.5" fill="none" stroke="#5fd0d8" stroke-width="2.4"/>
+  <circle cx="32" cy="32" r="4" fill="#e8c86a"/>
+  <!-- the needle: now, always at the top -->
+  <path d="M32 0.5 L36.5 9 L27.5 9 Z" fill="#f6e2a0"/>
+</svg>
