@@ -18,20 +18,40 @@ const dataBlob = html.match(/<script id="data" type="application\/json">([\s\S]*
 const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
 
 const W = +(process.env.W || 1440), H = +(process.env.H || 900);
-const canvas = createCanvas(W, H);
+/* the canvas is never bigger than the stage: the rest of the window is the panel */
+const __sb = (() => {
+  if (+(process.env.STAGE_W||0)) return { w:+(process.env.STAGE_W), h:+(process.env.STAGE_H||process.env.H||900) };
+  const w = +(process.env.W || 1440), h = +(process.env.H || 900);
+  if (h < 520 && w >= 700) return { w, h: Math.max(120, h - Math.round(h * 0.30)) };
+  if (w < 700 || (w / h < 1.05 && w < 1100)) return { w, h: h - Math.round(Math.max(190, Math.min(380, h * 0.42))) };
+  const pw = +(process.env.PANEL || Math.round(Math.max(300, Math.min(440, w * 0.30))));
+  return { w: w - pw, h };
+})();
+const canvas = createCanvas(__sb.w, __sb.h);
 const ctx = canvas.getContext("2d");
 ctx.setTransform(1,0,0,1,0,0);
 
 const seenText = [];
-const origFillText = ctx.fillText.bind(ctx);
-ctx.fillText = (t, x, y) => { seenText.push({t, x: Math.round(x), y: Math.round(y), f: ctx.fillStyle}); origFillText(t, x, y); };
+/* WAIT UNTIL THE CANVAS IS THE RIGHT SIZE, THEN WRAP fillText.
+ * The app's `layout()` re-sizes the canvas, and re-sizing a canvas resets its 2d
+ * context — a wrapper installed before that is silently dropped, which is why an
+ * earlier version of this script drew a fine wheel and recorded not one word.
+ * So nothing is wrapped here; `installRecorder()` is called after `layout()`. */
+const REC = { t: "", x: 0, y: 0, f: "" };
+function installRecorder(){
+  const orig = ctx.fillText.bind(ctx);
+  ctx.fillText = (t, x, y) => { REC.t = t; REC.x = Math.round(x); REC.y = Math.round(y);
+    REC.f = String(ctx.fillStyle); seenText.push({ t: REC.t, x: REC.x, y: REC.y, f: REC.f });
+    return orig(t, x, y); };
+}
 
 const STAGE_W = +(process.env.STAGE_W || 0), STAGE_H = +(process.env.STAGE_H || 0);
 const el = () => ({ textContent:"", innerHTML:"", dataset:{}, style:{},
   classList:{toggle(){},contains(){return false},add(){},remove(){}},
   setAttribute(){}, getAttribute(){return null}, addEventListener(){},
-  getContext(){return ctx}, clientWidth:W, clientHeight:H, width:W, height:H,
-  getBoundingClientRect(){ return { left:0, top:0, width: STAGE_W || W, height: STAGE_H || H }; } });
+  getContext(){return ctx}, clientWidth:__sb.w, clientHeight:__sb.h,
+  width:__sb.w, height:__sb.h,
+  getBoundingClientRect(){ return { left:0, top:0, width:__sb.w, height:__sb.h }; } });
 const els = new Map();
 const doc = {
   addEventListener(){}, body:{dataset:{}}, documentElement:{lang:"ar",dir:"rtl"},
@@ -40,6 +60,12 @@ const doc = {
   querySelector(s){ return this.getElementById(s.replace(/^#/,"")); },
   querySelectorAll:()=>[]
 };
+/* THE WHEEL'S BOX IS THE STAGE, NOT THE WINDOW. The page is a grid: a panel
+ * column and a wheel column side by side, or two rows. Rendering the canvas at the
+ * whole window's size — which this script used to do unless STAGE_W was set —
+ * produced a stage 30% wider than the page ever gives it. So the fake page has a
+ * shell: the same rule the app uses decides the shape, `PANEL=` pins the panel's
+ * width, and the stage is what is left. `STAGE_W`/`STAGE_H` still override both. */
 const win = { innerWidth:W, innerHeight:H, devicePixelRatio:1, addEventListener(){} };
 const api = new Function("document","navigator","window","requestAnimationFrame", code + `
   return { draw, layout, setLang, geoLon, moonLongitude, mansionForLon, julianDay,
@@ -52,12 +78,13 @@ const api = new Function("document","navigator","window","requestAnimationFrame"
 )(doc, {}, win, () => 0);
 
 const [, , outName, iso, z, lang, followS] = process.argv;
-api.layout();
+api.layout();          // this re-sizes the canvas, so the recorder goes after it
+installRecorder();
 if (lang) api.setLang(lang);
-/* `z` is either a stop (1, 1.8, 3.2, 5.7) or, with a leading x, a multiplier of
-   the camera's own magnification — the second is what a test needs, because the
-   camera depends on the stage's shape and the render does not want to guess it. */
-api.zoom = z && String(z)[0] === "x" ? api.camZoom * +String(z).slice(1) : +(z || 1);
+/* `z` is the wheel's own LENS (1 = the opening view, 1.8, 3.2 ...), exactly the
+   number the app's + button sets. It is NOT a multiple of the camera's
+   magnification: a lens of `cam.zoom` would apply the camera twice. */
+api.zoom = +(z || 1);
 api.follow = followS !== "0";
 if (iso) api.time = new Date(iso).getTime();
 api.draw();
