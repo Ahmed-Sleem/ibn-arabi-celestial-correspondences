@@ -89,63 +89,6 @@ else
   sed 's/^/      /' /tmp/verify_data.log
 fi
 
-# ---- 4b. the site is in step with the data --------------------------------
-stage "4b. site payload is current"
-if python3 scripts/build_site.py --check >/tmp/site_check.log 2>&1; then
-  ok "site/index.html payload matches data/"
-else
-  bad "site payload is stale:"
-  sed 's/^/      /' /tmp/site_check.log
-fi
-
-# ---- 4c. astronomy invariants ---------------------------------------------
-# The page computes the hour and the mansion in the browser. That arithmetic is
-# part of the product, so it is tested — a wrong planetary hour is a wrong claim
-# about the tradition, not a cosmetic bug.
-stage "4c. astronomy invariants"
-if command -v node >/dev/null 2>&1; then
-  if node tests/astro.test.mjs >/tmp/astro.log 2>&1; then
-    ok "$(grep -oE '[0-9]+ astronomy checks' /tmp/astro.log) passed"
-  else
-    bad "astronomy tests failed:"
-    sed 's/^/      /' /tmp/astro.log
-  fi
-else
-  note "node not installed — astronomy tests NOT run"
-fi
-
-# ---- 4d. the page actually runs -------------------------------------------
-# No browser is available here, so the page's script is executed against a DOM
-# stub. This is what catches a TypeError inside render() or a panel that silently
-# renders empty — the failure modes a screenshot would show but a file read would not.
-stage "4d. page runs without errors"
-if command -v node >/dev/null 2>&1; then
-  if node tests/page.test.mjs >/tmp/page.log 2>&1; then
-    ok "$(grep -oE '[0-9]+ page checks' /tmp/page.log) passed"
-  else
-    bad "page smoke test failed:"
-    sed 's/^/      /' /tmp/page.log
-  fi
-else
-  note "node not installed — page smoke test NOT run"
-fi
-
-# ---- 4e. orbital mechanics -------------------------------------------------
-# The chart's positions are a claim about the world, so they are tested the way
-# the hours are: against Kepler's equation, the third law, and the calendar's own
-# equinoxes. A wrong distance is not a cosmetic bug.
-stage "4e. orbital mechanics"
-if command -v node >/dev/null 2>&1; then
-  if node tests/sim.test.mjs >/tmp/sim.log 2>&1; then
-    ok "$(grep -oE '[0-9]+ orbital mechanics checks' /tmp/sim.log) passed"
-  else
-    bad "orbital mechanics tests failed:"
-    sed 's/^/      /' /tmp/sim.log
-  fi
-else
-  note "node not installed — orbital mechanics tests NOT run"
-fi
-
 # ---- 5. secret scan --------------------------------------------------------
 stage "5. secret scan"
 # Look for credential-shaped strings in tracked-ish files. Deliberately simple:

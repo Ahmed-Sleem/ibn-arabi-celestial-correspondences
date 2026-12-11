@@ -38,14 +38,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Site payload matches data/
-        run: python3 scripts/build_site.py --check
-
-      - name: Astronomy tests
-        run: node tests/astro.test.mjs
-
-      - name: Page smoke test
-        run: node tests/page.test.mjs
+      # The app is being rebuilt from scratch (see docs/ONE-VISUALISATION.md).
+      # Until it exists there is nothing to deploy, and a green run over an empty
+      # directory is the failure this repository has already made once.
+      - name: Is there an app to deploy?
+        id: app
+        run: |
+          if [ -f app/index.html ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::app/index.html does not exist yet — nothing to deploy."
+          fi
 
       # `enablement: true` makes configure-pages try to create the Pages site when
       # it does not exist yet. This workflow's GITHUB_TOKEN carries `pages: write`
@@ -73,9 +77,9 @@ jobs:
           echo "configure-pages output was: ${{ steps.pages.outcome }}"
 
       - uses: actions/upload-pages-artifact@v3
-        if: steps.pages.outcome == 'success'
+        if: steps.pages.outcome == 'success' && steps.app.outputs.exists == 'true'
         with:
-          path: site
+          path: app
 
   deploy:
     needs: build
