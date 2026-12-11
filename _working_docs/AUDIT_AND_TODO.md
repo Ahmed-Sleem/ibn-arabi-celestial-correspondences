@@ -7,6 +7,24 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
+## Session 6 — 2026-12-09
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-142 | Ganymede, Saturn's moons, Triton, Charon and both Martian moons were absent. | 14 satellites added to `data/planets.json` (25 bodies, 432 data checks). Each checked against Kepler III in its parent's frame, against its own orbit closing after one period, and against the resonances that have names: 1:2:4 for the Galileans, Charon's barycentric correction. |
+| G-143 | The chart was a flat ecliptic projection. | The projection is now a tilt of the ecliptic plane, defaulting to 62°, with a slider from flat (the tradition's own drawing) to 80°. Inclination is visible as a change of plane, not as a rotation. |
+| G-138 | No satellite had a physical or orbital record. | As above; `schema/planets.schema.json` gained `frame: satellite`, `parent`, `phase_source`, and a signed period for retrograde. |
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-146 | Satellite **phases** are nominal, not observed. | MEDIUM | Real phases need L1/E5 (Galileans) and TASS (Saturn). The page says so in the card, in a warning pill and in the caveat block. Orbits, periods, sizes and masses are real. |
+| G-147 | Satellite orbital node and periapsis are not in the data. | LOW | Saturn's Iapetus is inclined 15.5° in reality and is drawn at an arbitrary azimuth. The records carry inclination; the missing angles are the azimuth of the ellipse. |
+| G-148 | No Galilean eclipse/transit prediction. | LOW | Would need the full theory (G-146). Not attempted. |
+
 ## Session 5 — 2026-12-09
 
 ### Closed

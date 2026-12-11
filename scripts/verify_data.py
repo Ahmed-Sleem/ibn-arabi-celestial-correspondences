@@ -228,10 +228,10 @@ def main() -> int:
     # transcription slip in an orbital element cannot pass silently).
     planets = load("planets.json")
     pl = planets["planets"]
-    check(len(pl) == 11, f"expected 11 bodies, got {len(pl)}")
-    check([b["id"] for b in pl] == ["sun", "mercury", "venus", "earth", "moon", "mars",
-                                   "jupiter", "saturn", "uranus", "neptune", "pluto"],
-          "bodies are not in the expected order")
+    check(len(pl) == 25, f"expected 25 bodies, got {len(pl)}")
+    check([b["id"] for b in pl][:11] == ["sun", "mercury", "venus", "earth", "moon", "mars",
+                                        "jupiter", "saturn", "uranus", "neptune", "pluto"],
+          "the sun, planets and Moon are not in the expected order")
 
     by_id = {b["id"]: b for b in pl}
 
@@ -291,6 +291,51 @@ def main() -> int:
                   f"{b['id']}: day {c['day_ar']} is ruled by "
                   f"«{day_planet.get(c['day_ar'])}» in seven-days.json, not «{b['name_ar']}»")
 
+    # 6f. satellites -------------------------------------------------------
+    # A satellite is a real body with real numbers, or it is decoration. So each
+    # one must be around a planet that exists, must have its orbital radius inside
+    # a sensible fraction of that planet's sphere of influence, must not orbit
+    # faster than the planet rotates when it is inside the synchronous radius
+    # (that is physics, not convention), and must agree with itself on the
+    # synchronous-rotation claim in `rotation_period_hours`.
+    sats = [b for b in pl if b["frame"] == "satellite"]
+    check(len(sats) == 14, f"expected 14 satellites, got {len(sats)}")
+    for b in sats:
+        par = by_id.get(b.get("parent", ""))
+        check(par is not None, f"{b['id']}: parent «{b.get('parent')}» is not in the file")
+        if par is None:
+            continue
+        el = b["elements"]
+        a_km = el["a_au"] * 1.495978707e8
+        # Hill sphere, in km: a_m(1-e) (m/3M)^(1/3). A moon outside it would not be
+        # bound; well inside it, the number is at least plausible.
+        M_m = par["physical"]["mass_kg"]
+        M_s = 1.989e30
+        hill = par["elements"]["a_au"] * 1.495978707e8 * (1 - par["elements"]["e"]) * (M_m / (3 * M_s)) ** (1 / 3)
+        check(0 < a_km < hill,
+              f"{b['id']}: orbits at {a_km:,.0f} km, outside {par['id']}'s Hill sphere ({hill:,.0f} km)")
+        # synchronous radius: a = (G M P^2 / 4pi^2)^(1/3)
+        P = abs(el["period_days"]) * 86400
+        sync = (6.674e-11 * M_m * P * P / (4 * 3.141592653589793 ** 2)) ** (1 / 3) / 1000
+        check(abs(sync - a_km) / a_km < 0.5,
+              f"{b['id']}: a={a_km:,.0f} km but its period puts the synchronous "
+              f"radius at {sync:,.0f} km — orbit and period disagree")
+        # tidally locked: rotation equals the period, sign included
+        check(abs(abs(b["physical"]["rotation_period_hours"]) - abs(el["period_days"]) * 24)
+              / (abs(el["period_days"]) * 24) < 0.002,
+              f"{b['id']}: rotation does not match its orbital period (not tidally locked)")
+        # retrograde is carried by the sign of the period, and only where it is real
+        check((el["period_days"] < 0) == (b["id"] == "triton"),
+              f"{b['id']}: negative period (retrograde) is set for the wrong body")
+        # the phase claim must not be stronger than the data
+        check(b.get("phase_source") == "nominal",
+              f"{b['id']}: satellites must declare phase_source=nominal, "
+              f"not {b.get('phase_source')!r}")
+
+    # 6g. moons that must not be lost in a refactor
+    for mid in ("ganymede", "titan", "triton", "charon", "phobos", "iapetus"):
+        check(mid in by_id, f"{mid} is missing from the file")
+
     # 6e. honesty: no Ibn Arabi claim may be smuggled into this file
     for b in pl:
         check("source_refs" not in b and "attribution" not in b,
@@ -319,7 +364,7 @@ def main() -> int:
 # can shrink during a refactor is not a guarantee: earlier work on this file lost 6
 # checks (253 -> 247) without any failure being reported. If you add or remove a
 # check, update this number in the same edit — that is the point.
-EXPECTED_CHECKS = 327
+EXPECTED_CHECKS = 432
 
 
 if __name__ == "__main__":

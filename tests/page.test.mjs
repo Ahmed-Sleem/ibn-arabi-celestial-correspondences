@@ -22,7 +22,8 @@ function makeCtx() {
     canvas: null, globalAlpha: 1, lineWidth: 1, strokeStyle: "", fillStyle: "", font: "",
     setTransform() {}, clearRect() { calls.clearRect++; },
     beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
-    arc() { calls.arc++; }, fill() { calls.fill++; }, stroke() { calls.stroke++; },
+    arc() { calls.arc++; }, ellipse() { calls.arc++; },
+    fill() { calls.fill++; }, stroke() { calls.stroke++; },
     fillText(t) { calls.fillText++; calls.labels.push(String(t)); },
     setLineDash() { calls.setLineDash++; },
     createRadialGradient() { return { addColorStop() {} }; },
@@ -104,8 +105,8 @@ for (const lang of ["ar", "en"]) {
   ok(/<div>/.test(els.get("sim-kv")?.innerHTML || ""), "the selected body's card rendered");
   ok(!/undefined|NaN/.test(els.get("sim-kv").innerHTML), "no undefined/NaN in the body card");
   ok(!/undefined|NaN/.test(els.get("pos").innerHTML), "no undefined/NaN in the positions table");
-  ok((els.get("pos").innerHTML.match(/<tr/g) || []).length === 10,
-     "the positions table has nine bodies plus a header row");
+  ok((els.get("pos").innerHTML.match(/<tr/g) || []).length === 24,
+     "the positions table has nine bodies, fourteen moons and a header row");
   ok(els.get("sim-note").innerHTML.includes("القمر") || els.get("sim-note").innerHTML.length > 0,
      "the body card carries its note");
 

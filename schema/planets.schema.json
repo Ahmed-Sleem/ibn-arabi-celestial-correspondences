@@ -24,8 +24,8 @@
     },
     "planets": {
       "type": "array",
-      "minItems": 11,
-      "maxItems": 11,
+      "minItems": 25,
+      "maxItems": 25,
       "items": {
         "type": "object",
         "required": ["id", "name_ar", "name_en", "kind", "frame", "elements", "physical"],
@@ -34,7 +34,9 @@
           "name_ar": { "type": "string" },
           "name_en": { "type": "string" },
           "kind": { "enum": ["star", "planet", "dwarf_planet", "moon"] },
-          "frame": { "enum": ["central", "heliocentric", "geocentric"] },
+          "frame": { "enum": ["central", "heliocentric", "geocentric", "satellite"] },
+          "parent": { "type": "string" },
+          "phase_source": { "enum": ["elements", "nominal", "meeus"] },
           "elements": {
             "type": "object",
             "required": ["a_au", "e", "inclination_deg", "mean_longitude_deg",
@@ -42,12 +44,13 @@
             "properties": {
               "a_au": { "type": "number", "minimum": 0 },
               "e": { "type": "number", "minimum": 0, "maximum": 1 },
-              "inclination_deg": { "type": "number", "minimum": 0, "maximum": 180 },
+              "inclination_deg": { "type": "number", "minimum": -1, "maximum": 180,
+                "description": "Degrees from the reference plane. Earth is stored as -0.00001531 at J2000: Standish's table gives a negative rate, and the sign of a number this small carries no meaning." },
               "mean_longitude_deg": { "type": "number" },
               "mean_motion_deg_per_day": { "type": ["number", "null"] },
               "long_perihelion_deg": { "type": "number" },
               "long_node_deg": { "type": "number" },
-              "period_days": { "type": ["number", "null"] }
+              "period_days": { "type": ["number", "null"], "description": "Sidereal period in days. NEGATIVE means retrograde (Triton), carried by the sign rather than by a separate flag so that no reader can take the magnitude for the direction." }
             }
           },
           "jpl_rates_per_century": {

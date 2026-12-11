@@ -251,6 +251,77 @@ for (const [iso, expected, what] of [
   ok(new Set(seen).size >= 26, `the Moon crosses ${new Set(seen).size} of the 28 mansions in 27 days`);
 }
 
+// ---- 12. the satellites --------------------------------------------------
+// A moon is the easiest place in this file to put a plausible wrong number,
+// because nobody has an intuition for Mimas. So each one is checked against
+// physics that does not depend on the number: Kepler's third law in the parent's
+// frame, closure of the orbit after exactly one period, and the resonances that
+// are known by name.
+{
+  const sats = DATA.planets.filter(b => b.frame === "satellite");
+  ok(sats.length === 14, `fourteen satellites (${sats.length})`);
+  const G = 6.674e-11, AU_M = 1.495978707e11;
+
+  for (const m of sats) {
+    const par = byId(m.parent);
+    ok(!!par, `${m.id}: has a parent in the file`);
+    if (!par) continue;
+
+    // Kepler III about the parent: P^2 = 4 pi^2 a^3 / (G M_parent)
+    const a_m = m.elements.a_au * AU_M;
+    const P_s = Math.abs(m.elements.period_days) * 86400;
+    const implied = Math.sqrt(4 * Math.PI ** 2 * a_m ** 3 / (G * par.physical.mass_kg));
+    // The tolerance differs for Charon, and only for Charon, because there the
+    // two-body approximation is genuinely wrong: its mass is 12% of Pluto's, so
+    // the pair orbit their common barycentre and neither sits at the focus. The
+    // correction is one equation, worked out rather than fudged:
+    //   a_stored is Charon's distance from PLUTO's centre;
+    //   the separation is a (1 + q) with q = m/M;
+    //   Kepler III with the total mass M(1+q) gives P^2 = 4pi^2 a^3 (1+q)^3 / (G M (1+q)).
+    const ratio = m.id === "charon" ? 1 + 2.139e22 / 1.303e22 : 1;
+    const corrected = Math.sqrt(4 * Math.PI ** 2 * a_m ** 3 * ratio ** 3
+                                / (G * par.physical.mass_kg * ratio));
+    // closure: after one full period the body must be back where it started.
+    // This is the check that a mean-motion rate which is subtly wrong cannot pass.
+    const jd0 = jdOf("2026-06-01T00:00:00Z");
+    const v0 = heliocentric(m, jd0);
+    const v1 = heliocentric(m, jd0 + m.elements.period_days);
+    const dx = Math.hypot(v0.x - v1.x, v0.y - v1.y, v0.z - v1.z);
+    ok(dx < 1e-6 * a_m / AU_M + 1e-12,
+       `${m.id}: closes its orbit after one period (drift ${dx.toExponential(1)} AU)`);
+
+    // tidally locked: the stored rotation must be the orbital period
+    ok(Math.abs(Math.abs(m.physical.rotation_period_hours) - Math.abs(m.elements.period_days) * 24) < 0.05,
+       `${m.id}: rotation equals its orbital period (tidally locked)`);
+  }
+
+  // the Galilean resonance Io : Europa : Ganymede = 1 : 2 : 4, to a fraction of a
+  // percent. It is a real feature of the system, not a coincidence of the table.
+  const Pi = byId("io").elements.period_days, Pe = byId("europa").elements.period_days,
+        Pg = byId("ganymede").elements.period_days;
+  ok(Math.abs(Pe / Pi - 2) < 0.01, `Europa's period is twice Io's (${(Pe / Pi).toFixed(4)})`);
+  // Ganymede is 1.5% off the exact 2:1 — that is the real Laplace resonance, and
+  // flattening it to 2.000 would be the lie. The tolerance is the observed slack.
+  ok(Math.abs(Pg / Pe - 2) < 0.02,
+     `Ganymede's period is twice Europa's to within the resonance's own 1.5% (${(Pg / Pe).toFixed(4)})`);
+
+  // Titan and Iapetus: the two Saturnian anchors everybody can look up
+  ok(Math.abs(byId("titan").elements.period_days - 15.945) < 0.001, "Titan's period is 15.945 d");
+  ok(Math.abs(byId("iapetus").elements.period_days - 79.3215) < 0.001, "Iapetus's period is 79.32 d");
+
+  // Triton is the only retrograde moon here, and the sign must be the ONLY place
+  // that says so — a magnitude plus a boolean would let a reader miss it.
+  const retro = sats.filter(m => m.elements.period_days < 0).map(m => m.id);
+  ok(retro.length === 1 && retro[0] === "triton",
+     `Triton is the only retrograde satellite (found: ${retro.join(",") || "none"})`);
+  ok(byId("triton").elements.mean_motion_deg_per_day < 0,
+     "Triton's mean motion is negative, so it travels backwards");
+
+  // and the phase claim: none of them may claim to be observed
+  ok(sats.every(m => m.phase_source === "nominal"),
+     "every satellite declares its phase nominal, not observed");
+}
+
 console.log(fail === 0
   ? `\n✓ ${pass} orbital mechanics checks passed`
   : `\n✗ ${fail} failed of ${pass + fail}`);

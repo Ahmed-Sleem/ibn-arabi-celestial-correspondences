@@ -9,7 +9,9 @@
     "source_en": "E. M. Standish, 'Keplerian Elements for Approximate Positions of the Major Planets', JPL Solar System Dynamics (semi-major axis, eccentricity, inclination, longitudes and their centennial rates). Moon: geocentric mean elements (Meeus, Astronomical Algorithms, ch. 47, mean longitude). Physical data: IAU 2015 nominal values / NASA planetary fact sheets.",
     "source_ar": "عناصر كبلر التقريبية للكواكب، عن E. M. Standish بمختبر الدفع النفّاث (JPL). والقمر بأوساط عناصره الجغرافية-الأرضية عن ميس. أما الأحجام والكتل فبالقيم الاسمية للاتحاد الفلكي الدولي.",
     "honesty_ar": "لا يحتوي هذا الملف على أي ادّعاء لابن عربي. ربط الكوكب بالسماء والاسم الإلهي والنبي مأخوذ من data/heavens.json بموضعه من الفتوحات. أما المواضع الفلكية فحساب حديث، منفصل تمامًا عن النص.",
-    "honesty_en": "Nothing in this file is attributed to Ibn ʿArabī. The planet-to-heaven, Name and prophet links come from data/heavens.json with its printed loci. The positions are modern computation, kept strictly separate from the text."
+    "honesty_en": "Nothing in this file is attributed to Ibn ʿArabī. The planet-to-heaven, Name and prophet links come from data/heavens.json with its printed loci. The positions are modern computation, kept strictly separate from the text.",
+    "moon_phase_note_en": "The Galilean and other satellites are drawn with their real orbits, periods, sizes and masses, but their PHASE at the epoch is set to zero rather than to an observed longitude: a real phase needs a full satellite theory (L1/E5 for the Galileans, TASS for Saturn's), which is beyond this file's claim. Their positions are therefore structurally right and their angles are not.",
+    "moon_phase_note_ar": "أقمار المشتري وزحل وغيرهما مرسومة بمداراتها وأدوارها وأحجامها وكتلها الحقيقية، أما طورها عند العصر فمضبوط على الصفر لا على رصد: حساب الطور الحقيقي يحتاج نظرية أقمار كاملة، وهذا فوق ما يدّعيه هذا الملف. فمواضعها صحيحة في البنية، وزواياها ليست رصدًا."
   },
   "planets": [
     {
@@ -385,6 +387,384 @@
         "mass_earth": 0.002182
       },
       "note_ar": "مداره يعترض مدار نبتون، وهو مدار نبتون لا بلوتو الأقرب إلى الشمس في بعض الأحيان."
+    },
+    {
+      "id": "phobos",
+      "name_ar": "فوبوس",
+      "name_en": "Phobos",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "mars",
+      "elements": {
+        "a_au": 6.26747e-05,
+        "e": 0.0151,
+        "inclination_deg": 1.08,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 1128.84512872,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 0.31891
+      },
+      "physical": {
+        "equatorial_radius_km": 11.1,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 7.6538,
+        "mass_kg": 1.0659e+16,
+        "mass_earth": 1.8e-09
+      },
+      "phase_source": "nominal",
+      "note_ar": "يقترب من المريخ ببطء، وسيسقط عليه في آخر الأمر."
+    },
+    {
+      "id": "deimos",
+      "name_ar": "ديموس",
+      "name_en": "Deimos",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "mars",
+      "elements": {
+        "a_au": 0.0001568405,
+        "e": 0.00033,
+        "inclination_deg": 1.79,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 285.035629454,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 1.263
+      },
+      "physical": {
+        "equatorial_radius_km": 6.2,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 30.312,
+        "mass_kg": 1476200000000000.0,
+        "mass_earth": 2e-10
+      },
+      "phase_source": "nominal",
+      "note_ar": "أصغر من أن يستدير بالجاذبية؛ شكله حصاة."
+    },
+    {
+      "id": "io",
+      "name_ar": "أيو",
+      "name_en": "Io",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "jupiter",
+      "elements": {
+        "a_au": 0.0028195588,
+        "e": 0.0041,
+        "inclination_deg": 0.036,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 203.488930767,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 1.769138
+      },
+      "physical": {
+        "equatorial_radius_km": 1821.6,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 42.4593,
+        "mass_kg": 8.932e+22,
+        "mass_earth": 0.0149555369
+      },
+      "phase_source": "nominal",
+      "note_ar": "أشدّ الأجسام بركانيةً في المجموعة؛ مدّ وجزرُ المشتري تذيبه من داخله."
+    },
+    {
+      "id": "europa",
+      "name_ar": "أوروبا",
+      "name_en": "Europa",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "jupiter",
+      "elements": {
+        "a_au": 0.0044860264,
+        "e": 0.0094,
+        "inclination_deg": 0.466,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 101.37472576,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 3.551181
+      },
+      "physical": {
+        "equatorial_radius_km": 1560.8,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 85.2283,
+        "mass_kg": 4.8e+22,
+        "mass_earth": 0.0080370104
+      },
+      "phase_source": "nominal",
+      "note_ar": "تحت جليده محيط مالح؛ وهو أصغر من قمرنا قليلًا."
+    },
+    {
+      "id": "ganymede",
+      "name_ar": "غانيميد",
+      "name_en": "Ganymede",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "jupiter",
+      "elements": {
+        "a_au": 0.0071551821,
+        "e": 0.0013,
+        "inclination_deg": 0.177,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 50.317608941,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 7.154553
+      },
+      "physical": {
+        "equatorial_radius_km": 2634.1,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 171.7093,
+        "mass_kg": 1.4819e+23,
+        "mass_earth": 0.0248125953
+      },
+      "phase_source": "nominal",
+      "note_ar": "أكبر أقمار المجموعة كلها — أكبر من عطارد."
+    },
+    {
+      "id": "callisto",
+      "name_ar": "كاليستو",
+      "name_en": "Callisto",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "jupiter",
+      "elements": {
+        "a_au": 0.0125850722,
+        "e": 0.0074,
+        "inclination_deg": 0.192,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 21.571071467,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 16.689018
+      },
+      "physical": {
+        "equatorial_radius_km": 2410.3,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 400.5364,
+        "mass_kg": 1.0759e+23,
+        "mass_earth": 0.018014624
+      },
+      "phase_source": "nominal",
+      "note_ar": "أكثر الأجسام في المجموعة أثرًا للنيزك؛ سطحه لم يتغيّر منذ مليارات السنين."
+    },
+    {
+      "id": "mimas",
+      "name_ar": "ميماس",
+      "name_en": "Mimas",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "saturn",
+      "elements": {
+        "a_au": 0.0012402583,
+        "e": 0.0196,
+        "inclination_deg": 1.574,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 381.994478058,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 0.942422
+      },
+      "physical": {
+        "equatorial_radius_km": 198.2,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 22.6181,
+        "mass_kg": 3.75e+19,
+        "mass_earth": 6.2789e-06
+      },
+      "phase_source": "nominal",
+      "note_ar": "فيه فوهة هرشل التي تجعل قمرًا صغيرًا يشبه «نجمة الموت»."
+    },
+    {
+      "id": "enceladus",
+      "name_ar": "إنسيلادوس",
+      "name_en": "Enceladus",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "saturn",
+      "elements": {
+        "a_au": 0.0015911991,
+        "e": 0.0047,
+        "inclination_deg": 0.009,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 262.731915651,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 1.370218
+      },
+      "physical": {
+        "equatorial_radius_km": 252.1,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 32.8852,
+        "mass_kg": 1.08e+20,
+        "mass_earth": 1.80833e-05
+      },
+      "phase_source": "nominal",
+      "note_ar": "ينفث الماء من قطبه الجنوبي؛ ومنه ماء حلقة زحل."
+    },
+    {
+      "id": "tethys",
+      "name_ar": "تيثيس",
+      "name_en": "Tethys",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "saturn",
+      "elements": {
+        "a_au": 0.0019697473,
+        "e": 0.0001,
+        "inclination_deg": 1.091,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 190.697965147,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 1.887802
+      },
+      "physical": {
+        "equatorial_radius_km": 531.1,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 45.3072,
+        "mass_kg": 6.17e+20,
+        "mass_earth": 0.0001033091
+      },
+      "phase_source": "nominal",
+      "note_ar": "فيه أخدود طوله ثلاثة أرباع محيطه."
+    },
+    {
+      "id": "rhea",
+      "name_ar": "ريا",
+      "name_en": "Rhea",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "saturn",
+      "elements": {
+        "a_au": 0.0035232453,
+        "e": 0.001,
+        "inclination_deg": 0.49,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 79.677536158,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 4.518212
+      },
+      "physical": {
+        "equatorial_radius_km": 763.8,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 108.4371,
+        "mass_kg": 2.307e+21,
+        "mass_earth": 0.0003862788
+      },
+      "phase_source": "nominal",
+      "note_ar": "ثاني أكبر أقمار زحل بعد تيتان."
+    },
+    {
+      "id": "titan",
+      "name_ar": "تيتان",
+      "name_en": "Titan",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "saturn",
+      "elements": {
+        "a_au": 0.0081676965,
+        "e": 0.0288,
+        "inclination_deg": 0.348,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 22.577014429,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 15.945421
+      },
+      "physical": {
+        "equatorial_radius_km": 2574.7,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 382.6901,
+        "mass_kg": 1.3452e+23,
+        "mass_earth": 0.0225237217
+      },
+      "phase_source": "nominal",
+      "note_ar": "له غلاف جوّي أسمك من غلاف الأرض؛ وفيه بحيرات ميثان."
+    },
+    {
+      "id": "iapetus",
+      "name_ar": "إيابيتوس",
+      "name_en": "Iapetus",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "saturn",
+      "elements": {
+        "a_au": 0.0238027452,
+        "e": 0.0276,
+        "inclination_deg": 15.47,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 4.538492086,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 79.3215
+      },
+      "physical": {
+        "equatorial_radius_km": 734.5,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 1903.716,
+        "mass_kg": 1.806e+21,
+        "mass_earth": 0.0003023925
+      },
+      "phase_source": "nominal",
+      "note_ar": "له وجهان مختلفان في اللون: أحدهما فحميّ والآخر ثلجيّ."
+    },
+    {
+      "id": "triton",
+      "name_ar": "تريتون",
+      "name_en": "Triton",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "neptune",
+      "elements": {
+        "a_au": 0.0023714241,
+        "e": 1.6e-05,
+        "inclination_deg": 156.885,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": -61.257264516,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": -5.876854
+      },
+      "physical": {
+        "equatorial_radius_km": 1353.4,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 141.0445,
+        "mass_kg": 2.139e+22,
+        "mass_earth": 0.0035814928
+      },
+      "phase_source": "nominal",
+      "note_ar": "يدور على عقب — أي معاكسًا لدوران نبتون. وهو الوحيد كذلك في المجموعة."
+    },
+    {
+      "id": "charon",
+      "name_ar": "شارون",
+      "name_en": "Charon",
+      "kind": "moon",
+      "frame": "satellite",
+      "parent": "pluto",
+      "elements": {
+        "a_au": 0.0001309577,
+        "e": 0.0002,
+        "inclination_deg": 0.08,
+        "mean_longitude_deg": 0.0,
+        "mean_motion_deg_per_day": 56.362460722,
+        "long_perihelion_deg": 0.0,
+        "long_node_deg": 0.0,
+        "period_days": 6.38723
+      },
+      "physical": {
+        "equatorial_radius_km": 606.0,
+        "axial_tilt_deg": 0.0,
+        "rotation_period_hours": 153.2935,
+        "mass_kg": 1.586e+21,
+        "mass_earth": 0.0002655562
+      },
+      "phase_source": "nominal",
+      "note_ar": "كبير إلى حدّ أن بلوتو وشارون يتبادلان الدوران حول نقطة بينهما."
     }
   ]
 }
