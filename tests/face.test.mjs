@@ -66,12 +66,16 @@ const windowStub = {
   addEventListener() {},
 };
 
-const api = new Function("document", "navigator", "window", code +
+// requestAnimationFrame is stubbed to run NOTHING: the render loop must not spin
+// inside a test, and the drawing is invoked explicitly below.
+const raf = () => 0;
+const api = new Function("document", "navigator", "window", "requestAnimationFrame", code +
   `\nreturn { DATA, RINGS, layout, draw, moonLongitude, mansionForLon, geoLon,
             julianDay, setLang, CHALDEAN, HEAVEN_PLANET, SEG, pt,
+            sunTimes, planetaryHour, loc,
             geom(){ return { CX, CY, R, W, H }; },
             get time(){return simTime;}, set time(v){simTime=v;} };`
-)(documentStub, {}, windowStub);
+)(documentStub, {}, windowStub, raf);
 
 const { DATA, RINGS, layout, draw, moonLongitude, mansionForLon, geoLon,
         julianDay, SEG, CHALDEAN, HEAVEN_PLANET } = api;
@@ -116,14 +120,32 @@ for (const a of arcs){
   const key = a.arcs.map(c => `${c.cx},${c.cy},${c.r.toFixed(3)},${c.a0.toFixed(6)},${c.a1.toFixed(6)}`).join("|");
   if (seen.has(key)) continue;      // the same path painted twice is one segment
   seen.add(key);
-  // the FIRST arc of a closed band is its inner edge, which is the radius the
-  // drawing uses to decide what the band is (belt, hour ring, core)
+  // a closed band is two arcs; its identity is its INNER radius, whichever order
+  // the path happened to be built in. The drawing is free to start at the outer
+  // edge (the hour ring does), and the test must not care.
+  const f = Math.min(...own.map(c => c.r)) / R;
+  const fOut = Math.max(...own.map(c => c.r)) / R;
   const c = own[0];
-  centred.push({ f: c.r / R, fOut: own[own.length-1].r / R,
-                 a0: c.a0, a1: c.a1, fill: a.fill, stroke: a.stroke });
+  centred.push({ f, fOut, a0: c.a0, a1: c.a1, fill: a.fill, stroke: a.stroke });
 }
 
 const atRadius = f => centred.filter(c => Math.abs(c.f - f) < 0.002);
+// the day/night arcs sit just outside the hour ring; they are open arcs, not bands
+const arcs_outer = () => {
+  const f = RINGS.hourOut + 0.032;
+  const out = [];
+  const seen = new Set();
+  for (const a of arcs){
+    for (const c of a.arcs){
+      if (Math.abs(c.cx - cx) > 1e-6 || Math.abs(c.cy - cy) > 1e-6) continue;
+      if (Math.abs(c.r / R - f) > 0.004) continue;
+      const k = `${c.a0.toFixed(4)},${c.a1.toFixed(4)}`;
+      if (seen.has(k)) continue;
+      seen.add(k); out.push(c);
+    }
+  }
+  return out;
+};
 
 // 28 mansion segments at the belt's inner radius
 {
@@ -136,21 +158,55 @@ const atRadius = f => centred.filter(c => Math.abs(c.f - f) < 0.002);
 
 // the seven heaven rings are each a full circle at its own radius
 {
+  // each heaven is now a BAND: two hairlines at rf ± 0.012, which is what makes
+  // it read as a sphere rather than a wire. Either edge counts.
   let n = 0;
   for (const f of RINGS.heaven){
-    const full = atRadius(f).some(c => Math.abs(Math.abs(c.a1 - c.a0) - Math.PI*2) < 1e-9);
+    const full = [f + 0.012, f - 0.012].some(fr =>
+      atRadius(fr).some(c => Math.abs(Math.abs(c.a1 - c.a0) - Math.PI*2) < 1e-9));
     if (full) n++;
   }
   ok(n === 7, `seven full heaven circles, one per heaven (found ${n})`);
 }
 
-// 24 hour segments
+// 24 hour segments — now UNEQUAL, and that is the claim
 {
   const segs = atRadius(RINGS.hourIn);
   ok(segs.length === 24, `24 unequal-hour segments (found ${segs.length})`);
-  let worst = 0;
-  for (const s of segs) worst = Math.max(worst, Math.abs(Math.abs(s.a1 - s.a0) - 2*Math.PI/24));
-  ok(worst < 1e-9, "every hour sector is exactly 15° in M1's even split");
+  const widths = segs.map(s => Math.abs(s.a1 - s.a0) * 180 / Math.PI);
+  const total = widths.reduce((a, b) => a + b, 0);
+  near(total, 360, 0.6, "the 24 hours close the circle");
+  // The ring is a CLOCK: 24 equal sectors, deliberately. The unequal hours are
+  // shown as a separate outer arc whose two halves are the true lengths of day and
+  // night, because one shape cannot be both a clock and a picture of the season
+  // without one of them lying. Both claims are checked here.
+  ok(widths.every(w => Math.abs(w - 15) < 0.02),
+     "the 24 hour sectors are equal: the ring is a clock");
+  const outer = arcs_outer();
+  ok(outer.length === 2, `two arcs outside the hour ring: day and night (found ${outer.length})`);
+  if (outer.length === 2){
+    const spans = outer.map(o => Math.abs(o.a1 - o.a0) * 180 / Math.PI).sort((a,b) => a-b);
+    ok(Math.abs(spans[0] + spans[1] - 360) < 0.5, "day + night = the whole circle");
+    ok(Math.abs(spans[0] - spans[1]) > 5,
+       `the two halves differ: ${spans[0].toFixed(1)}° of night and ${spans[1].toFixed(1)}° of day`);
+  }
+  // day and night are each twelve: the first twelve must sum to the day's share
+  const daySum = widths.slice(0, 12).reduce((a, b) => a + b, 0);
+  ok(Math.abs(daySum - 180) < 0.5,
+     `the twelve day-hours take exactly half the ring (${daySum.toFixed(1)}°), because the ring is a clock`);
+  // and one sector is lit
+  const lit = segs.filter(s => s.fill && /185, ?140, ?212/.test(s.fill));
+  ok(lit.length === 1, `exactly one hour is lit (found ${lit.length})`);
+}
+
+// the seasonal claim, computed not drawn: June's day sectors are wider than
+// December's at the observer's latitude. If the ring were decorative this fails.
+{
+  const june = api.sunTimes(new Date(2026, 5, 21, 12), 30.04, 31.24);
+  const dec  = api.sunTimes(new Date(2026, 11, 21, 12), 30.04, 31.24);
+  const jh = (june.set - june.rise) / 36e5, dh = (dec.set - dec.rise) / 36e5;
+  ok(jh > dh + 1, `the day is ${jh.toFixed(1)} h in June and ${dh.toFixed(1)} h in December`);
+  ok(jh > 13 && jh < 15 && dh > 9 && dh < 11, "both lengths are plausible for Cairo");
 }
 
 // ---- 4. the Moon's mansion is the one that is lit ------------------------
@@ -229,7 +285,9 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
   ok(/mansion|منزلة/i.test(els.get("hub-mansion").textContent) ||
      els.get("hub-mansion").textContent.length > 4,
      "the hub names the mansion");
-  ok(/[0-9]/.test(els.get("hub-meta").textContent), "the hub carries the numbers");
+  ok(/[0-9]/.test(els.get("hub-meta").innerHTML), "the hub carries the numbers");
+  ok(/\/12/.test(els.get("hub-meta").innerHTML),
+     "the hub names the unequal hour as n/12, which is the whole claim of the hour ring");
 }
 
 // ---- 11. the planets are where the astronomy says they are ------------

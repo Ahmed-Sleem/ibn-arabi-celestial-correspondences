@@ -7,7 +7,28 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
-## Session 8 — 2026-12-11
+## Session 9 — 2026-12-11
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-156 | `app/` did not exist, so the deploy was a no-op. | `app/index.html` built, deployed, and fetched back from the live URL. |
+| G-158 | **The face was unreadable.** Labels overflowed their bands, contrast was too low to see rings at all, and there was no key. | Sizes now derived from the ring gap (`FS` from `R*0.0265`), the belt grew to 0.078 of R with names and letters on separate lines, heaven labels sit on the arc *between* spoke and planet, and a permanent four-line figure key sits top-left. |
+| G-159 | Nothing explained the drawing without a manual. | The figure key names the four marks (gold spoke, cyan dot, lit cell, hour ring) in both languages; the hub names the day, the unequal hour and its ruler, the Moon's longitude, the mansion, and the observer. |
+| G-160 | Time was frozen; the ring could not be a clock. | Drag moves time, wheel changes the rate (1× to 1 yr/s), double-click returns to now. Rate stated once in the corner. |
+| G-161 | The irregular hours the tradition asserts were not drawn. | The hour ring is a true 24-sector clock; the season is a separate outer arc whose halves are the real lengths of day and night. In Cairo: **211°/149° in June, 153°/207° in December.** |
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-162 | Observer is fixed at Cairo. | MEDIUM | Declared in the hub, not hidden. Geolocation is opt-in and not yet wired; a city picker would be the honest alternative to asking for a permission on load. |
+| G-163 | No hover/focus records; the face states, it does not answer. | MEDIUM | M3. |
+| G-164 | The 16 sublunary layers are data but not yet a lens. | MEDIUM | M4. |
+| G-165 | Growth rings (the face's animation) are not implemented. | LOW | One `requestAnimationFrame` loop over 1.2 s; the rate control already exists. |
+
+
 
 ### Closed
 
