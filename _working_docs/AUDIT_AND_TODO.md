@@ -7,7 +7,29 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
-## Session 9 — 2026-12-11
+## Session 10 — 2026-12-11
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-166 | **Every wheel sector was drawn inside-out.** Canvas took the long way round, so the mansion belt painted a 343° wedge and the face was a near-black disc. | One primitive (`bandSky`) cuts at the top of the frame and draws out-along-outer / back-along-inner with `anticlockwise`. Tested: no band sweeps more than 40°, at any zoom. |
+| G-167 | The M2 hour ring was an even clock beside a seasonal arc: honest, and a failure of nerve. | The ring is now built from the true sunrise and sunset. Cairo, December: 10.26 h of day to 13.75 h of night, so day sectors are 0.75× the night ones. Asserted against the test's own `sunTimes` call. |
+| G-168 | The face had no camera: you could not get close to the present, and nothing stayed put. | `zoom` + `rot` in `pt`/`arc`; three stops (whole / present / close); magnification about the belt's outer edge, not the centre; drag turns the sky, the clock does not turn; follow eases the present to the top. |
+| G-169 | Labels collided, printed over their own discs, and were drawn off the frame. | Anchored + arc-stepped placement with a mark/words trade-off; close-range culling; nothing printed off-frame. |
+| G-170 | **The test recorder ignored `translate`/`rotate`, so every label was recorded at (0,0).** The label checks had been vacuous since M1. | The recorder keeps the affine matrix. Label collision and off-frame checks are now real. |
+| G-171 | No way to see the face during development. | `scripts/render_face.mjs` renders the real canvas headlessly; it found the inside-out belt and the collided labels. |
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-172 | Follow only tracks the Moon's mansion; the hour ring does not turn with time. | LOW | Deliberate: a clock face that spins is unreadable. Worth a slow "second hand" for the current hour instead. |
+| G-173 | No hover/focus records. | MEDIUM | M3. |
+| G-174 | The 16 sublunary layers are data but not yet a lens. | MEDIUM | M4. |
+| G-175 | Observer fixed at Cairo. | MEDIUM | Declared in the hub, never hidden. |
+
+
 
 ### Closed
 

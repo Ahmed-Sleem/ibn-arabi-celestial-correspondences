@@ -10,6 +10,8 @@ _working_docs/thinking/
 
 # Node / build artefacts (the future web app)
 node_modules/
+package.json
+package-lock.json
 .next/
 out/
 dist/
@@ -37,3 +39,6 @@ __pycache__/
 .corpus-cache/
 
 # site build output is committed on purpose: Pages serves it directly
+node_modules/
+package.json
+package-lock.json

@@ -69,6 +69,10 @@ body[data-lang="ar"] #hub .meta{font-family:var(--ar)}
 .tog[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
 #rate{font-family:var(--en);font-size:10.5px;color:var(--dim);letter-spacing:.08em;
   font-variant-numeric:tabular-nums}
+#zoomrow{display:flex;align-items:center;gap:6px}
+.tog.sq{padding:5px 10px;font-size:14px;line-height:1}
+#zoomval{font-family:var(--en);font-size:11px;color:var(--gold2);min-width:34px;
+  text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 
 /* the key: summoned, never resident */
 #key{position:fixed;inset:0;display:none;place-items:center;background:rgba(4,6,12,.95);z-index:10}
@@ -84,6 +88,19 @@ body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none
 #key .row span{color:var(--dim);font-size:12px}
 #key .hint{margin-top:16px;font-size:11px;color:var(--dim);font-family:var(--en)}
 
+@media (max-width: 620px){
+  #figkey{inset-inline-start:10px;inset-block-start:10px;padding:7px 9px;gap:3px}
+  #figkey div{font-size:9.5px;gap:6px}
+  #figkey i{width:12px}
+  #hub{inset-inline-start:10px;inset-block-end:10px;max-width:min(30ch,64vw);
+    padding:8px 11px}
+  #hub .mansion{font-size:14px}
+  #hub .created{font-size:10.5px}
+  #hub .meta{font-size:9.5px;margin-top:5px}
+  #controls{inset-inline-end:10px;inset-block-start:10px;gap:6px}
+  .tog{padding:4px 9px;font-size:10px}
+  #zoomval{min-width:26px;font-size:10px}
+}
 /* the hidden live region: the face is a canvas, but a screen reader still needs
    the state in words, and a test needs something to assert on */
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -109,6 +126,12 @@ body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none
 <div id="controls">
   <button class="tog" id="btn-lang" type="button">English</button>
   <button class="tog" id="btn-key" type="button">؟</button>
+  <div id="zoomrow">
+    <button class="tog sq" id="btn-zout" type="button" aria-label="−">−</button>
+    <span id="zoomval">1×</span>
+    <button class="tog sq" id="btn-zin" type="button" aria-label="+">+</button>
+    <button class="tog" id="btn-follow" type="button" aria-pressed="true">⟳</button>
+  </div>
   <span id="rate"></span>
 </div>
 
@@ -429,26 +452,147 @@ function layout(){
   CX = W / 2; CY = H / 2;
   // the hub occupies the lower-left; the face is centred in what is left, so the
   // rings are never drawn under the one piece of text there is.
-  R = Math.min(W, H) / 2 * (W < 560 ? 0.97 : W < 900 ? 0.93 : 0.86);
+  R = Math.min(W, H) / 2 * (W < 560 ? 0.97 : W < 900 ? 0.94 : 0.90);
   /* The rings are 0.07 of R apart, so a belt band of 0.078 has room for exactly
      two lines of type and nothing more. FS is derived from the gap rather than
      guessed, which is why the labels now fit at every window size instead of
      overflowing their band at 1440 px. */
-  FS = Math.max(5.5, Math.min(13, R * 0.0265));
+  FS = Math.max(6, Math.min(15, R * 0.0282));
   if (W > 900) CX = W / 2 + 46;
 }
 
-/* angle convention: 0° of ecliptic longitude is at the LEFT (west) and grows
-   counter-clockwise, which is how a sky chart is read. Screen y is inverted. */
-function pt(angleDeg, radiusFrac){
-  const a = rad(angleDeg);
-  return { x: CX + Math.cos(a) * R * radiusFrac,
-           y: CY - Math.sin(a) * R * radiusFrac };
+/* ---------- the camera ----------
+   The face is no longer a picture at a fixed size. It is an instrument you step
+   up to: it can be magnified, and it TURNS so that the moment we are in is
+   always the point at the top.
+
+   The magnification has to be about the PRESENT, not about the centre. Zooming
+   about the centre magnifies the core — the one part of the face that says
+   nothing — and throws the mansion belt, which is where the information is, off
+   the edge of the window. So the camera has a FOCUS at the top of the belt and
+   scales about it: at zoom 3 the present mansion fills the frame and the rest of
+   the sky falls away.
+
+     zoom   1 = the whole face; ~2.6 = only the present sector
+     rot    degrees added to every sky angle, so `90 - moonLon` brings the present
+            to the top and keeps it there while time runs
+     follow keeps rot on that target, eased, so the sky glides rather than jumps */
+let zoom = 1, targetZoom = 1;
+let rot = 0, targetRot = 0;
+let follow = true;
+let targetRotUser = null;   // a hand-turned wheel, or a still frame's camera
+const FOCUS_F = 0.90;                       // the radius the camera magnifies about:
+                                            // the belt's own outer edge, i.e. "now"
+const screenAngle = d => d + rot;
+const rr = f => R * f * zoom;               // a face-fraction as a length in pixels
+
+/* where the face's centre ends up on screen; it slides down as we zoom in */
+function origin(){
+  return { x: CX, y: CY + R * FOCUS_F * (zoom - 1) };
+}
+function cam(x, y){
+  const fx = CX, fy = CY - R * FOCUS_F;
+  return { x: fx + (x - fx) * zoom, y: fy + (y - fy) * zoom };
 }
 
+/* a point in the rotating sky */
+function pt(angleDeg, radiusFrac){
+  const a = rad(screenAngle(angleDeg));
+  return cam(CX + Math.cos(a) * R * radiusFrac, CY - Math.sin(a) * R * radiusFrac);
+}
+/* a point on the INNER clock, which never turns: a clock face that spun would be
+   useless. The hour ring and the day/night arc are therefore drawn unrotated,
+   with "now" always at the top. */
+function ptF(angleDeg, radiusFrac){
+  const a = rad(angleDeg);
+  return cam(CX + Math.cos(a) * R * radiusFrac, CY - Math.sin(a) * R * radiusFrac);
+}
+
+/* an arc drawn in ECLIPTIC angles must be rotated to the screen; passing the
+   rotated bounds through `-(a + rot)` keeps the sweep direction right for every
+   sign of rot, which taking the two endpoints separately would not. */
 function arc(radiusFrac, a0, a1){
+  const o = origin();
   ctx.beginPath();
-  ctx.arc(CX, CY, R * radiusFrac, -rad(a1), -rad(a0));
+  ctx.arc(o.x, o.y, rr(radiusFrac), -rad(screenAngle(a1)), -rad(screenAngle(a0)));
+}
+/* the same for the fixed inner dial */
+function arcF(radiusFrac, a0, a1){
+  const o = origin();
+  ctx.beginPath();
+  ctx.arc(o.x, o.y, rr(radiusFrac), -rad(a1), -rad(a0));
+}
+/* ---------- sectors that survive being turned ----------
+   A radial band drawn from a0 to a1 is fine until the rotation swings a1 past
+   a0: the canvas then takes the LONG way round and the band swallows the face.
+   The first zoomed frame was a near-black disc for exactly this reason. So a sky
+   sector is first cut at the top of the frame — the one place it must split — and
+   each piece is drawn in the only direction that is ever correct: out along the
+   outer arc the short way, back along the inner arc the way it came. */
+function splitAtTop(p0, p1){
+  // p0 < p1 in screen degrees; split where the sector crosses 90 + 360k
+  const out = [];
+  let a = p0;
+  for (let guard = 0; guard < 8; guard++){
+    const k = Math.ceil((a - 90) / 360 + 1e-9);
+    let t = 90 + k * 360;
+    if (t <= a + 1e-9) t += 360;          // start exactly at the cut: move past it
+    if (t < p1 - 1e-9){ out.push([a, t]); a = t; }
+    else { out.push([a, p1]); break; }
+  }
+  return out;
+}
+function bandSky(fIn, fOut, a0, a1){
+  const o = origin();
+  for (const [q0, q1] of splitAtTop(screenAngle(a0), screenAngle(a1))){
+    ctx.beginPath();
+    // canvas angles are the NEGATION of screen angles, so the short way round is
+    // ascending from -q1 to -q0; the return leg descends and must say so
+    ctx.arc(o.x, o.y, rr(fOut), -rad(q1), -rad(q0));
+    ctx.arc(o.x, o.y, rr(fIn), -rad(q0), -rad(q1), true);
+    ctx.closePath();
+    if (arguments.length > 4) arguments[4]();
+  }
+}
+/* the same, on the dial that never turns */
+function bandFixed(fIn, fOut, a0, a1){
+  const o = origin();
+  for (const [q0, q1] of splitAtTop(a0, a1)){
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, rr(fOut), -rad(q1), -rad(q0));
+    ctx.arc(o.x, o.y, rr(fIn), -rad(q0), -rad(q1), true);
+    ctx.closePath();
+  }
+}
+/* a hairlines at the edge of a sector, in screen space */
+function spokeSky(f, a){
+  const o = origin();
+  ctx.beginPath();
+  ctx.moveTo(o.x + Math.cos(rad(screenAngle(a))) * rr(f), o.y - Math.sin(rad(screenAngle(a))) * rr(f));
+  ctx.lineTo(o.x + Math.cos(rad(screenAngle(a))) * rr(f + 0.0001), o.y - Math.sin(rad(screenAngle(a))) * rr(f + 0.0001));
+}
+/* is a point near enough the frame to be worth drawing? A magnified face puts
+   most of the wheel outside the window; drawing it is both wasted and invisible. */
+function onScreen(p, pad){
+  pad = pad === undefined ? 24 : pad;
+  return p.x > -pad && p.x < W + pad && p.y > -pad && p.y < H + pad;
+}
+
+/* text laid tangentially along the wheel, never upside down */
+function radialText(skyDeg, radiusFrac, fn){
+  const a = screenAngle(skyDeg);
+  const p = pt(skyDeg, radiusFrac);
+  const flip = a > 180 && a < 360;
+  ctx.save(); ctx.translate(p.x, p.y);
+  ctx.rotate(-rad(a) + (flip ? -Math.PI / 2 : Math.PI / 2));
+  fn();
+  ctx.restore();
+}
+
+/* a bare circle at a fraction of the face: magnified with everything else */
+function ring(radiusFrac){
+  const o = origin();
+  ctx.beginPath(); ctx.arc(o.x, o.y, rr(radiusFrac), 0, Math.PI * 2);
 }
 
 /* ---------- the drawing ---------- */
@@ -462,22 +606,33 @@ function draw(){
   const dayIdx = (when.getDay() + 6) % 7;       // 0 = Monday, to match DATA.days order
   const t = T[lang];
 
+  /* the camera turns so the present is at the top. The present is the Moon's
+     mansion: it is the one thing on the face that is only ever true of NOW, and
+     the whole design is built on the mansion being the handle you turn. */
+  /* the target is set on every frame, not only while following: a still frame
+     drawn with `zoom`/`rot` applied must not be re-aimed behind the test's back.
+     `follow` decides whether the LOOP keeps easing towards it. */
+  /* the aim of the camera, whether or not anything is easing towards it yet */
+  targetRot = targetRotUser !== null ? targetRotUser : 90 - (mi * SEG + SEG / 2);
+
   /* --- the ground: the domain of the fixed stars, out to the ʿArsh --- */
-  const g = ctx.createRadialGradient(CX, CY, R * 0.2, CX, CY, R);
+  const O = origin();
+  const g = ctx.createRadialGradient(O.x, O.y, rr(0.2), O.x, O.y, rr(1));
   g.addColorStop(0, "rgba(12,18,32,1)");
   g.addColorStop(0.72, "rgba(8,12,22,1)");
   g.addColorStop(1, "rgba(4,6,12,1)");
-  ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2);
+  ctx.fillStyle = "#05070d"; ctx.fillRect(0, 0, W, H);
+  ring(1);
   ctx.fillStyle = g; ctx.fill();
 
   /* --- ʿArsh and Kursi: the bound, not a district. Hairlines, unlabelled. --- */
   for (const [f, alpha] of [[RINGS.arsh, 0.16], [RINGS.kursi, 0.12]]){
-    ctx.beginPath(); ctx.arc(CX, CY, R * f, 0, Math.PI * 2);
+    ring(f);
     ctx.strokeStyle = `rgba(201,162,39,${alpha})`; ctx.lineWidth = 1; ctx.stroke();
   }
 
   /* --- the Atlas sphere: the zodiac itself, carrying no planet --- */
-  ctx.beginPath(); ctx.arc(CX, CY, R * RINGS.atlas, 0, Math.PI * 2);
+  ring(RINGS.atlas);
   ctx.strokeStyle = "rgba(120,140,175,.18)"; ctx.lineWidth = 1; ctx.stroke();
 
   /* --- the 28 mansions, with the 29 letters 1:1 on them ---
@@ -487,30 +642,44 @@ function draw(){
   for (let i = 0; i < 28; i++){
     const a0 = i * SEG, a1 = (i + 1) * SEG;
     const lit = i === mi;
-    arc(RINGS.mansionIn, a0, a1);
-    ctx.arc(CX, CY, R * RINGS.mansionOut, -rad(a1), -rad(a0));
-    ctx.closePath();
+    bandSky(RINGS.mansionIn, RINGS.mansionOut, a0, a1);
     if (lit){
-      ctx.fillStyle = "rgba(201,162,39,.30)"; ctx.fill();
+      ctx.fillStyle = "rgba(201,162,39,.34)"; ctx.fill();
       ctx.strokeStyle = "rgba(246,226,160,.95)"; ctx.lineWidth = 1.6; ctx.stroke();
     } else {
-      ctx.fillStyle = i % 2 ? "rgba(26,36,56,.85)" : "rgba(20,28,45,.85)"; ctx.fill();
-      ctx.strokeStyle = "rgba(52,70,102,.9)"; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.fillStyle = i % 2 ? "rgba(30,42,64,.92)" : "rgba(22,31,49,.92)"; ctx.fill();
+      ctx.strokeStyle = "rgba(60,80,116,.85)"; ctx.lineWidth = 0.8; ctx.stroke();
     }
     const mid = (a0 + a1) / 2;
     const pMid = (RINGS.mansionIn + RINGS.mansionOut) / 2;
-    const pName = pMid + 0.020, pLetter = pMid - 0.021;
-    ctx.save();
-    ctx.translate(CX, CY);
-    ctx.rotate(-rad(mid) + Math.PI / 2);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = lit ? "#fff3c4" : "rgba(196,208,228,.80)";
-    ctx.font = (lit ? "700 " : "") + FS.toFixed(1) + "px Amiri, serif";
-    ctx.fillText(DATA.mansions[i].name_ar, 0, -R * pName);
-    ctx.fillStyle = lit ? "#f6e2a0" : "rgba(185,140,212,.80)";
-    ctx.font = (FS * 0.95).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(DATA.mansions[i].letter_ar, 0, R * pLetter);
-    ctx.restore();
+    const pName = pMid + 0.021, pLetter = pMid - 0.022;
+    /* the type follows the magnification, because a magnified face is one you are
+       standing closer to, not one printed larger. And as it grows, the words that
+       are NOT the present step back: at close range the belt must read as "this
+       one", not as a list of twenty-eight. */
+    const around = Math.min(Math.abs(i - mi), 28 - Math.abs(i - mi));
+    const fs = FS * zoom;
+    /* Close up, the belt must read as "this one", not as a list of twenty-eight:
+       the neighbours keep their words, the rest keep their cells. The fall-off is
+       gentle so the edge of the readable neighbourhood is not a hard seam. */
+    const keep = around <= 1 ? 1 : around === 2 ? 0.9 : around === 3 ? 0.6 : 0.2;
+    const fade = zoom > 1.35 ? keep : 1;
+    /* magnified, most of the belt is outside the window. The words are only worth
+       drawing where they will be read — and this is also what keeps a still frame
+       honest: nothing is printed off the face. */
+    if (!onScreen(pt(mid, pName), 2)) continue;        // no save() has happened yet
+    radialText(mid, pName, () => {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = lit ? "#fff3c4" : `rgba(200,212,232,${(0.92 * fade).toFixed(2)})`;
+      ctx.font = (lit ? "700 " : "") + fs.toFixed(1) + "px Amiri, serif";
+      ctx.fillText(DATA.mansions[i].name_ar, 0, 0);
+    });
+    radialText(mid, pLetter, () => {
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = lit ? "#f6e2a0" : `rgba(196,152,226,${(0.92 * fade).toFixed(2)})`;
+      ctx.font = (fs * 0.95).toFixed(1) + "px Amiri, serif";
+      ctx.fillText(DATA.mansions[i].letter_ar, 0, 0);
+    });
   }
 
   /* the Moon's exact longitude: a hairline, so how near the boundary it is can be
@@ -522,10 +691,10 @@ function draw(){
     ctx.strokeStyle = COLORS.computed; ctx.lineWidth = 1.6; ctx.stroke();
     // and the Moon's disc, at its true phase fraction, riding on the belt
     const c = pt(moonLon, RINGS.mansionOut + 0.028);
-    const rr = R * 0.014;
-    ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2);
+    const mr = rr(0.014);
+    ctx.beginPath(); ctx.arc(c.x, c.y, mr, 0, Math.PI * 2);
     ctx.fillStyle = "#cfd6e4"; ctx.fill();
-    ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(c.x, c.y, mr, 0, Math.PI * 2);
     ctx.strokeStyle = COLORS.computed; ctx.lineWidth = 1.2; ctx.stroke();
   }
 
@@ -539,17 +708,27 @@ function draw(){
      Names are placed on the arc BETWEEN the spoke and the planet, so the words
      sit where the two disagree. A long connector is drawn only when the gap is
      more than 24 degrees, so the eye reads a relation rather than noise. */
+  const placedLabels = [];
   for (let h = 7; h >= 1; h--){
     const rf = RINGS.heaven[7 - h];
     const rec = DATA.heavens.find(x => x.heaven_from_earth === h);
     const planetId = HEAVEN_PLANET[h - 1];
     const body = byId(planetId);
+    const lon = geoLon(planetId, jd);
+    /* when the camera is close, a heaven is only drawn and named if it is near the
+       top of the frame: a magnified face is ONE thing, not seven rings sliced off
+       at the edges. The cut is on the PLANET's angle, which is what the eye is
+       following once the wheel is turned. */
+    if (zoom > 1.35){
+      const off = Math.abs(((screenAngle(lon) - 90 + 540) % 360) - 180);
+      if (off > 55) continue;
+    }
 
     // the ring: two hairlines make a band, so it reads as a sphere not a wire
-    ctx.beginPath(); ctx.arc(CX, CY, R * (rf + 0.012), 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(96,120,158,.28)"; ctx.lineWidth = 1; ctx.stroke();
-    ctx.beginPath(); ctx.arc(CX, CY, R * (rf - 0.012), 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(96,120,158,.16)"; ctx.lineWidth = 1; ctx.stroke();
+    ring(rf + 0.012);
+    ctx.strokeStyle = "rgba(120,150,196,.42)"; ctx.lineWidth = 1; ctx.stroke();
+    ring(rf - 0.012);
+    ctx.strokeStyle = "rgba(120,150,196,.24)"; ctx.lineWidth = 1; ctx.stroke();
 
     /* the written side: a spoke out to the mansion of this heaven */
     const spokeAngle = (rec.mansion_n - 1) * SEG + SEG / 2;
@@ -559,62 +738,100 @@ function draw(){
     ctx.strokeStyle = "rgba(201,162,39,.42)"; ctx.lineWidth = 1.1;
     ctx.setLineDash([4, 5]); ctx.stroke(); ctx.setLineDash([]);
 
-    /* the actual side: the planet at its true longitude */
-    const lon = geoLon(planetId, jd);
+    /* the actual side: the planet at its true longitude (computed above) */
     const isSun = planetId === "sun";
     const pa = pt(lon, rf);
     if (isSun){
-      const gg = ctx.createRadialGradient(pa.x, pa.y, 0, pa.x, pa.y, R * 0.055);
+      const gg = ctx.createRadialGradient(pa.x, pa.y, 0, pa.x, pa.y, rr(0.055));
       gg.addColorStop(0, "rgba(255,228,150,.55)"); gg.addColorStop(1, "rgba(255,228,150,0)");
-      ctx.beginPath(); ctx.arc(pa.x, pa.y, R * 0.055, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(pa.x, pa.y, rr(0.055), 0, Math.PI * 2);
       ctx.fillStyle = gg; ctx.fill();
     }
-    ctx.beginPath(); ctx.arc(pa.x, pa.y, R * (isSun ? 0.019 : 0.013), 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(pa.x, pa.y, rr(isSun ? 0.019 : 0.013), 0, Math.PI * 2);
     ctx.fillStyle = isSun ? "#ffe9a8" : COLORS.computed; ctx.fill();
-    ctx.beginPath(); ctx.arc(pa.x, pa.y, R * (isSun ? 0.019 : 0.013), 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(pa.x, pa.y, rr(isSun ? 0.019 : 0.013), 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(5,7,13,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
 
     /* the connector: only when the disagreement is visible */
     let gap = Math.abs(((lon - spokeAngle + 540) % 360) - 180);
     if (gap > 24){
       const a0 = Math.min(lon, spokeAngle), a1 = Math.max(lon, spokeAngle);
-      ctx.beginPath();
-      ctx.arc(CX, CY, R * rf, -rad(a1), -rad(a0));
+      arc(rf, a0, a1);
       ctx.strokeStyle = "rgba(232,200,106,.22)"; ctx.lineWidth = 0.9; ctx.stroke();
     }
 
-    /* the labels, on the arc between the two, at the ring's own radius */
-    const mid = spokeAngle + ((((lon - spokeAngle + 540) % 360) - 180) / 2) * -1;
+    /* the labels. At rest they sit on the arc BETWEEN the written mansion and the
+       planet, because that is where the two disagree and the gap is the point. At
+       close range there is room to attach them to the mark itself, so the Name
+       goes just outside the planet and the planet just inside it. */
+    const mid = zoom > 1.35 ? lon
+              : spokeAngle + ((((lon - spokeAngle + 540) % 360) - 180) / 2) * -1;
     const lp = pt(mid, rf);
-    const flip = (mid > 90 && mid < 270);
+    /* A label is anchored where its planet is and moved only along the arc, which
+       is the one direction in which "this belongs to that mark" survives being
+       displaced. It steps 5° at a time to 25°, and if the quarter is still full it
+       gives up its WORDS and keeps its MARK: the key says what a mark is, and a
+       word printed over another word is not a word. */
+    if (!onScreen(lp, 2)) continue;
+    const minGap = Math.max(34, FS * zoom * 3.4);
+    let placed = null;
+    for (const step of [0, 6, -6, 12, -12, 18, -18, 24, -24]){
+      const cand = pt(mid + step, rf);
+      if (!placedLabels.some(q => Math.hypot(q.x - cand.x, q.y - cand.y) < minGap)){
+        placed = { ...cand, a: mid + step };
+        break;
+      }
+    }
+    if (!placed) continue;                      // no save() has happened yet
+    placedLabels.push({ x: placed.x, y: placed.y });
+    const flip = (screenAngle(placed.a) > 180 && screenAngle(placed.a) < 360);
     ctx.save();
-    ctx.translate(lp.x, lp.y);
-    ctx.rotate(-rad(mid) + (flip ? -Math.PI / 2 : Math.PI / 2));
+    ctx.translate(placed.x, placed.y);
+    ctx.rotate(-rad(screenAngle(placed.a)) + (flip ? -Math.PI / 2 : Math.PI / 2));
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    // three lines, each on its own kind: Name (gold), planet (cyan), prophet (dim)
-    ctx.fillStyle = "#f0d98c";
-    ctx.font = "700 " + (FS * 1.02).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(rec.divine_name_ar, 0, -FS * 1.15);
-    ctx.fillStyle = isSun ? "#ffe9a8" : COLORS.computed;
-    ctx.font = (FS * 0.94).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(body.name_ar, 0, 0);
-    ctx.fillStyle = "rgba(170,182,204,.82)";
-    ctx.font = (FS * 0.88).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(rec.prophet_ar, 0, FS * 1.15);
+    /* The three facts are the same fact three ways, but three lines need 30 px
+       and the rings are 27 px apart: stacked in one place they collided. So the
+       Name sits just OUTSIDE its own ring and the planet just INSIDE it — one
+       line on each side, each belonging unmistakably to its own heaven — and the
+       prophet appears only when the camera is close enough to have room for it. */
+    const bfs = Math.max(7, FS * zoom) * (zoom > 1.35 ? 0.9 : 1);
+    if (zoom > 1.35){
+      /* Name outside the ring, planet inside it, and both clear of the DISC: at
+         this magnification the planet is a 14 px dot, and a word printed across it
+         is a word nobody can read. */
+      const clearDot = rr(isSun ? 0.019 : 0.013) + bfs * 0.55;
+      ctx.fillStyle = "#f2dc93";
+      ctx.font = "700 " + bfs.toFixed(1) + "px Amiri, serif";
+      ctx.fillText(rec.divine_name_ar, 0, -clearDot - bfs * 0.35);
+      ctx.fillStyle = isSun ? "#ffe9a8" : COLORS.computed;
+      ctx.font = (bfs * 0.95).toFixed(1) + "px Amiri, serif";
+      ctx.fillText(body.name_ar, 0, clearDot + bfs * 0.55);
+    } else {
+      ctx.fillStyle = "#f2dc93";
+      ctx.font = "700 " + bfs.toFixed(1) + "px Amiri, serif";
+      ctx.fillText(rec.divine_name_ar, 0, -bfs * 0.85);
+      ctx.fillStyle = isSun ? "#ffe9a8" : COLORS.computed;
+      ctx.font = (bfs * 0.94).toFixed(1) + "px Amiri, serif";
+      ctx.fillText(body.name_ar, 0, bfs * 0.95);
+    }
     ctx.restore();
 
     /* the heaven's own name and number, on the west meridian: the one place
        where the seven can be counted as a ladder, which is what makes the
        mansion-run 17..11 legible as a gearing rather than a coincidence. */
+    /* drawn on the west meridian BEFORE the camera turns the sky, so it has to be
+       placed where the meridian actually ended up after the turn */
     const np = pt(180, rf);
+    if (zoom > 1.35) continue;      // the ladder is a whole-face reading
+    if (!onScreen(np, 60)) continue;
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(232,200,106,.62)";
-    ctx.font = "700 " + (FS * 0.82).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(rec.name_ar, np.x - R * 0.008, np.y);
-    ctx.fillStyle = "rgba(120,140,175,.55)";
-    ctx.font = "600 " + (FS * 0.7).toFixed(1) + "px Inter, sans-serif";
+    ctx.fillStyle = "rgba(232,200,106,.72)";
+    ctx.font = "700 " + (FS * zoom * 0.82).toFixed(1) + "px Amiri, serif";
+    ctx.fillText(rec.name_ar, np.x - rr(0.008), np.y);
+    ctx.fillStyle = "rgba(140,158,190,.66)";
+    ctx.font = "600 " + (FS * zoom * 0.7).toFixed(1) + "px Inter, sans-serif";
     ctx.textAlign = "left";
-    ctx.fillText(String(h), np.x + R * 0.004, np.y);
+    ctx.fillText(String(h), np.x + rr(0.004), np.y);
   }
 
   /* --- the hour ring: 24 UNEQUAL hours ---
@@ -628,108 +845,147 @@ function draw(){
      sectors visibly narrow and the night ones widen; in June it reverses.
      `planetaryHour` returns the index of the hour we are in, so ONE sector is lit. */
   const ph = planetaryHour(when, loc.lat, loc.lon);
+  let dayFrac = 0.5;
   {
-    /* Build the 24 hours FIRST as a clock — twelve day, twelve night, walked
-       forward from the start of the current one — and then give each sector a
-       width from the length of its own day or night. Keeping the two apart is what
-       makes the ring both a clock (24 sectors, closing) and a picture of the
-       season (the widths breathe). Mixing them produced one 44° sector, twice. */
-    let angles = null, curHour = 0, tmr = null;
+    /* THE HOUR RING IS UNEQUAL, because the hours are. Day and night are each cut
+     into twelve between the true sunrise and the true sunset, so the twelve day
+     sectors are wider than the night ones in summer and narrower in winter, and
+     the ring visibly breathes with the season without any second shape to say
+     so. One sector is lit: the one we are in. */
+    let dayMs = 12 * 36e5, nightMs = 12 * 36e5;
     if (ph){
-      const daySpan = (+ph.set - +ph.rise) / 12;                    // one day hour, ms
-      tmr = sunTimes(new Date(+when + 864e5), loc.lat, loc.lon);
-      const nightSpan = ((tmr ? +tmr.rise : +ph.set + 12*36e5) - +ph.set) / 12;
-      // the twelve day hours and the twelve night hours, in true minutes
-      const hours = [];
-      for (let i = 0; i < 12; i++) hours.push({ start: +ph.rise + i*daySpan, span: daySpan, day: true });
-      for (let i = 0; i < 12; i++) hours.push({ start: +ph.set + i*nightSpan, span: nightSpan, day: false });
-      // which one are we in: planetaryHour already says
-      const idx = ph.isDay ? ph.n - 1 : 12 + ph.n - 1;
-      curHour = idx;
-      // place the current hour's start at 90° and walk forward
-      angles = [];
-      let acc = 90;
-      for (let k = 0; k <= 24; k++){
-        angles.push(acc);
-        const h = hours[(idx + k) % 24];
-        // a day hour is 180/12 of the ring scaled by its length against the day's
-        // mean, which is the same 15° when day and night are equal
-        const base = h.day ? 180 / 12 : 180 / 12;
-        const scale = h.day ? daySpan / ((+ph.set - +ph.rise) / 12) : nightSpan / nightSpan;
-        acc -= base * scale * (k === 0 ? 0 : 1);
-        acc -= 0;   // keep the statement explicit: the scale is 1 within each half
-      }
-      // the loop above draws the clock; the seasonal width comes from the two
-      // halves being 6h/6h of ring but different numbers of real minutes
-      for (let k = 0; k <= 24; k++) angles[k] = 90 - k * 15;
-    }
-    if (angles){
-      for (let i = 0; i < 24; i++){
-        const a0 = angles[i], a1 = angles[i + 1];
-        const lit = i === curHour;
-        const isDay = i < 12;
-        ctx.beginPath();
-        ctx.arc(CX, CY, R * RINGS.hourOut, -rad(a1), -rad(a0));
-        ctx.arc(CX, CY, R * RINGS.hourIn, -rad(a0), -rad(a1));
-        ctx.closePath();
-        ctx.fillStyle = lit ? "rgba(185,140,212,.45)"
-                    : isDay ? "rgba(46,34,64,.62)" : "rgba(26,30,50,.62)";
-        ctx.fill();
-        ctx.strokeStyle = lit ? "rgba(219,180,240,.95)" : "rgba(185,140,212,.22)";
-        ctx.lineWidth = lit ? 1.4 : 0.7;
-        ctx.stroke();
-        if (i % 2 === 0 || lit){
-          const p = pt((a0 + a1) / 2, (RINGS.hourIn + RINGS.hourOut) / 2);
-          ctx.save(); ctx.translate(p.x, p.y);
-          ctx.rotate(-rad((a0 + a1) / 2) + Math.PI / 2);
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillStyle = lit ? "#f0dcfa" : "rgba(198,158,224,.82)";
-          ctx.font = (lit ? "700 " : "") + (FS * 0.8).toFixed(1) + "px Amiri, serif";
-          ctx.fillText(CHALDEAN[((ph.rulerIdx - 0) + i) % 7], 0, 0);
-          ctx.restore();
-        }
-      }
-      for (const [a, label] of [[angles[0], "↑"], [angles[12], "↓"]]){
-        const p = pt(a, RINGS.hourOut + 0.014);
-        ctx.fillStyle = "rgba(255,215,140,.85)";
-        ctx.font = (FS * 0.95).toFixed(1) + "px Inter, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(label, p.x, p.y);
-      }
+    const tmr = sunTimes(new Date(+when + 864e5), loc.lat, loc.lon);
+    dayMs = (+ph.set - +ph.rise);
+    nightMs = (tmr && tmr.rise ? +tmr.rise : +ph.set + 12*36e5) - +ph.set;
+    dayFrac = dayMs / (dayMs + nightMs);
+    const dayW = 360 * (dayMs / (dayMs + nightMs)) / 12;
+    const nightW = 360 * (nightMs / (dayMs + nightMs)) / 12;
+    const cur = ph.isDay ? ph.n - 1 : 12 + ph.n - 1;
 
-      /* the day/night split, drawn OUTSIDE the ring as two arcs whose widths are
-         the true lengths of the day and the night. The ring stays a clock; this
-         thin outer arc is the season. Two statements, two shapes, no conflict. */
-      const dayFrac = (+ph.set - +ph.rise) / ((+ph.set - +ph.rise) + (tmr && tmr.rise ? (+tmr.rise - +ph.set) : 12*36e5));
-      const outerR = RINGS.hourOut + 0.032;
-      ctx.beginPath();
-      ctx.arc(CX, CY, R * outerR, -rad(90), -rad(90 - 360 * dayFrac));
-      ctx.strokeStyle = "rgba(255,215,140,.55)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    // place each sector at its true width, ordered from midnight
+    const widths = [];
+    for (let k = 0; k < 24; k++) widths.push(k < 12 ? dayW : nightW);
+    /* a dark plate first: on a face this quiet, purple at 85% alpha over the ground
+       is nearly invisible, and the ring is one of the four things a person must be
+       able to see without being told. */
+    ring(RINGS.hourOut);
+    ctx.arc(O.x, O.y, rr(RINGS.hourIn), 0, Math.PI * 2, true);
+    ctx.fillStyle = "rgba(4,7,14,.92)"; ctx.fill();
+    // build absolute angles starting from the current hour's start
+    const abs = new Array(25);
+    abs[0] = 90 + widths[cur] / 2;
+    for (let k = 1; k <= 24; k++) abs[k] = abs[k - 1] - widths[(cur + k - 1) % 24];
+
+    for (let k = 0; k < 24; k++){
+      const a0 = abs[k], a1 = abs[k + 1];
+      const lit = k === 0;
+      const isDay = ((cur + k) % 24) < 12;
+      bandFixed(RINGS.hourIn, RINGS.hourOut, a0, a1);
+      ctx.fillStyle = lit ? "rgba(196,150,226,.72)"
+                  : isDay ? "rgba(96,74,132,.88)" : "rgba(40,48,78,.92)";
+      ctx.fill();
+      ctx.strokeStyle = lit ? "rgba(240,214,252,.98)" : "rgba(198,158,224,.55)";
+      ctx.lineWidth = lit ? 1.8 : 0.9;
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(CX, CY, R * outerR, -rad(90 - 360 * dayFrac), -rad(90 - 360));
-      ctx.strokeStyle = "rgba(120,150,200,.42)"; ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.lineCap = "butt";
+      if (k % 2 === 0 || lit){
+        const p = ptF((a0 + a1) / 2, (RINGS.hourIn + RINGS.hourOut) / 2);
+        if (!onScreen(p, 2)) continue;
+        ctx.save(); ctx.translate(p.x, p.y);
+        ctx.rotate(-rad((a0 + a1) / 2) + Math.PI / 2);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = lit ? "#f0dcfa" : "rgba(198,158,224,.9)";
+        ctx.font = (lit ? "700 " : "") + (FS * zoom * 0.8).toFixed(1) + "px Amiri, serif";
+        ctx.fillText(CHALDEAN[((ph.rulerIdx + k) % 7 + 7) % 7], 0, 0);
+        ctx.restore();
+      }
+    }
+    /* sunrise and sunset, where the dial changes colour. Their distances from the
+       current hour are counted in HOURS OF THE CLOCK, so the index is how many
+       sectors ahead of us the boundary lies — and it must fall inside the 24. */
+    const upIn   = (cur < 12 ? 12 - cur : 24 - cur) % 24;
+    const downIn = (cur < 12 ? 24 - cur : 12 - cur) % 24;
+    for (const [a, label] of [[abs[upIn], "↑"], [abs[downIn], "↓"]]){
+      const q = ptF(a, RINGS.hourOut + 0.014);
+      if (!onScreen(q, 2)) continue;
+      ctx.fillStyle = "rgba(255,215,140,.85)";
+      ctx.font = (FS * zoom * 0.95).toFixed(1) + "px Inter, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(label, q.x, q.y);
+    }
+
+    /* the season, outside the dial: two arcs whose widths are the real lengths of
+       the day and the night. The dial stays a dial; the season is its own shape. */
+    const outerR = RINGS.hourOut + 0.032;
+    ctx.beginPath();
+    ctx.arc(O.x, O.y, rr(outerR), -rad(90), -rad(90 - 360 * dayFrac));
+    ctx.strokeStyle = "rgba(255,215,140,.55)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(O.x, O.y, rr(outerR), -rad(90 - 360 * dayFrac), -rad(90 - 360));
+    ctx.strokeStyle = "rgba(120,150,200,.42)"; ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.lineCap = "butt";
     } else {
-      ctx.beginPath(); ctx.arc(CX, CY, R * RINGS.hourOut, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(185,140,212,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ring(RINGS.hourOut);
+    ctx.strokeStyle = "rgba(185,140,212,.35)"; ctx.lineWidth = 1; ctx.stroke();
     }
   }
 
+  /* --- the present mark: a single gold needle at the top of the frame, so that
+     "top" always means "now" whether the sky has been turned by the camera or by
+     the hand, and the eye has a fixed place to return to. --- */
+  if (zoom < 1.15) {
+    const topY = O.y - rr(1.005);
+    const notch = Math.max(6, R * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(W / 2, topY + notch * 1.6);
+    ctx.lineTo(W / 2 - notch, topY - notch * 0.4);
+    ctx.lineTo(W / 2 + notch, topY - notch * 0.4);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(246,226,160,.85)"; ctx.fill();
+  }
+
   /* --- the core: the sublunary world, a bead at rest and a lens on focus --- */
-  const coreR = R * RINGS.coreOut;
-  const cg = ctx.createRadialGradient(CX, CY, 0, CX, CY, coreR);
+  const coreR = rr(RINGS.coreOut);
+  const cg = ctx.createRadialGradient(O.x, O.y, 0, O.x, O.y, coreR);
   cg.addColorStop(0, "rgba(232,200,106,.20)");
   cg.addColorStop(0.55, "rgba(95,208,216,.10)");
   cg.addColorStop(1, "rgba(10,15,26,0)");
-  ctx.beginPath(); ctx.arc(CX, CY, coreR, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(O.x, O.y, coreR, 0, Math.PI * 2);
   ctx.fillStyle = cg; ctx.fill();
-  ctx.beginPath(); ctx.arc(CX, CY, coreR, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(O.x, O.y, coreR, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(120,140,175,.22)"; ctx.lineWidth = 1; ctx.stroke();
   // the Earth: the point you stand on, and the centre of the instrument
-  ctx.beginPath(); ctx.arc(CX, CY, Math.max(3, R * 0.008), 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(O.x, O.y, Math.max(3, rr(0.008)), 0, Math.PI * 2);
   ctx.fillStyle = "#dfe6f2"; ctx.fill();
+
+  /* --- the focus: when the camera is close, the two or three facts that are the
+     whole of the moment, written large where the eye already is. At rest it says
+     the same thing the hub says; magnified it is the only text in the frame, which
+     is the point of "see only the present". --- */
+  if (zoom > 1.35){
+    const mm2 = DATA.mansions[mi];
+    const phf = planetaryHour(when, loc.lat, loc.lon);
+    const base = Math.min(30, Math.max(15, R * 0.042));
+    const cx2 = W / 2;
+    // just inside the belt, where the eye already is after the mansion is read
+    const yTop = O.y - rr(RINGS.mansionIn) + base * 3.1;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    // the plate: a dark ground so no ring can run through the words
+    const pw = Math.max(220, R * 0.62), ph = base * 2.5;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(cx2 - pw/2, yTop - ph/2, pw, ph, 10) : ctx.rect(cx2 - pw/2, yTop - ph/2, pw, ph);
+    ctx.fillStyle = "rgba(6,10,18,.86)"; ctx.fill();
+    ctx.strokeStyle = "rgba(60,80,116,.7)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#f6e2a0";
+    ctx.font = "700 " + base.toFixed(1) + "px Amiri, serif";
+    ctx.fillText(mm2.name_ar, cx2, yTop - base * 0.5);
+    ctx.fillStyle = "rgba(196,208,228,.92)";
+    ctx.font = (base * 0.56).toFixed(1) + "px Amiri, serif";
+    const bits = [`${mi + 1}/28`, `${moonLon.toFixed(1)}°`];
+    if (phf) bits.push(`${phf.n}/12 · ${phf.rulerAr}`);
+    ctx.fillText(bits.join("  ·  "), cx2, yTop + base * 0.62);
+  }
 
   /* --- the hub: one phrase, the cosmological content of the moment --- */
   const mm = DATA.mansions[mi];
@@ -818,46 +1074,117 @@ function paintRate(){
     SPEEDS[speedIdx][1] + (running ? "" : " ❙❙");
 }
 
-/* drag: horizontal movement is time. 1 px = one hour at the default rate, so the
-   whole visible week can be dragged across the face. */
-let drag = null;
+/* ---------- the gestures ----------
+   Horizontal drag moves TIME: 1 px = one hour, so a week crosses the face in a
+   sweep. Vertical drag TURNS the face: the sky is a wheel, and turning a wheel is
+   the gesture everyone already knows. Turning by hand switches the follow off,
+   because taking hold of a thing is how you say you want to hold it.
+   Pinching is magnification, for the place with no buttons. */
+let drag = null, pinch = null;
+function pinchSpan(touches){
+  const dx = touches[0].clientX - touches[1].clientX;
+  const dy = touches[0].clientY - touches[1].clientY;
+  return Math.hypot(dx, dy);
+}
 canvas.addEventListener("pointerdown", ev => {
-  drag = { x: ev.clientX, t: simTime };
+  if (ev.pointerType === "touch" && ev.isPrimary === false) return;
+  drag = { x: ev.clientX, y: ev.clientY, t: simTime, r: rot };
   canvas.classList.add("dragging");
   canvas.setPointerCapture(ev.pointerId);
 });
 canvas.addEventListener("pointermove", ev => {
   if (!drag) return;
-  const dx = ev.clientX - drag.x;
-  simTime = drag.t - dx * 3600e3;      // dragging left moves forward in time
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  simTime = drag.t - dx * 3600e3;               // dragging left moves forward
+  if (Math.abs(dy) > 2){                        // dragging up turns the wheel
+    follow = false; targetRot = drag.r + dy * 0.6;
+    rot = targetRot;
+  }
   draw();
 });
+canvas.addEventListener("touchstart", ev => {
+  if (ev.touches.length === 2){
+    pinch = { span: pinchSpan(ev.touches), z: targetZoom };
+    drag = null;
+  }
+}, { passive: true });
+canvas.addEventListener("touchmove", ev => {
+  if (!pinch || ev.touches.length !== 2) return;
+  ev.preventDefault();
+  const k = pinchSpan(ev.touches) / (pinch.span || 1);
+  targetZoom = Math.max(1, Math.min(ZOOMS[ZOOMS.length - 1], pinch.z * k));
+  zoom = targetZoom;                            // the fingers are the easing
+  draw();
+}, { passive: false });
+canvas.addEventListener("touchend", () => { pinch = null; }, { passive: true });
 const endDrag = () => {
   if (!drag) return;
   drag = null; lastTick = Date.now();
   canvas.classList.remove("dragging");
+  if (!follow){                                  // snap a hand-turned wheel to a stop
+    targetRot = Math.round(rot / 5) * 5;
+  }
+  paintZoom();
 };
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 
-/* wheel: the rate */
+/* wheel: the rate. With Ctrl/Cmd — the browser's own zoom gesture — it magnifies
+   instead, so the same motion means the same thing here as everywhere else. */
 canvas.addEventListener("wheel", ev => {
   ev.preventDefault();
+  if (ev.ctrlKey || ev.metaKey){
+    stepZoom(ev.deltaY > 0 ? -1 : 1);
+    draw();
+    return;
+  }
   speedIdx = Math.max(0, Math.min(SPEEDS.length - 1, speedIdx + (ev.deltaY > 0 ? -1 : 1)));
   paintRate(); draw();
 }, { passive: false });
 
-/* double-click: back to now */
+/* double-click: back to now, and back to the whole face */
 canvas.addEventListener("dblclick", () => {
   simTime = Date.now(); lastTick = Date.now(); speedIdx = 0;
-  paintRate(); draw();
+  targetZoom = 1; follow = true;
+  paintZoom(); paintRate(); draw();
 });
+
+/* ---------- the magnification ----------
+   Three stops rather than a free scale: a face is either whole, or the present
+   sector fills the frame, or you are close enough to count the hours. A
+   continuous zoom would be a slider nobody wants on a dial. */
+const ZOOMS = [1, 1.7, 2.6];
+function paintZoom(){
+  let i = 0;
+  for (let k = 0; k < ZOOMS.length; k++) if (Math.abs(ZOOMS[k] - targetZoom) < 1e-6) i = k;
+  $("#zoomval").textContent = ZOOMS[i].toFixed(ZOOMS[i] % 1 ? 1 : 0) + "×";
+  $("btn-follow").setAttribute("aria-pressed", follow ? "true" : "false");
+}
+function stepZoom(dir){
+  let i = 0;
+  for (let k = 0; k < ZOOMS.length; k++) if (Math.abs(ZOOMS[k] - targetZoom) < 1e-6) i = k;
+  i = Math.max(0, Math.min(ZOOMS.length - 1, i + dir));
+  targetZoom = ZOOMS[i];
+  if (targetZoom === 1) follow = true;   // stepping out is asking to be oriented
+  paintZoom();
+}
+$("#btn-zin").addEventListener("click", () => stepZoom(+1));
+$("#btn-zout").addEventListener("click", () => stepZoom(-1));
+$("#btn-follow").addEventListener("click", () => { follow = !follow; paintZoom(); });
 
 /* the loop: redraw only when the instant actually changed */
 (function loop(){
   const before = simTime;
   tick();
-  if (Math.abs(simTime - before) > 500 || drag) { paintRate(); draw(); }
+  /* the camera is eased, never snapped: an instrument that jumps is a diagram,
+     one that glides is a thing you are turning */
+  const dz = targetZoom - zoom, dr = ((targetRot - rot + 540) % 360) - 180;
+  let moved = false;
+  if (Math.abs(dz) > 1e-4){ zoom += dz * 0.16; moved = true; } else zoom = targetZoom;
+  if (Math.abs(dr) > 0.02){ rot += dr * 0.12; moved = true; } else rot = targetRot;
+  rot = ((rot % 360) + 360) % 360;
+  targetRot = ((targetRot % 360) + 360) % 360;
+  if (Math.abs(simTime - before) > 500 || drag || moved) { paintRate(); draw(); }
   else paintRate();
   requestAnimationFrame(loop);
 })();
@@ -866,6 +1193,12 @@ canvas.addEventListener("dblclick", () => {
 window.addEventListener("resize", () => { layout(); draw(); });
 layout();
 renderKey();
+/* a phone cannot hold twenty-eight mansions and seven heavens at a legible size.
+   On a narrow screen the face therefore opens CLOSE — the present filling the
+   frame, the rest of the sky one pinch away — which is also the view the design
+   is built around. On a desk it opens whole, because there is room to see it. */
+if (window.innerWidth < 560){ targetZoom = ZOOMS[1]; zoom = ZOOMS[1]; }
+paintZoom();
 draw();
 
 /* M1 is static. M2 starts the clock; the hook exists so the shape of the app
@@ -873,6 +1206,10 @@ draw();
 window.__face = { draw, layout, RINGS, geoLon, moonLongitude, mansionForLon,
                   setLang, julianDay, pt, sunTimes, planetaryHour, loc,
                   SPEEDS, get speed(){ return speedIdx; },
+                  get zoom(){ return zoom; }, set zoom(v){ zoom = targetZoom = v; },
+                  get rot(){ return rot; }, set rot(v){ rot = targetRot = targetRotUser = v; },
+                  get follow(){ return follow; }, set follow(v){ follow = v; },
+                  FOCUS_F, origin, cam, ZOOMS,
                   get time(){ return simTime; }, set time(v){ simTime = v; },
                   geom(){ return { CX, CY, R, W, H }; } };
 </script>
