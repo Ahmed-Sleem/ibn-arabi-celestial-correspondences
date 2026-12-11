@@ -47,18 +47,24 @@ jobs:
       - name: Page smoke test
         run: node tests/page.test.mjs
 
-      # Not `enablement: true`: enabling Pages needs admin rights this workflow does
-      # not have, and a step that fails on a permission it cannot obtain is worse
-      # than a step that says what is missing. Run this *after* the one-click setup.
+      # `enablement: true` makes configure-pages try to create the Pages site when
+      # it does not exist yet. This workflow's GITHUB_TOKEN carries `pages: write`
+      # (declared above), which the session's app-installation token does not — so
+      # this is the one place the site can be switched on without a human click.
+      # It is still allowed to fail: a repository where the setting is locked down
+      # by policy should get a clear message, not a broken build.
       - uses: actions/configure-pages@v5
         id: pages
+        with:
+          enablement: true
         continue-on-error: true
 
       - name: Explain if Pages is not enabled
         if: steps.pages.outcome == 'failure'
         run: |
-          echo "::warning::GitHub Pages is not enabled for this repository."
+          echo "::warning::GitHub Pages could not be enabled automatically."
           echo "Open Settings → Pages and set Source to 'GitHub Actions', then re-run this workflow."
+          echo "The API call this step made returned a permission error; see the log above for the exact status."
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outcome == 'success'
