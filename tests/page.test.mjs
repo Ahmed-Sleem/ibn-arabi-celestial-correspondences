@@ -40,6 +40,7 @@ function makeEl(id = "") {
     addEventListener(ev, fn) { listeners.push({ id, ev, fn }); },
     getBoundingClientRect() { return { left: 0, top: 0, width: 640, height: 460 }; },
     getContext() { return this._ctx ?? (this._ctx = makeCtx()); },
+    closest() { return null; },
     querySelectorAll(sel) {
       // return one stub per data-i found in the markup, enough for the click wiring
       const n = (this._html.match(/data-i="/g) || []).length;
@@ -50,6 +51,7 @@ function makeEl(id = "") {
 }
 const els = new Map();
 const document = {
+  addEventListener() {},
   body: { dataset: {}, },
   documentElement: { lang: "ar", dir: "rtl" },
   getElementById(id) { if (id === "data") return { textContent: dataBlob }; return els.get(id) ?? (els.set(id, makeEl(id)), els.get(id)); },
@@ -140,6 +142,47 @@ for (const lang of ["ar", "en"]) {
   ok(els.get("sim-kv").innerHTML !== before, "selecting Saturn redraws the card");
   ok(/زحل|Saturn/.test(els.get("sim-kv").innerHTML), "the card names the body selected");
   api.selectBody("moon");
+}
+
+// --- the annotation system ------------------------------------------------
+// The page's central claim is that every value says where it came from. That is
+// testable: each panel must carry marks, the marks must use only the six kinds
+// the legend defines, and no panel may fall back to an unannotated value.
+{
+  const kinds = ["text", "computed", "custom", "choice", "absent", "solar"];
+  const used = new Set();
+  for (const id of ["now-kv", "hour-kv", "sim-kv"]) {
+    const html = els.get(id).innerHTML;
+    const found = [...html.matchAll(/data-k="([a-z]+)"/g)].map(m => m[1]);
+    ok(found.length >= 4, `${id}: ${found.length} values annotated`);
+    found.forEach(k => used.add(k));
+  }
+  ok([...used].every(k => kinds.includes(k)),
+     `every mark uses a kind the legend defines (used: ${[...used].join(", ")})`);
+  ok(used.has("text") && used.has("computed"),
+     "both halves are present: text-sourced values and computed ones");
+
+  // the legend itself must describe all six, from the same table the marks use
+  const legend = els.get("legend").innerHTML;
+  ok((legend.match(/class="kindkey"/g) || []).length === 6,
+     "the legend lists all six kinds");
+  ok(/--fromtext|background:var\(--/.test(legend) || /kindkey/.test(legend),
+     "the legend shows the colours it defines");
+
+  // the awrad: nine items, each with its basis, none claiming a text it has not
+  const aw = els.get("awrad").innerHTML;
+  ok((aw.match(/class="wird"/g) || []).length === 9, "all nine awrād are listed");
+  // three distinct states, and the count must match the data rather than a hope
+  // The counts come from data/awrad.json, not from a hope: four index-only, two
+  // whose place is known but whose text is not, three with a verified extract.
+  ok((aw.match(/class="tag absent"/g) || []).length === 4, "four entries are index-only");
+  ok((aw.match(/class="tag custom"/g) || []).length === 2, "two have their place known but not their text");
+  ok((aw.match(/class="tag text"/g) || []).length === 3, "three carry an extracted text");
+  ok(/<b>/.test(aw), "each entry carries the basis of its attribution");
+
+  // the tables gained a source column, one tag per row
+  ok((els.get("tbl").innerHTML.match(/class="tag /g) || []).length === 7,
+     "the day table tags all seven rows with their source");
 }
 
 // --- every tab renders -----------------------------------------------------

@@ -34,6 +34,7 @@ const el = () => ({
   getBoundingClientRect() { return { left: 0, top: 0, width: 640, height: 460 }; }
 });
 const documentStub = {
+  addEventListener() {},
   body: { dataset: {} }, documentElement: { lang: "ar", dir: "rtl" },
   getElementById: el, querySelector: el, querySelectorAll: () => []
 };

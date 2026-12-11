@@ -39,6 +39,11 @@ LETTER_FIELDS = ("order", "letter_ar", "name_ar", "world_ar", "element_ar", "ran
 PLANET_FIELDS = ("id", "name_ar", "name_en", "kind", "frame", "parent",
                  "phase_source", "elements", "jpl_rates_per_century", "physical",
                  "correspondence", "note_ar")
+# The awrād are shown for reference, with their attribution and their status
+# intact. `verified_text` is carried through because the page must never present
+# an index entry as an office it actually has the words of.
+AWRAD_FIELDS = ("id", "category", "title_ar", "attribution", "attribution_basis",
+                "in_toc", "verified_text", "status", "note_ar")
 HEAVEN_FIELDS = ("heaven_from_earth", "name_ar", "planet_ar", "divine_name_ar",
                  "prophet_ar", "day_ar", "mansion_ar", "mansion_n", "letter_ar",
                  "special_ar")
@@ -50,6 +55,7 @@ def payload() -> dict:
     lets = json.loads((DATA / "letters.json").read_text(encoding="utf-8"))
     heav = json.loads((DATA / "heavens.json").read_text(encoding="utf-8"))
     plts = json.loads((DATA / "planets.json").read_text(encoding="utf-8"))
+    awr = json.loads((DATA / "awrad.json").read_text(encoding="utf-8"))
     return {
         "build": "2026-12-09",
         "days": [{k: d.get(k) for k in DAY_FIELDS} for d in days["days"]],
@@ -57,6 +63,7 @@ def payload() -> dict:
         "letters": [{k: l.get(k) for k in LETTER_FIELDS} for l in lets["letters"]],
         "heavens": [{k: h.get(k) for k in HEAVEN_FIELDS} for h in heav["heavens"]],
         "planets": [{k: p.get(k) for k in PLANET_FIELDS} for p in plts["planets"]],
+        "awrad": [{k: a.get(k) for k in AWRAD_FIELDS} for a in awr["items"]],
     }
 
 
