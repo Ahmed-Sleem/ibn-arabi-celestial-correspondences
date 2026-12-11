@@ -549,3 +549,95 @@ the hub would carry the lit mansion's `created_ar`. Both are in, but the bead
 turned out to be the natural home of the *Earth* mark — the point you stand on
 and the centre of the instrument — so the core now reads as a body, not an
 ornament. That was not planned; it is better.
+
+
+---
+
+## 18. M2 — the camera: a face you stand in front of
+
+M1 shipped a correct face. It was also, in the user's words, *something they could
+not see* — and this section records the four things that were actually wrong, the
+one thing that was wronger than any of them, and the camera that came out of
+fixing it.
+
+### 18.1 The band was drawn inside-out
+
+The mansion belt was built as *inner arc forward, outer arc backward*. Canvas
+takes the long way round when the second arc runs the wrong direction, so each
+28th of the wheel was painted as a 343° wedge with a notch — the whole face was a
+near-black disc with a star of hairlines over it. The fix is not a sign flip: it
+is one primitive (`bandSky`) that cuts a sky sector at the top of the frame, draws
+it out along the outer arc the short way and back along the inner arc the way it
+came, with `anticlockwise`. Everything drawn as a sector now goes through it. A
+still frame is checked for it: **no band may sweep more than 40°.**
+
+### 18.2 The camera
+
+The face now has three controls and no panels.
+
+| gesture | effect |
+|---|---|
+| horizontal drag | time moves, 1 px = 1 hour |
+| vertical drag | the sky turns; follow switches off |
+| pinch / Ctrl-wheel | magnification: whole face, present sector, close |
+| double-click | back to now, back to whole |
+
+`zoom` and `rot` are two scalars applied inside `pt()` and `arc()`, so nothing can
+escape them — that is enforced: at every zoom *every wheel is centred on one
+camera origin*.
+
+**Magnification is about the present, not the centre.** Scaling about the face's
+centre magnifies the core — the one part of the dial that says nothing — and
+throws the mansion belt off the frame. The camera therefore has a focus at the
+belt's own outer edge (`FOCUS_F = 0.90`) and scales about it. At 2.6× the present
+mansion fills the top of the frame and the rest of the sky has fallen away.
+
+**The sky turns; the clock does not.** `follow` eases `rot` to `90 − (mansion's
+mid-angle)`, so the present always arrives at the top and stays there while time
+runs. The hour ring and the day/night arc are drawn on the fixed inner dial
+(`ptF`, `bandFixed`), because a clock face that spun would be useless. So the face
+reads outward as: **now at the top → the mansion we are in → the hours → the
+planets at their true places.**
+
+### 18.3 The hours had to become actually unequal
+
+M2 first shipped an equal 24-sector clock with the seasonality pushed out into a
+separate arc beside it — honest, and a failure of nerve: the design's own claim is
+that the hours are unequal. The ring is now built from the true sunrise and
+sunset: twelve day sectors at `360·(day/(day+night))/12` and twelve night sectors
+at the night's share. In Cairo in December that is **10.26 h of day against
+13.75 h of night, so the day sectors are 0.75× the night ones**; in June it
+reverses. Tested against the sunrise and sunset times the test computes for
+itself, not against the drawing's own arithmetic.
+
+### 18.4 Labels: placed, not stacked
+
+Two planets often stand in the same quarter of the sky. A label is anchored to its
+planet and may step along the arc (6° to 24°) to find room; if the quarter is
+full it **keeps its mark and gives up its words**, because the key says what a
+mark is and a word printed over a word is not a word. Close up, a heaven is named
+only when it is near the top; the belt names its neighbours and lets the rest be
+cells; and nothing is printed outside the frame.
+
+The test harness had been blind to all of this: its canvas recorder ignored
+`translate`/`rotate`, so every label's recorded position was `(0, 0)`. It now
+keeps the affine matrix, which is what makes "is this off-frame?" and "do these
+collide?" answerable at all. **That bug had been hiding since M1.**
+
+### 18.5 Looking at it
+
+There is no browser in the sandbox. `scripts/render_face.mjs` renders the real
+canvas through `@napi-rs/canvas` at any size, zoom and instant, and that is how
+the inside-out belt, the collided labels and the swallowed hour ring were found.
+Any change to the face should be rendered before it is believed.
+
+### 18.6 Milestone state
+
+| | |
+|---|---|
+| M1 the face | shipped |
+| **M2 the gearing** | **shipped**: the camera, the unequal hours, the clock |
+| M3 dwelling | next: hover and focus records, the 16 layers as a lens |
+| M4 core and veil | |
+| M5 awrād | |
+| M6 gearbox and polish | |

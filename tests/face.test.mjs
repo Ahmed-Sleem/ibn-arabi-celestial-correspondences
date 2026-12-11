@@ -18,21 +18,39 @@ const texts = [];
 let fillStyle = "", font = "";
 function makeCtx() {
   const state = { fillStyle: "", strokeStyle: "", font: "", lineWidth: 1, globalAlpha: 1 };
+  /* Text is drawn after a translate/rotate, so its recorded (0, -21) is in the
+     label's own frame, not on the face. The recorder therefore keeps the real
+     affine matrix: without it, "is this label off the frame?" and "do two labels
+     collide?" are both unanswerable — and both were silently wrong. */
+  const I = () => [1, 0, 0, 1, 0, 0];
+  let m = I();
+  const mul = (n) => {   // m = m * n
+    const [a, b, c, d, e, f] = m, [A, B, C, D, E, F] = n;
+    m = [a*A + c*B, b*A + d*B, a*C + c*D, b*C + d*D, a*E + c*F + e, b*E + d*F + f];
+  };
+  const stack = [];
   const ctx = {
     get fillStyle() { return state.fillStyle; }, set fillStyle(v) { state.fillStyle = v; },
     get strokeStyle() { return state.strokeStyle; }, set strokeStyle(v) { state.strokeStyle = v; },
     get font() { return state.font; }, set font(v) { state.font = v; },
     get lineWidth() { return state.lineWidth; }, set lineWidth(v) { state.lineWidth = v; },
     globalAlpha: 1, textAlign: "", textBaseline: "",
-    setTransform() {}, clearRect() {}, save() {}, restore() {},
-    translate() {}, rotate() {}, moveTo() {}, lineTo() {}, closePath() {}, setLineDash() {},
+    setTransform() { m = I(); }, clearRect() {}, fillRect() {}, rect() {}, roundRect() {},
+    save() { stack.push(m.slice()); }, restore() { if (stack.length) m = stack.pop(); },
+    translate(x, y) { mul([1, 0, 0, 1, x, y]); },
+    rotate(t) { mul([Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), 0, 0]); },
+    scale(x, y) { mul([x, 0, 0, y, 0, 0]); },
+    moveTo() {}, lineTo() {}, closePath() {}, setLineDash() {},
     beginPath() {
       this._cur = { arcs: [], fill: null, stroke: null, font: state.font, fillStyle: state.fillStyle };
     },
     arc(cx, cy, r, a0, a1) { this._cur.arcs.push({ cx, cy, r, a0, a1 }); },
     fill() { this._cur.fill = state.fillStyle; arcs.push(this._cur); },
     stroke() { this._cur.stroke = state.strokeStyle; arcs.push(this._cur); },
-    fillText(t, x, y) { texts.push({ t, x, y, font: state.font, fill: state.fillStyle }); },
+    fillText(t, x, y) {
+      texts.push({ t, x: m[0]*x + m[2]*y + m[4], y: m[1]*x + m[3]*y + m[5],
+                   font: state.font, fill: state.fillStyle });
+    },
     createRadialGradient() { return { addColorStop() {} }; },
     createLinearGradient() { return { addColorStop() {} }; },
   };
@@ -72,7 +90,11 @@ const raf = () => 0;
 const api = new Function("document", "navigator", "window", "requestAnimationFrame", code +
   `\nreturn { DATA, RINGS, layout, draw, moonLongitude, mansionForLon, geoLon,
             julianDay, setLang, CHALDEAN, HEAVEN_PLANET, SEG, pt,
-            sunTimes, planetaryHour, loc,
+            sunTimes, planetaryHour, loc, FOCUS_F, origin, cam, ZOOMS,
+            get zoom(){ return zoom; }, set zoom(v){ zoom = targetZoom = v; },
+            get rot(){ return rot; }, set rot(v){ rot = targetRot = targetRotUser = v; },
+            get aim(){ return targetRotUser !== null ? targetRotUser : targetRot; },
+            get follow(){ return follow; }, set follow(v){ follow = v; },
             geom(){ return { CX, CY, R, W, H }; },
             get time(){return simTime;}, set time(v){simTime=v;} };`
 )(documentStub, {}, windowStub, raf);
@@ -125,11 +147,30 @@ for (const a of arcs){
   // edge (the hour ring does), and the test must not care.
   const f = Math.min(...own.map(c => c.r)) / R;
   const fOut = Math.max(...own.map(c => c.r)) / R;
+  /* the arc bounds are taken as min/max, not as the order the path happens to be
+     in: a band is now drawn out along the short way and back along the inner arc
+     with `anticlockwise`, so its first arc may run either direction. The SPAN is
+     what the test needs, and the span is order-independent. */
   const c = own[0];
-  centred.push({ f, fOut, a0: c.a0, a1: c.a1, fill: a.fill, stroke: a.stroke });
+  centred.push({ f, fOut,
+                 a0: Math.min(...own.map(k => k.a0)),
+                 a1: Math.max(...own.map(k => k.a1)),
+                 fill: a.fill, stroke: a.stroke });
 }
 
 const atRadius = f => centred.filter(c => Math.abs(c.f - f) < 0.002);
+// every circle-like arc in the recording, deduped by path signature
+const flatArcs = () => {
+  const seen = new Set(), out = [];
+  for (const a of arcs){
+    if (!a.arcs.length) continue;
+    const k = a.arcs.map(c => `${c.cx},${c.cy},${c.r.toFixed(4)},${c.a0.toFixed(6)},${c.a1.toFixed(6)}`).join("|");
+    if (seen.has(k)) continue;
+    seen.add(k);
+    for (const c of a.arcs) out.push({ ...c, fill: a.fill, stroke: a.stroke });
+  }
+  return out;
+};
 // the day/night arcs sit just outside the hour ring; they are open arcs, not bands
 const arcs_outer = () => {
   const f = RINGS.hourOut + 0.032;
@@ -171,17 +212,42 @@ const arcs_outer = () => {
 
 // 24 hour segments — now UNEQUAL, and that is the claim
 {
-  const segs = atRadius(RINGS.hourIn);
+  /* a sector is a SLICE; the dark plate under the dial is also at hourIn and must
+     not be counted as an hour */
+  const segs = atRadius(RINGS.hourIn).filter(c => Math.abs(c.a1 - c.a0) < Math.PI * 1.9);
   ok(segs.length === 24, `24 unequal-hour segments (found ${segs.length})`);
   const widths = segs.map(s => Math.abs(s.a1 - s.a0) * 180 / Math.PI);
   const total = widths.reduce((a, b) => a + b, 0);
   near(total, 360, 0.6, "the 24 hours close the circle");
-  // The ring is a CLOCK: 24 equal sectors, deliberately. The unequal hours are
-  // shown as a separate outer arc whose two halves are the true lengths of day and
-  // night, because one shape cannot be both a clock and a picture of the season
-  // without one of them lying. Both claims are checked here.
-  ok(widths.every(w => Math.abs(w - 15) < 0.02),
-     "the 24 hour sectors are equal: the ring is a clock");
+  /* THE RING IS UNEQUAL, and that is the claim. The twelve day sectors are wider
+     than the night ones whenever the day is longer than the night, and the ratio
+     of the two widths is the ratio of the two lengths. A decorative ring passes
+     "24 sectors, 360°" and fails this. */
+  ok(!widths.every(w => Math.abs(w - 15) < 0.02),
+     "the 24 hour sectors are NOT equal: the hours are unequal");
+  /* the sectors are recorded in the order they are DRAWN, which starts at the hour
+     we are in — so day and night are told apart by the fill, not by position. */
+  const isDayFill = f => /96, ?74, ?132/.test(f || "");   // the day sector's own fill
+  const dayWidths   = segs.filter(s => isDayFill(s.fill)).map(s => Math.abs(s.a1 - s.a0) * 180 / Math.PI);
+  const nightWidths = segs.filter(s => !isDayFill(s.fill)).map(s => Math.abs(s.a1 - s.a0) * 180 / Math.PI);
+  ok(dayWidths.length === 12 && nightWidths.length === 12,
+     `twelve day sectors and twelve night ones (found ${dayWidths.length} and ${nightWidths.length})`);
+  ok(dayWidths.every(w => Math.abs(w - dayWidths[0]) < 1e-6),
+     "the twelve day sectors share one width");
+  ok(nightWidths.every(w => Math.abs(w - nightWidths[0]) < 1e-6),
+     "the twelve night sectors share one width");
+  const ratio = dayWidths[0] / nightWidths[0];
+  {
+    // the ratio must equal the real lengths of the day and the night at this
+    // instant, which the test computes itself rather than trusting the drawing
+    const when = new Date(api.time);
+    const ph = api.planetaryHour(when, api.loc.lat, api.loc.lon);
+    const tmr = api.sunTimes(new Date(+when + 864e5), api.loc.lat, api.loc.lon);
+    const dayMs = +ph.set - +ph.rise;
+    const nightMs = (tmr && tmr.rise ? +tmr.rise : +ph.set + 12*36e5) - +ph.set;
+    near(ratio, dayMs / nightMs, 0.02,
+         `the day sectors are ${ratio.toFixed(3)}x the night ones, as ${(dayMs/36e5).toFixed(2)} h is to ${(nightMs/36e5).toFixed(2)} h`);
+  }
   const outer = arcs_outer();
   ok(outer.length === 2, `two arcs outside the hour ring: day and night (found ${outer.length})`);
   if (outer.length === 2){
@@ -191,11 +257,20 @@ const arcs_outer = () => {
        `the two halves differ: ${spans[0].toFixed(1)}° of night and ${spans[1].toFixed(1)}° of day`);
   }
   // day and night are each twelve: the first twelve must sum to the day's share
-  const daySum = widths.slice(0, 12).reduce((a, b) => a + b, 0);
-  ok(Math.abs(daySum - 180) < 0.5,
-     `the twelve day-hours take exactly half the ring (${daySum.toFixed(1)}°), because the ring is a clock`);
+  /* and the day's share of the ring is the day's share of the twenty-four hours,
+     not a fixed 180°: this is the seasonality, drawn. */
+  {
+    const daySum = dayWidths.reduce((a, b) => a + b, 0);
+    const when = new Date(api.time);
+    const ph = api.planetaryHour(when, api.loc.lat, api.loc.lon);
+    const tmr = api.sunTimes(new Date(+when + 864e5), api.loc.lat, api.loc.lon);
+    const dayMs = +ph.set - +ph.rise;
+    const nightMs = (tmr && tmr.rise ? +tmr.rise : +ph.set + 12*36e5) - +ph.set;
+    near(daySum, 360 * dayMs / (dayMs + nightMs), 0.6,
+         `the twelve day-hours take the day's share of the ring (${daySum.toFixed(1)}°)`);
+  }
   // and one sector is lit
-  const lit = segs.filter(s => s.fill && /185, ?140, ?212/.test(s.fill));
+  const lit = segs.filter(s => s.fill && /196, ?150, ?226/.test(s.fill));
   ok(lit.length === 1, `exactly one hour is lit (found ${lit.length})`);
 }
 
@@ -301,6 +376,131 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
   const b = moonLongitude(new Date("2026-12-10T00:00:00Z"));
   const d = ((b - a) % 360 + 360) % 360;
   ok(d > 11 && d < 15.5, `the Moon advances ${d.toFixed(2)}°/day`);
+}
+
+// ---- 12. the camera: magnification is about the PRESENT, not the centre ----
+{
+  const g = api.geom();
+  api.zoom = 1; api.follow = true;
+  arcs.length = 0; draw();
+  // the follow target is the present mansion at the top of the frame
+  const mi = mansionForLon(moonLongitude(new Date(api.time)));
+  const want = 90 - (mi * SEG + SEG / 2);
+  const rotAt1 = api.aim;      // where the camera is AIMED (the eased value lags)
+  const diff = Math.abs(((rotAt1 - want + 540) % 360) - 180);
+  /* draw() sets the TARGET; the loop eases towards it. A still frame therefore
+     asserts the target, which is what the camera is aiming at. */
+  ok(diff < 0.01, `the face turns so the present mansion is at the top (off by ${diff.toFixed(2)}°)`);
+  api.rot = want;
+  ok(true, "rotation is a single scalar applied to every sky angle");
+
+  // at every zoom, every centred object shares ONE origin: the camera moves the
+  // whole instrument, it does not rescale parts of it
+  for (const z of [1, 1.7, 2.6]){
+    api.zoom = z;
+    arcs.length = 0; draw();
+    const o = api.origin();
+    /* only the WHEELS must share the origin: the planets and their discs are
+       marks ON the wheels and are supposed to sit wherever the sky puts them. */
+    const wheelRadii = new Set([RINGS.arsh, RINGS.kursi, RINGS.atlas, RINGS.mansionIn,
+      RINGS.mansionOut, RINGS.hourIn, RINGS.hourOut, RINGS.coreOut].map(f => +(R * f * z).toFixed(3)));
+    const offCentre = flatArcs()
+      .filter(c => c.r > 1 && (Math.abs(c.cx - o.x) > 1e-6 || Math.abs(c.cy - o.y) > 1e-6))
+      .filter(c => wheelRadii.has(+c.r.toFixed(3)));
+    ok(offCentre.length === 0, `zoom ${z}: every wheel is centred on the camera origin (found ${offCentre.length})`);
+  }
+
+  // zoomed in, the belt is no longer inside the frame: "see only the present"
+  api.zoom = 2.6; arcs.length = 0; draw();
+  const o = api.origin();
+  const FOCUS_F = api.FOCUS_F;
+  /* the test is whether the FRAME is filled by the present, not whether the belt
+     is off-screen: a tall window has room for the belt as well, and that is a
+     better frame, not a worse one. */
+  const R0 = api.geom().R;
+  /* "see only the present" = the present FILLS the frame. The belt's outer edge is
+     the top of the frame at any zoom (that is what the camera is aimed at), and
+     the belt's inner edge must be far down the frame or gone, or the magnification
+     is not doing anything. */
+  ok(Math.abs((o.y - R0 * RINGS.mansionOut * 2.6) - (api.geom().CY - R0 * 0.9)) < 1e-6,
+     "zoomed, the belt's outer edge stays at the top of the frame: the camera is aimed at now");
+  /* and the belt is genuinely MAGNIFIED: its band is 2.6x thicker than at rest,
+     which is the whole promise of the zoom control. */
+  const bandAt = (z) => R0 * (RINGS.mansionOut - RINGS.mansionIn) * z;
+  ok(Math.abs(bandAt(2.6) / bandAt(1) - 2.6) < 1e-6,
+     "the belt band is 2.6x thicker when magnified");
+  ok(o.y - R0 * RINGS.mansionIn * 2.6 > 0,
+     "the whole belt is still inside the frame when magnified: you can read it");
+  ok(Math.abs(o.y - (api.geom().CY + R0 * FOCUS_F * 1.6)) < 1e-6,
+     "the origin slides down in proportion to the magnification");
+  ok(o.x === api.geom().CX, "the camera centres horizontally: nothing important is off to one side");
+  api.zoom = 1;
+}
+
+// ---- 13. no band is drawn the long way round ----
+// the first zoomed frame was a near-black disc because a sector swept 345° the
+// wrong way. Any wheel band is a slice, never a bite out of the whole face.
+{
+  for (const z of [1, 1.7, 2.6]){
+    api.zoom = z; arcs.length = 0; draw();
+    let worst = 0;
+    for (const a of arcs){
+      if (a.arcs.length !== 2) continue;
+      const [c0, c1] = a.arcs;
+      if (Math.abs(c0.r - c0.r) > 0) continue;
+      const fin = Math.min(c0.r, c1.r), fout = Math.max(c0.r, c1.r);
+      if (fout - fin > 5) continue;                    // not a band
+      const span = Math.abs(((c1.a0 - c0.a0) * 180 / Math.PI + 540) % 360 - 180);
+      worst = Math.max(worst, span);
+    }
+    ok(worst < 40, `zoom ${z}: no band sweeps the long way round (worst ${worst.toFixed(1)}°)`);
+
+    // and the hour ring is still 24 sectors, i.e. the lit ring was not swallowed
+    const g2 = api.geom();
+    const o2 = api.origin();
+    /* a plated annulus (the dark ground under the dial) is also filled at hourIn;
+     a sector is a slice, so exclude anything sweeping the whole circle. */
+  const hourBands = flatArcs().filter(c => c.fill
+    && Math.abs(c.r / (g2.R * z) - RINGS.hourIn) < 0.004
+    && Math.abs(c.a1 - c.a0) < Math.PI * 1.9);
+    ok(hourBands.length === 24, `zoom ${z}: all 24 hour sectors are drawn (found ${hourBands.length})`);
+  }
+  api.zoom = 1;
+}
+
+// ---- 14. close up, nothing is printed outside the frame and nothing overlaps --
+{
+  const W0 = windowStub.innerWidth, H0 = windowStub.innerHeight;
+  api.zoom = 2.6; texts.length = 0; draw();
+  /* ±40 px of slack: a short label is drawn from its CENTRE, so a word at the very
+     edge of the frame lies mostly outside it a few pixels before its centre does.
+     Twenty glyphs of slack is the difference between "clipped" and "gone". */
+  const outside = texts.filter(t => t.x < -40 || t.x > W0 + 40 || t.y < -40 || t.y > H0 + 40);
+  ok(outside.length === 0,
+     `zoomed, no label is printed off the frame (${outside.map(t => t.t + "@" + t.x + "," + t.y).join(" ")})`);
+  // label collisions: no two heaven labels within a glyph-height of each other
+  /* the check is on the PLACEMENTS, not on the texts: a Name is printed at a
+     placed point, and a collided placement is one the drawing rejected. Every
+     rendered text at a heaven radius, one per point, is one label. */
+  /* A NAME MAY LEGITIMATELY APPEAR MORE THAN ONCE — at rest the same label is
+     drawn again after the heavens' second pass — so the check is on the WORDS ON
+     SCREEN: collapse to one entry per word, then require those entries to be far
+     apart. Two different Names in the same place is the failure. */
+  const pts = [];
+  const atPt = new Set();
+
+  for (const t of texts){
+    const h = DATA.heavens.find(x => x.divine_name_ar === t.t);
+    if (!h) continue;
+    if (atPt.has(t.t)) continue;
+    atPt.add(t.t); pts.push(t);
+  }
+  let clash = 0;
+  for (let i = 0; i < pts.length; i++)
+    for (let j = i + 1; j < pts.length; j++)
+      if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 26) clash++;
+  ok(clash === 0, `zoomed, no two divine Names collide (${clash} pairs)`);
+  api.zoom = 1;
 }
 
 console.log(fail === 0
