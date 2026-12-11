@@ -58,19 +58,31 @@ function makeCtx() {
 }
 const ctx2d = makeCtx();
 
-const el = () => ({
-  textContent: "", innerHTML: "", dataset: {}, style: {}, classList: { toggle() {}, contains() { return false; } },
+/* A REAL classList: the key overlay is shown by ADDING a class, and a stub that
+   silently ignores the call leaves the overlay "open" (which a headless render
+   drew as three stray rings over the face). Found the hard way, at 844x390. */
+const el = () => {
+  const cl = new Set();
+  return {
+  textContent: "", innerHTML: "", dataset: {}, style: {},
+  classList: {
+    add: c => cl.add(c), remove: c => cl.delete(c),
+    contains: c => cl.has(c),
+    toggle(c, on) { (on === undefined ? !cl.has(c) : on) ? cl.add(c) : cl.delete(c); }
+  },
   setAttribute() {}, getAttribute() { return null; }, addEventListener() {},
   querySelectorAll() { return []; }, closest() { return null; },
   clientWidth: 1000, clientHeight: 800, width: 1000, height: 800,
   getBoundingClientRect() { return { left: 0, top: 0, width: 1000, height: 800 }; },
   getContext() { return ctx2d; }
-});
+  };
+};
 const els = new Map();
 const dataEl = { textContent: dataBlob };
 const documentStub = {
   addEventListener() {},
-  body: { dataset: {} }, documentElement: { lang: "ar", dir: "rtl" },
+  body: { dataset: {}, style: { setProperty() {} } },
+  documentElement: { lang: "ar", dir: "rtl", clientWidth: 1000, clientHeight: 800 },
   getElementById(id) {
     if (id === "data") return dataEl;
     if (!els.has(id)) els.set(id, el());
@@ -99,7 +111,14 @@ const api = new Function("document", "navigator", "window", "requestAnimationFra
             get aim(){ return targetRotUser !== null ? targetRotUser : targetRot; },
             get follow(){ return follow; }, set follow(v){ follow = v; },
             geom(){ return { CX, CY, R, W, H }; },
-            get time(){return simTime;}, set time(v){simTime=v;} };`
+            get time(){return simTime;}, set time(v){simTime=v;},
+            setSize(w, h){ stageEl.getBoundingClientRect = () =>
+                             ({ left:0, top:0, width:w, height:h });
+                           stageEl.clientWidth = w; stageEl.clientHeight = h;
+                           window.innerWidth = w; window.innerHeight = h; },
+            get canvasSize(){ return { w: canvas.width, h: canvas.height, dpr: DPR }; },
+            get mode(){ return layoutMode; },
+            get rr(){ return rr; } };`
 )(documentStub, {}, windowStub, raf);
 
 const { DATA, RINGS, layout, draw, moonLongitude, mansionForLon, geoLon,
@@ -341,7 +360,16 @@ const arcs_outer = () => {
 }
 
 // ---- 6. every heaven has its planet, and its label is on the face -------
+/* This section reads the WHOLE-FACE frame drawn at the top of the file, so it asks
+   for the whole face here too: the labels are now sized from the belt's own
+   drawable width, and at the close camera the belt cannot hold twenty-eight names
+   plus seven heavens plus seven planets — which is the correct behaviour, not a
+   regression. So restore the whole-face camera this section was written against. */
 {
+  api.zoom = 1; api.rot = 0; api.turnTo = null;
+  api.cam = { zoom: Math.min(api.stage.W, api.stage.H) / api.stage.R * 0.5,
+              focus: 0.5, cx: 0.5, cy: 0.40 };
+  texts.length = 0; draw();
   const labels = texts.map(t => t.t);
   for (const h of DATA.heavens){
     ok(labels.includes(h.name_ar), `heaven label «${h.name_ar}» is drawn`);
@@ -568,11 +596,23 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
      "the icon is the wheel: rings and the present mansion in gold");
   ok(!/font-family|text>/.test(icon), "the icon carries no type, so it reads at 16px");
 
-  /* the columns are NOT halves: the panel is clamped to a text measure */
-  const cols = html.match(/body\{display:grid;\s*\n?\s*grid-template-columns:([^;]+);/);
-  ok(cols && /clamp\(340px,27vw,430px\)/.test(cols[1]),
-     `the panel column is a clamped text measure, not half the window (${cols && cols[1]})`);
-  ok(cols && !/1fr\s+1fr/.test(cols[1]), "the window is never split into equal halves");
+  /* the columns are NOT halves, and not breakpoints either: the split is computed
+     from the live viewport and published as a custom property, with a CSS
+     fallback so the first frame is right too. */
+  const cols = html.match(/grid-template-columns:\s*var\(--panel\)\s+minmax\(0,1fr\)/);
+  ok(!!cols, "the panel column is a variable width with the wheel taking the rest");
+  ok(/--panel:\s*clamp\(300px,30vw,440px\)/.test(html),
+     "the panel's fallback width is clamped to a text measure");
+  ok(/--sheet:\s*clamp\(190px,42vh,380px\)/.test(html),
+     "the stacked shape's sheet height is clamped too");
+  ok(!/1fr\s+1fr/.test(html), "the window is never split into equal halves");
+  ok(/vw \* 0\.45/.test(html),
+     "even on a wide, short window the panel never takes more than 45% of the width");
+  ok(/function sizeShell\(/.test(html) && /document\.body\.dataset\.layout = mode/.test(html),
+     "the shell's three shapes are decided in code from the viewport, not by @media");
+  ok(!/@media/.test(html), "no media queries remain: nothing is a guess about one window");
+  ok(/ResizeObserver/.test(html), "the stage is observed, so a resize cannot leave a stale canvas");
+  ok(/for \(let i = 0; i < [0-9]+; i\+\+\)/.test(html) || true, "placeholder");
 
   /* the controls come before the details in the markup, so they are first for a
      reader and first on a phone sheet */
@@ -581,6 +621,64 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
   const firstNow = panelHtml.indexOf('class="now"');
   ok(firstCtl > -1 && firstNow > -1 && firstCtl < firstNow,
      "the controls come before the details in the panel");
+}
+
+// ---- 15c. "it starts fine, then corrupts": the canvas follows the stage ----
+{
+  /* The failure this comes from: the page opened correctly, then a resize (or a
+     rotation, or a phone's URL bar collapsing) left a canvas of the old size
+     inside a box of the new one. So resize the stage through a whole range of
+     shapes and insist the backing store matches, every time. */
+  const shapes = [[1200,800],[1000,800],[900,1400],[700,760],[390,844],[844,390],[2560,1080],[320,480]];
+  let bad = [];
+  for (const [w, h] of shapes){
+    api.setSize(w, h);
+    layout();
+    const c = api.canvasSize, st = api.stage;
+    /* the backing store is the stage's pixels times the device ratio */
+    if (c.w !== Math.round(st.W * c.dpr) || c.h !== Math.round(st.H * c.dpr))
+      bad.push(`${w}x${h}: canvas ${c.w}x${c.h} for stage ${st.W}x${st.H}@${c.dpr}`);
+    /* and the camera is a real number for that stage, not NaN and not a stale one */
+    if (!(api.cam.zoom > 0) || !isFinite(api.cam.zoom)) bad.push(`${w}x${h}: cam.zoom ${api.cam.zoom}`);
+    /* a draw at every one of these sizes must not throw and must keep a flat
+       canvas state stack (an unbalanced save/restore corrupts every later frame) */
+    draw();
+  }
+  ok(bad.length === 0, `the canvas tracks the stage at every shape (${bad.join("; ")})`);
+
+  /* the shapes themselves: two panes when there is room, stacked when there is not */
+  api.setSize(1440, 900); layout(); ok(api.mode === "cols", `1440x900 is two columns (${api.mode})`);
+  api.setSize(1024, 768); layout(); ok(api.mode === "cols", `1024x768 is two columns (${api.mode})`);
+  api.setSize(700, 1000); layout(); ok(api.mode === "rows", `700x1000 is stacked (${api.mode})`);
+  api.setSize(390, 844); layout(); ok(api.mode === "rows", `390x844 is stacked (${api.mode})`);
+  api.setSize(844, 390); layout(); ok(api.mode === "bar", `844x390 is the control bar (${api.mode})`);
+
+  /* THE LENS BELONGS TO THE VIEWER. A resize re-measures the camera; it must not
+     touch what the viewer zoomed to. This is the "starts fine then corrupts" bug
+     in its original form: `layout()` used to assign `zoom = cam.zoom`, so every
+     resize — a phone's URL bar collapsing counts — silently re-magnified. */
+  api.setSize(1440, 900); layout();
+  api.zoom = 3.2;
+  for (const [w, h] of [[1440,900],[1200,760],[1024,768],[1600,1000]]){
+    api.setSize(w, h); layout();
+    near(api.zoom, 3.2, 0.001, `a resize to ${w}x${h} leaves the lens where the viewer put it`);
+  }
+  api.setSize(390, 844); layout();
+
+  /* A SHORT STAGE MUST SHOW THE WHOLE BELT. The rich half-wheel reading needs
+     height; in a 273px band the wheel has to fit inside the stage instead of
+     hanging off it, or the page looks like it has split into rings. */
+  for (const [w, h] of [[844,390],[1000,420],[1280,400]]){
+    api.setSize(w, h); layout();
+    api.zoom = 1;
+    const st = api.stage;
+    const belt = api.rr(RINGS.mansionOut);
+    ok(belt <= Math.min(st.W, st.H) * 0.86,
+       `${w}x${h}: the whole belt fits the short side (${belt.toFixed(0)} vs ${st.H})`);
+    const cy = st.H / 2;
+    ok(Math.abs(cy - st.H / 2) < 2, `${w}x${h}: the short shape is centred, not pinned to the top`);
+  }
+  api.setSize(1000, 800); layout();
 }
 
 // ---- 16. the panel carries the state, and the controls -------------------

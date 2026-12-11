@@ -33,19 +33,43 @@ html,body{
   background:var(--bg);color:var(--ink);font-family:var(--ar);
   -webkit-font-smoothing:antialiased;
 }
-/* TWO REAL COLUMNS — and deliberately not equal halves. The panel is a text
-   column: a readable measure is 340–420px, and every pixel past that is a
-   corridor of empty space taken from the wheel. The wheel gets the rest, which on
-   a laptop is two thirds of the window and on a wide screen four fifths.
+/* THE SHELL: TWO PANES, SIZED BY JAVASCRIPT FROM THE LIVE VIEWPORT.
+   ----------------------------------------------------------------
+   Three shapes, chosen by measurement rather than by a breakpoint:
 
-   `clamp` is what makes it adaptive: 27vw between a 340px floor and a 430px
-   ceiling, so the panel grows with the window until it is wide enough to read and
-   then stops. Under 1024px the floor drops to 320px so the wheel is never
-   squeezed below two thirds; under 760px the columns become rows. */
-body{display:grid;
-  grid-template-columns:clamp(340px,27vw,430px) minmax(0,1fr);
-  grid-template-rows:100%;}
-body[data-lang="en"]{font-family:var(--en)}
+     cols   a wide-ish window: the panel is a text column on the leading side and
+            the wheel takes the rest. `--panel` is computed in JS (30vw clamped,
+            and never more than 45% of the width) so the wheel always keeps the
+            larger share — 2:1 on a laptop, 3:1 on a desktop.
+     rows   a portrait window or a narrow tablet: the wheel on top, a sheet of
+            details below, sized by `--sheet`.
+     bar    a very short window (landscape phone, a laptop at half screen): the
+            wheel on top, the controls only along the bottom.
+
+   The custom properties have CSS fallbacks, so the page is right for the first
+   frame too, before any script has run. `dvh` is used where supported: with
+   `100%` alone, a phone's collapsing URL bar silently makes the shell taller than
+   the screen, which is exactly the class of "it corrupts itself" bug this
+   replaces. */
+html{height:100%}
+body{
+  --panel:clamp(300px,30vw,440px);
+  --sheet:clamp(190px,42vh,380px);
+  --pu:1;                       /* the panel's type scale, set by JS */
+  display:grid;
+  grid-template-columns:var(--panel) minmax(0,1fr);
+  grid-template-rows:100%;
+  transition:grid-template-columns .18s ease;
+}
+@supports (height:100dvh){ html,body{height:100dvh} }
+body[data-layout="rows"]{grid-template-columns:100%;
+  grid-template-rows:minmax(0,1fr) var(--sheet)}
+body[data-layout="bar"]{grid-template-columns:100%;
+  grid-template-rows:minmax(0,1fr) auto}
+/* in a stacked layout the wheel comes first, whatever the reading direction */
+body[data-layout="rows"] #stage,body[data-layout="bar"] #stage{order:1}
+body[data-layout="rows"] #panel,body[data-layout="bar"] #panel{order:2}
+
 /* the stage: the column the wheel lives in */
 #stage{position:relative;overflow:hidden;min-width:0;min-height:0}
 #face{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -55,45 +79,57 @@ body[data-lang="en"]{font-family:var(--en)}
    the browser's scroll, not a wheel stolen by the canvas — and it never captures
    the mouse wheel to change anything. */
 #panel{
-  position:relative;min-width:0;
-  display:flex;flex-direction:column;gap:14px;
-  padding:22px 22px 26px;overflow-y:auto;overscroll-behavior:contain;
+  position:relative;min-width:0;height:100%;
+  display:flex;flex-direction:column;gap:calc(14px * var(--pu));
+  padding:calc(22px * var(--pu)) calc(22px * var(--pu)) calc(26px * var(--pu));
+  overflow-y:auto;overscroll-behavior:contain;
+  font-size:calc(13px * var(--pu));
   background:linear-gradient(90deg,rgba(8,12,21,.95),rgba(6,9,16,.99));
   border-inline-end:1px solid rgba(40,56,84,.75);
 }
-#panel h1{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+#panel h1{font-size:calc(13px * var(--pu));letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
   margin:0;font-weight:600;font-family:var(--en)}
 body[data-lang="ar"] #panel h1{font-family:var(--ar);letter-spacing:0;font-size:16px;
   text-transform:none}
-#panel .now{border:1px solid rgba(40,56,84,.9);border-radius:14px;padding:15px 16px;
+#panel .now{border:1px solid rgba(40,56,84,.9);border-radius:14px;
+  padding:calc(15px * var(--pu)) calc(16px * var(--pu));
   background:rgba(10,15,26,.72)}
-#panel .now .label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+#panel .now .label{font-size:calc(10px * var(--pu));letter-spacing:.14em;text-transform:uppercase;
   color:var(--dim);font-family:var(--en)}
 body[data-lang="ar"] #panel .now .label{font-family:var(--ar);letter-spacing:0;font-size:11px}
-#panel .now .big{font-size:30px;font-weight:700;color:var(--gold2);line-height:1.25;
+#panel .now .big{font-size:calc(30px * var(--pu));font-weight:700;color:var(--gold2);line-height:1.25;
   margin-top:3px;display:block}
-#panel .now .sub{font-size:13.5px;color:var(--ink);opacity:.92;margin-top:4px;display:block}
-#panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;
-  font-size:12.5px;align-items:baseline}
-#panel dt{color:var(--dim);font-size:11px;letter-spacing:.06em;white-space:nowrap}
+#panel .now .sub{font-size:calc(13.5px * var(--pu));color:var(--ink);opacity:.92;margin-top:4px;display:block}
+#panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;
+  gap:calc(7px * var(--pu)) calc(14px * var(--pu));
+  font-size:calc(12.5px * var(--pu));align-items:baseline}
+#panel dt{color:var(--dim);font-size:calc(11px * var(--pu));letter-spacing:.06em;white-space:nowrap}
 #panel dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
-#panel .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#panel .ctl .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+#panel .ctl{display:flex;flex-wrap:wrap;gap:calc(8px * var(--pu));align-items:center}
+#panel .ctl .lbl{font-size:calc(10px * var(--pu));letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
   width:100%;font-family:var(--en);margin-bottom:2px}
 body[data-lang="ar"] #panel .ctl .lbl{font-family:var(--ar);letter-spacing:0;font-size:11px}
 #panel .sep{height:1px;background:rgba(40,56,84,.7);margin:2px 0}
 
-#panel table{border-collapse:collapse;width:100%;font-size:11.5px;
+#panel table{border-collapse:collapse;width:100%;font-size:calc(11.5px * var(--pu));
   font-variant-numeric:tabular-nums}
-#panel th{color:var(--dim);font-weight:400;font-size:9px;letter-spacing:.06em;
+#panel th{color:var(--dim);font-weight:400;font-size:calc(9px * var(--pu));letter-spacing:.06em;
   text-align:start;padding:0 5px 4px 0;text-transform:uppercase;font-family:var(--en)}
 body[data-lang="ar"] #panel th{font-family:var(--ar);text-transform:none;letter-spacing:0;font-size:10px}
-#panel td{padding:3px 5px 3px 0;border-top:1px solid rgba(30,42,64,.8);white-space:nowrap}
-#panel td.n{color:var(--dim);font-size:10px}
-#panel td.nm{color:rgba(200,212,232,.75);font-size:11px}
+#panel td{padding:calc(3px * var(--pu)) 5px calc(3px * var(--pu)) 0;
+  border-top:1px solid rgba(30,42,64,.8);white-space:nowrap;
+  overflow-wrap:anywhere}
+/* names may wrap, numbers may not: the six nowrap columns overflowed a narrow
+   panel and pushed the whole page wide, which is what "corrupted" looked like */
+#panel td.nm,#panel td.dn,#panel td.pl,#panel td.ms{white-space:normal;
+  line-height:1.25}
+#panel table{table-layout:auto}
+#panel{max-width:100%;overflow-x:hidden}
+#panel td.n{color:var(--dim);font-size:calc(10px * var(--pu))}
+#panel td.nm{color:rgba(200,212,232,.75);font-size:calc(11px * var(--pu))}
 #panel td.dn{font-weight:700}
 #panel td.lo{color:var(--dim)}
-#panel .hint{margin:6px 0 0;font-size:10.5px;color:var(--dim);line-height:1.6}
+#panel .hint{margin:6px 0 0;font-size:calc(10.5px * var(--pu));color:var(--dim);line-height:1.6}
 
 /* English reads left to right, so the panel is the LEFT column and the wheel the
    right. The panel still leads either way: in Arabic it sits on the right and
@@ -106,57 +142,44 @@ body[data-lang="en"] #panel{order:1;border-inline-end:1px solid rgba(40,56,84,.7
   background:linear-gradient(90deg,rgba(8,12,21,.95),rgba(6,9,16,.99))}
 body[data-lang="en"] #stage{order:2}
 
-/* A tablet: the panel narrows to its floor and the wheel takes the rest. */
-@media (max-width: 1024px){
-  body, body[data-lang="en"]{grid-template-columns:minmax(0,1fr) 320px}
-  body[data-lang="en"]{grid-template-columns:320px minmax(0,1fr)}
-  #panel{padding:18px 16px 20px;gap:12px}
-  #panel .now .big{font-size:25px}
+/* The stacked shapes need nothing but the grid above: the sheet is as tall as
+   `--sheet` and scrolls inside itself, the bar as tall as its own content. These
+   two rules only trim the sheet's type when the window is a phone. */
+body[data-layout="rows"] #panel{
+  border-inline:0;border-block-start:1px solid rgba(40,56,84,.75);
+  background:rgba(6,9,16,.98);
 }
+/* the bar: the window is short and wide, so the panel turns on its side. The
+   control groups sit in a row that wraps, the present line rides alongside them,
+   and the heavens' table is dropped — a 300px-tall strip cannot show six columns
+   of Arabic and stay legible, and the table is not what a person reaches for on a
+   phone held sideways. */
+body[data-layout="bar"] #panel{
+  border-inline:0;border-block-start:1px solid rgba(40,56,84,.75);
+  display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;
+  gap:calc(10px * var(--pu)) calc(22px * var(--pu));
+  padding:calc(8px * var(--pu)) calc(14px * var(--pu));
+  max-height:none;overflow:visible;
+}
+body[data-layout="bar"] #panel .ctl{flex:0 0 auto}
+body[data-layout="bar"] #panel .ctl .lbl{width:auto;margin:0 6px 0 0}
+body[data-layout="bar"] #panel .now{flex:0 0 auto;border:0;background:none;
+  padding:0;display:flex;align-items:baseline;gap:10px}
+body[data-layout="bar"] #panel .now .big{font-size:calc(19px * var(--pu));margin:0}
+body[data-layout="bar"] #panel .now .sub{font-size:calc(11px * var(--pu));
+  margin:0;opacity:.8}
+body[data-layout="bar"] #panel .now .label{display:none}
+body[data-layout="bar"] #panel dl{flex:1 1 320px;grid-template-columns:repeat(3,auto 1fr);
+  gap:2px 10px;font-size:calc(10.5px * var(--pu))}
+body[data-layout="bar"] #panel table,
+body[data-layout="bar"] #panel .sep{display:none}
+/* in the bar there is no room for the prose: keep the controls, the present line
+   and the heavens' table, drop the rest */
+body[data-layout="bar"] #panel h1,
+body[data-layout="bar"] #panel .hint{display:none}
+body[data-layout="bar"] #panel .ctl .lbl{width:100%}
+body[data-layout="bar"] #figkey{display:none}
 
-/* A phone: there is no second column, so the panel becomes a SHEET under the
-   wheel that is sized by its own content (max 52% of the height) instead of a
-   fixed half. The wheel keeps whatever is left — which on a phone in portrait is
-   the larger share, because the wheel is the instrument and the words are the
-   legend. The sheet scrolls internally if the table does not fit. */
-@media (max-width: 760px){
-  body, body[data-lang="en"]{grid-template-columns:100%;
-    grid-template-rows:minmax(0,1fr) auto}
-  body{grid-template-rows:minmax(0,1fr) minmax(0,auto)}
-  #stage{order:1}
-  #panel, body[data-lang="en"] #panel{order:2;border-inline:0;
-    border-block-start:1px solid rgba(40,56,84,.75);
-    background:rgba(6,9,16,.98);padding:10px 12px 14px;gap:8px;
-    max-height:52vh}
-  /* the sheet keeps the same order as the column — controls, then the present
-     line, then the tables — and simply gets smaller. A phone is not a different
-     instrument, only a shorter one. */
-  #panel .now{padding:10px 12px;border-radius:12px}
-  #panel .now .big{font-size:20px}
-  #panel .now .sub{font-size:11px}
-  #panel dl{font-size:11.5px;gap:5px 10px}
-  #panel table{font-size:10px}
-  #panel td{padding:2px 4px 2px 0}
-  #panel .hint{display:none}
-}
-
-/* A very short window — a laptop on a half-screen, a landscape phone. The panel
-   becomes a bar along the bottom with two rows of controls and the present line;
-   the wheel gets the full width above it. */
-@media (max-height: 520px) and (min-width: 761px){
-  body, body[data-lang="en"]{grid-template-columns:100%;
-    grid-template-rows:minmax(0,1fr) auto}
-  #stage{order:1}
-  #panel, body[data-lang="en"] #panel{order:2;border-inline:0;
-    border-block-start:1px solid rgba(40,56,84,.75);
-    display:grid;grid-template-columns:auto auto 1fr;align-items:center;
-    gap:8px 18px;padding:8px 14px;max-height:34vh;overflow:auto}
-  #panel h1,#panel .now,#panel dl,#panel .sep,#panel .hint{display:none}
-  #panel .ctl{gap:6px}
-  #panel .ctl .lbl{width:auto;margin:0 4px 0 0;font-size:9px}
-  #panel table{grid-column:1/-1}
-  #figkey{display:none}
-}
 /* the figure key: the smallest possible legend, always visible, because a face
    nobody can read is a face nobody uses */
 #figkey{position:absolute;inset-inline-start:14px;inset-block-end:12px;z-index:2;
@@ -175,7 +198,7 @@ body[data-lang="en"] #stage{order:2}
 /* the controls are rows inside the panel, not a floating cluster: a floating
    cluster over the wheel was the old design, and it sat on the drawing */
 .tog{background:transparent;border:1px solid var(--line);color:var(--dim);
-  border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;
+  border-radius:999px;padding:5px 12px;font:inherit;font-size:calc(11.5px * var(--pu));
   letter-spacing:.05em;cursor:pointer;pointer-events:auto}
 .tog:hover{border-color:var(--gold);color:var(--gold2)}
 .tog[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
@@ -204,10 +227,10 @@ body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none
 #key .row span{color:var(--dim);font-size:12px}
 #key .hint{margin-top:16px;font-size:11px;color:var(--dim);font-family:var(--en)}
 
-@media (max-width: 620px){
-  .tog{padding:5px 10px;font-size:11px}
-  #panel .ctl{gap:6px}
-}
+/* no breakpoints left: the panel's type is already scaled by --pu, which the
+   shell sets from the pane's real width, so a phone and a desktop differ by a
+   number rather than by a copy of the rules */
+.tog:active{transform:translateY(1px)}
 /* the hidden live region: the face is a canvas, but a screen reader still needs
    the state in words, and a test needs something to assert on */
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -586,8 +609,63 @@ function geoLon(id, jd){
   return norm360(deg(Math.atan2(p.y - e.y, p.x - e.x)));
 }
 
+/* ---------- THE SHELL ----------
+   The two panes are sized here, from the viewport's real pixels, and the answer is
+   published to CSS as custom properties. No breakpoints: a breakpoint is a guess
+   about one window, and between two of them the panel was either too wide or too
+   narrow. This simply asks the window how big it is and divides.
+
+     wide enough for a text column  → cols: panel 300–440px (30vw), never more
+                                      than 45% of the width, wheel keeps the rest
+     portrait or narrow             → rows: wheel above, sheet of details below
+     too short for both             → bar: wheel above, controls only below
+
+   The wheel's column is always the larger of the two, which is the standing
+   condition; 45% is the hard ceiling even on a very wide, very short window. */
+let layoutMode = "";
+/* true once layout() has measured the stage: before that there is no meaningful
+   zoom, and the boot's base stop must not be overwritten by a later fit */
+let fitReady = false;
+function sizeShell(){
+  const vw = Math.max(240, Math.round(window.innerWidth || document.documentElement.clientWidth || 1000));
+  const vh = Math.max(240, Math.round(window.innerHeight || document.documentElement.clientHeight || 800));
+  let mode;
+  if (vh < 520 && vw >= 700)        mode = "bar";   // a laptop at half height, a phone on its side
+  else if (vw < 700)                mode = "rows";  // a phone, a narrow window
+  else if (vw / vh < 1.05 && vw < 1100) mode = "rows";  // a portrait tablet
+  else                              mode = "cols";
+
+  const root = (document.body && document.body.style) ||
+               { setProperty(){} };   // a headless page has no style object
+  if (mode === "cols"){
+    /* the panel may take 30% of the width, but never less than 300, never more
+       than 440, and never more than 45% — three clamps, in that order */
+    const p = Math.round(Math.max(300, Math.min(440, Math.min(vw * 0.30, vw * 0.45))));
+    root.setProperty("--panel", p + "px");
+    /* the panel's own type scale: its natural size is ~400px wide, so a wider
+       column gets slightly larger type and a narrower one slightly smaller, and
+       the whole column resizes as one piece */
+    root.setProperty("--pu", (Math.max(0.82, Math.min(1.12, p / 400))).toFixed(3));
+  }
+  if (mode === "rows"){
+    /* the sheet takes 42% of the height, within 190–380px; the wheel keeps the rest */
+    const sh = Math.round(Math.max(190, Math.min(380, vh * 0.42)));
+    root.setProperty("--sheet", sh + "px");
+    root.setProperty("--pu", (Math.max(0.8, Math.min(1, vw / 520))).toFixed(3));
+  }
+  if (mode === "bar"){
+    root.setProperty("--pu", (Math.max(0.78, Math.min(0.95, vw / 1100))).toFixed(3));
+  }
+  document.body.dataset.layout = mode;
+  return mode;
+}
+
 /* ---------- layout: the one place screen geometry is decided ---------- */
 function layout(){
+  /* the shell first: the stage's box cannot be measured until its grid area is
+     the right shape, and measuring it a frame early is how the canvas ends up
+     with last window's pixels */
+  layoutMode = sizeShell();
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   /* THE STAGE IS THE WHEEL'S HALF, not the window. The wheel is sized to the stage
      and deliberately overflows it: the present sits near the top of the stage and
@@ -598,8 +676,11 @@ function layout(){
   H = Math.max(160, Math.round((box && box.height) || window.innerHeight));
   canvas.width = Math.round(W * DPR);
   canvas.height = Math.round(H * DPR);
-  canvas.style.width = W + "px";
-  canvas.style.height = H + "px";
+  /* the backing store is W×DPR and the CSS box is the stage's own size; setting
+     the CSS size in px as well (which the previous version did) means a window
+     that resizes before the style recalculates shows a canvas of the old size
+     inside a box of the new one — a squashed wheel, which is what "corrupted"
+     looked like. `width:100%;height:100%` in the stylesheet is the authority. */
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   CX = W / 2; CY = H / 2;
   /* R is the whole wheel's radius — larger than the stage in both directions on
@@ -609,29 +690,58 @@ function layout(){
      two lines of type and nothing more. FS is derived from the gap rather than
      guessed, which is why the labels fit at every stage size. */
   FS = Math.max(6, Math.min(24, R * 0.0282));
+  /* THE LENS IS THE VIEWER'S, THE CAMERA IS THE STAGE'S. `cam.zoom` is how close
+     the camera sits for this stage shape; `zoom` is the wheel's own lens, 1 at
+     rest, and it belongs to whoever pressed +.
+
+     A resize must not change what the viewer is looking at: it re-measures the
+     camera, and it leaves the LENS exactly where the viewer put it. An earlier
+     version wrote `zoom = cam.zoom` here, so every resize — including a phone's
+     URL bar collapsing, which fires `resize` — silently re-magnified the wheel by
+     a different factor. That is the "starts fine then corrupts" bug. */
+  const placed = fitReady;                 // this is a resize, not the first fit
+  const keep = Math.max(1, zoom);          // the viewer's lens, 1 at rest
   cam = defaultCam();
-  zoom = targetZoom = cam.zoom;
+  if (placed) zoom = targetZoom = keep;
+  fitReady = true;
 }
+
+/* the wheel's own lens opens at 1: the camera has already put the belt at the
+   right size for the stage's shape, so the lens exists to lean in from there */
 
 /* the default camera for a stage this shape: the belt's outer edge pinned near the
    top, magnified until the band is comfortably wide and the rest has run off-frame */
 function defaultCam(){
-  /* The belt's outer edge is pinned near the top and the wheel's centre is placed
-     just below the middle of the stage, which is what makes the near half of the
-     wheel — the readable half — fill the frame. `zoom` is a ratio of the wheel's
-     own radius, so the number means the same thing on any screen. */
-  /* ONE RULE FOR EVERY SHAPE. The wheel's visible diameter is 1.35 times the
-     stage's SHORT side, whatever the aspect: so the belt reads at the same size
-     on a phone, a laptop and a wide monitor, and the instrument always overflows
-     the stage by the same proportion instead of being a postage stamp on a desk
-     and a wall of arc on a wide screen. A `max(W,H)`-based radius with a floor of
-     1.2 did exactly the latter: 2x too large on 1490x1080. */
-  /* ...and "as close as the stage allows" is capped by LEGIBILITY, not by taste:
-     the belt's letters are the thing to read, and a band 0.078·R tall has to hold
-     two lines of type. So the camera never magnifies past the point where the
-     belt is 8% of the stage's short side — beyond that the words are posters. */
-  const zFit = (Math.min(W, H) * 1.35) / (2 * R);
+  /* THE TWO SHAPES ARE NOT THE SAME PICTURE, and pretending they were is what
+     broke the short ones.
+
+     A TALL stage (a column on a desk, a sheet above a phone) is the magnified
+     reading the instrument is built around: the belt's outer edge pinned near the
+     top, the wheel several times the stage's width, the near half — belt, hour
+     ring, core — filling the frame and the far half off stage entirely.
+
+     A SHORT stage (a landscape phone, a laptop at half height) cannot do that at
+     all: a wheel wider than the stage is a wheel taller than the stage too, and
+     half of it would hang below the fold. There the camera FITS the whole belt
+     inside the stage — with a margin for the name column — and centres it. The
+     wheel's own lens then decides how much of it to fill the frame with.
+
+     The old code had one rule and a `Math.max(0.5, ...)` floor, so a short stage
+     could not fit the wheel even when fitting was the only sane answer. */
+  const short = H < 420 || H < W * 0.62;
+  if (short){
+    /* centred on the stage's own middle (`focus: 0` puts the wheel's centre at
+       (cx·W, cy·H)) and magnified so the belt's outer edge sits just inside the
+       short side. A short stage is the reason the camera has to be a FITTING
+       camera: nothing else can be shown whole in a 273px band. */
+    const z = Math.min(2.4, (Math.min(W, H) * 1.55) / (2 * R));
+    return { zoom: z, focus: 0, cx: 0.5, cy: 0.5 };
+  }
+  /* LEGIBILITY caps the tall shape: the belt's band has to hold two lines of
+     type, so the camera never magnifies past the point where the band is 8.5% of
+     the stage's short side. */
   const zRead = (Math.min(W, H) * 0.085) / (0.078 * R);
+  const zFit = (Math.min(W, H) * 1.35) / (2 * R);
   const z = Math.max(0.5, Math.min(2.4, zFit, zRead));
   /* the belt's outer edge — the "now" point — sits at 7% from the top of the
      stage. `cy` IS that point's height, so it does not depend on the aspect at
@@ -782,6 +892,16 @@ function onScreen(p, pad){
   return p.x > -pad && p.x < W + pad && p.y > -pad && p.y < H + pad;
 }
 
+/* THE TYPE SCALE, AND IT IS ANCHORED TO THE BELT.
+   Every label on the wheel used `FS * zoom`, and FS is a function of R — so the
+   words grew with the magnification while the cells they sit in did not. On a
+   tall stage the two happened to stay in step; on a short one they diverged and
+   the names printed straight through each other, which is exactly what "the GUI
+   corrupted itself" looked like. The scale now comes from the belt's drawable
+   width, which is what `tt` measures: the band's radius times the wheel's own
+   magnification. One number, one meaning. */
+const tt = f => Math.max(6, Math.min(22, rr(f) * 0.30));
+
 /* Is the mansion belt wider than the stage it is drawn on? That single question
    decides whether the face is a WHOLE-FACE reading (all twenty-eight names, the
    ladder of heavens) or a CLOSE reading (this one, and the words around it). It
@@ -833,13 +953,10 @@ function draw(){
   g.addColorStop(0, "rgba(12,18,32,1)");
   g.addColorStop(0.72, "rgba(8,12,22,1)");
   g.addColorStop(1, "rgba(4,6,12,1)");
+  /* a known transform every frame: if one frame ever threw halfway through, the
+     next one must not inherit its matrix */
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#05070d"; ctx.fillRect(0, 0, W, H);
-  if (!stageEl.getBoundingClientRect) { /* a headless stub: no clipping path */ }
-  else {
-    /* clip to the stage's own column, so the dial's platter cannot spill into the
-       panel's column when the wheel is larger than its stage */
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-  }
   ring(1);
   ctx.fillStyle = g; ctx.fill();
 
@@ -875,7 +992,16 @@ function draw(){
        standing closer to, not one printed larger. And as it grows, the words that
        are NOT the present step back: at close range the belt must read as "this
        one", not as a list of twenty-eight. */
-    const fs = FS * zoom;
+    /* THE NAME IS SIZED TO ITS CELL, not to the face. A cell's width is 2πr/28 of
+       arc, and the longest mansion name here is eleven letters: at 0.62 em a letter
+       such a name needs 6.8 ems of width. So the type takes the smaller of the
+       face's own scale and what the cell can hold — and a name can never be wider
+       than the cell it belongs to at ANY magnification or window shape. This is the
+       fix for the collisions: the old code scaled the type with `zoom` and then
+       hoped the cells kept up. */
+    const cellArc = 2 * Math.PI * rr(pName) / 28;
+    const longest = Math.max(...DATA.mansions.map(m => m.name_ar.length));
+    const fs = Math.min(tt(pName), cellArc / (longest * 0.62));
     /* Close up, the belt must read as "this one", not as a list of twenty-eight:
        the neighbours keep their words, the rest keep their cells. The fall-off is
        gentle so the edge of the readable neighbourhood is not a hard seam.
@@ -898,7 +1024,12 @@ function draw(){
        of the whole face should show all twenty-eight: cull only when the wheel is
        magnified past its own radius. */
     if (close && !onScreen(pt(mid, pName), 2)) continue;
-    radialText(mid, pName, () => {
+    /* Is the cell wide enough for its NAME? The belt is 28 cells round, so each
+       one is 2πr/28 pixels of arc; a magnified cell on a short stage can be wide
+       in radius and narrow in width, and two neighbouring names then print over
+       each other. When that happens the cell keeps its LETTER (which is two
+       glyphs) and gives up its name — the panel has all twenty-eight. */
+    if (fs >= 5.6) radialText(mid, pName, () => {
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = lit ? "#fff3c4" : `rgba(200,212,232,${(0.92 * fade).toFixed(2)})`;
       ctx.font = (lit ? "700 " : "") + fs.toFixed(1) + "px Amiri, serif";
@@ -1013,9 +1144,16 @@ function draw(){
        seven heavens with their written mansions and true longitudes. Naming only
        the ones near the top keeps the stage to "this moment" instead of a cluster
        of overlapping words — the table has the rest. */
-    const minGap = Math.max(34, FS * zoom * 3.4);
+    /* the room a label needs from its neighbours: three and a half lines of its
+       own type. It used to be a constant in pixels (`34`) plus a term in `zoom`,
+       which is the same mistake as the type scale — on a short stage the constant
+       dominated and the labels were placed as if they were 34 px apart when they
+       were 130. */
+    const minGap = Math.max(30, tt(rf) * 3.4);
     let placed = null;
-    for (const step of [0, 6, -6, 12, -12, 18, -18, 24, -24]){
+    /* a wider fan of candidate angles: the close camera can need to step further
+       along the arc than the old ±24° allowed before it finds a clear place */
+    for (const step of [0, 5, -5, 10, -10, 15, -15, 20, -20, 26, -26, 32, -32]){
       const cand = pt(mid + step, rf);
       if (!placedLabels.some(q => Math.hypot(q.x - cand.x, q.y - cand.y) < minGap)){
         placed = { ...cand, a: mid + step };
@@ -1034,7 +1172,15 @@ function draw(){
        Name sits just OUTSIDE its own ring and the planet just INSIDE it — one
        line on each side, each belonging unmistakably to its own heaven — and the
        prophet appears only when the camera is close enough to have room for it. */
-    const bfs = Math.max(7, FS * zoom) * (wheelZoom() > 1.35 ? 0.9 : 1);
+    /* the Name and the planet's name sit one on each side of a ring; between
+       rings there is 0.07·R·(camera+lens) of room and the two lines must fit it,
+       so the pair is capped by that gap rather than by the belt's type */
+    const ringGap = rr(RINGS.heaven[0]) - rr(RINGS.heaven[1]);
+    /* two lines of type between two rings: if the gap cannot hold them at a
+       legible size, the wheel is too small to be labelled there and the marks
+       stand alone. Printing 6 px Arabic over itself is not a label. */
+    const bfs = Math.min(tt(rf), ringGap * 0.46);
+    if (bfs < 6.2) continue;                    // no save() has happened yet
     if (wheelZoom() > 1.35){
       /* Name outside the ring, planet inside it, and both clear of the DISC: at
          this magnification the planet is a 14 px dot, and a word printed across it
@@ -1064,14 +1210,15 @@ function draw(){
        horizontal. So the ladder is drawn when the whole belt fits the stage, and
        withheld when it does not — the panel lists all seven in order either way. */
     if (beltOverflows()) continue;
+    if (bfs < 6.2) continue;                    // the rings are too close to label
     const np = pt(180, rf);
     if (!onScreen(np, 60)) continue;
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(232,200,106,.72)";
-    ctx.font = "700 " + (FS * zoom * 0.82).toFixed(1) + "px Amiri, serif";
+    ctx.font = "700 " + (tt(rf) * 0.82).toFixed(1) + "px Amiri, serif";
     ctx.fillText(rec.name_ar, np.x - rr(0.008), np.y);
     ctx.fillStyle = "rgba(140,158,190,.66)";
-    ctx.font = "600 " + (FS * zoom * 0.7).toFixed(1) + "px Inter, sans-serif";
+    ctx.font = "600 " + (tt(rf) * 0.7).toFixed(1) + "px Inter, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(String(h), np.x + rr(0.004), np.y);
   }
@@ -1136,7 +1283,7 @@ function draw(){
         ctx.rotate(-rad((a0 + a1) / 2) + Math.PI / 2);
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = lit ? "#f0dcfa" : "rgba(198,158,224,.9)";
-        ctx.font = (lit ? "700 " : "") + (FS * zoom * 0.8).toFixed(1) + "px Amiri, serif";
+        ctx.font = (lit ? "700 " : "") + (tt((RINGS.hourIn + RINGS.hourOut) / 2) * 0.8).toFixed(1) + "px Amiri, serif";
         ctx.fillText(CHALDEAN[((ph.rulerIdx + k) % 7 + 7) % 7], 0, 0);
         ctx.restore();
       }
@@ -1150,7 +1297,7 @@ function draw(){
       const q = ptF(a, RINGS.hourOut + 0.014);
       if (!onScreen(q, 2)) continue;
       ctx.fillStyle = "rgba(255,215,140,.85)";
-      ctx.font = (FS * zoom * 0.95).toFixed(1) + "px Inter, sans-serif";
+      ctx.font = (tt(RINGS.hourOut) * 0.95).toFixed(1) + "px Inter, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(label, q.x, q.y);
     }
@@ -1278,7 +1425,6 @@ function draw(){
     `${DATA.days[dayIdx].name_ar}. Moon at ${moonLon.toFixed(1)} degrees.`;
   canvas.setAttribute("aria-label",
     `Geocentric face. Moon in mansion ${mi + 1} of 28: ${mm.name_ar}. Day: ${DATA.days[dayIdx].name_ar}.`);
-  ctx.restore();   // the stage clip
 }
 
 
@@ -1488,11 +1634,35 @@ $("#btn-now").addEventListener("click", () => {
 })();
 
 /* ---------- boot ---------- */
-window.addEventListener("resize", () => { layout(); draw(); });
+/* ONE resize path. `ResizeObserver` on the stage catches everything that changes
+   the wheel's box — a window resize, a rotation, a font that finally loaded, a
+   phone's URL bar collapsing, the grid switching between cols and rows — and a
+   plain `resize` listener stays for browsers that lack the observer. Both go
+   through the same debounced call, so the canvas is re-measured once per frame
+   and never in the middle of a draw. */
+let relayoutQueued = false;
+function relayout(){
+  if (relayoutQueued) return;
+  relayoutQueued = true;
+  requestAnimationFrame(() => {
+    relayoutQueued = false;
+    layout();
+    paintZoom(); paintRate(); draw();
+  });
+}
+window.addEventListener("resize", relayout);
+window.addEventListener("orientationchange", relayout);
+if (typeof ResizeObserver === "function"){
+  const ro = new ResizeObserver(() => {
+    /* `layout()` is cheap, but a canvas re-size clears it; only act when the box
+       really changed, so the observer cannot feed itself */
+    const w = Math.round(stageEl.clientWidth || 0), h = Math.round(stageEl.clientHeight || 0);
+    if (w !== W || h !== H) relayout();
+  });
+  try { ro.observe(stageEl); } catch (e) { /* an old engine: the resize listener is enough */ }
+}
 layout();
-/* the wheel's own lens starts at the base stop: the camera already sits as close
-   as the stage allows, and the base keeps the belt at seventeen cells across */
-zoom = targetZoom = ZOOMS[0];
+zoom = targetZoom = 1;
 renderKey();
 /* the page opens in English, and every label has to be written by the same
    function that writes it on a toggle */
