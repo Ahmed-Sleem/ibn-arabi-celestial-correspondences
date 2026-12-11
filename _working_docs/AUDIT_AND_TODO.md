@@ -7,7 +7,24 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
-## Session 7 — 2026-12-09
+## Session 8 — 2026-12-11
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-153 | The app was a document to scroll, not an instrument. | `site/` archived to `archive/v1-book-site/`; the rebuild is specified in `docs/ONE-VISUALISATION.md`. The user's own diagnosis: "not a book to read", and the one part they kept was **العجلتان**, the wheels. |
+| G-154 | No single specification of what "everything in one visualisation" contains. | `docs/ONE-VISUALISATION.md`: six registers, radial geometry, the gearing table, the text budget, six milestones with acceptance tests. |
+
+### Open
+
+| ID | Gap | Severity | Notes |
+|---|---|---|---|
+| G-155 | Six design questions block the geometry. | **HIGH** | `docs/ONE-VISUALISATION.md` §15: geocentric vs heliocentric, outer spheres, sublunary core, awrād on the face, the three modern planets, when bilingual enters. Recommendations given for each. |
+| G-156 | `app/` does not exist yet, so the deploy is a no-op. | MEDIUM | The workflow now refuses to publish an empty directory rather than going green over it. |
+| G-157 | Verification stages 4b–4e were removed with the archived page. | MEDIUM | They return with M1/M2; the counts are recorded here so nothing is quietly lost: 49 astronomy, 142 mechanics, 52 page. |
+
+
 
 ### Closed
 
