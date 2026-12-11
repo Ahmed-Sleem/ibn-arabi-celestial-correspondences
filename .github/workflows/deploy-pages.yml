@@ -59,12 +59,18 @@ jobs:
           enablement: true
         continue-on-error: true
 
+      # The upload is keyed off the same outcome, and it was being skipped while
+      # this branch still ran. If configure-pages succeeds, the artifact must be
+      # uploaded or the deploy job has nothing to publish — that is the failure
+      # that made a green "build" produce no site.
       - name: Explain if Pages is not enabled
-        if: steps.pages.outcome == 'failure'
+        if: steps.pages.outcome != 'success'
         run: |
-          echo "::warning::GitHub Pages could not be enabled automatically."
-          echo "Open Settings → Pages and set Source to 'GitHub Actions', then re-run this workflow."
-          echo "The API call this step made returned a permission error; see the log above for the exact status."
+          echo "::warning::GitHub Pages could not be configured automatically."
+          echo "GITHUB_TOKEN in a workflow cannot create the Pages site either — GitHub"
+          echo "requires a human (or an admin token) for that one repository setting."
+          echo "Fix: Settings → Pages → Build and deployment → Source: 'GitHub Actions'."
+          echo "configure-pages output was: ${{ steps.pages.outcome }}"
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outcome == 'success'
