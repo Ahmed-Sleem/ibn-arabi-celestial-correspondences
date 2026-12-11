@@ -277,3 +277,11 @@ What remains worth having from Pale Dots is its *look*: the atmosphere shader, t
 rings, the camera flight. That is precisely the part their licence withholds, so
 route A (ask the author) is still the right next move — but it is now an
 improvement, not a prerequisite.
+
+### Still after session 6
+
+The satellites confirm the pattern: what we need from Pale Dots is a *renderer*
+— spheres with light, rings, an atmosphere — and what we have replaced it with is
+a *chart*: correct positions, no shading. Those are not rivals. A canvas with
+fourteen moons and a tilt slider reaches the limit of what flat drawing can do
+honestly; the next real step is depth, and depth is where their shader lives.

@@ -180,7 +180,8 @@ import os, re
 MARK = "verify:allow-localhost-example"
 PAT = re.compile(r"https?://(localhost|127\.0\.0\.1)")
 EXTS = (".json", ".md", ".js", ".ts", ".tsx", ".html", ".sh", ".py", ".yml", ".yaml")
-SKIP_DIRS = {".git", ".corpus-cache", "node_modules", ".next", "dist", "build"}
+SKIP_DIRS = {".git", ".corpus-cache", "node_modules", ".next", "dist", "build",
+             ".venv", "venv", ".tox", ".mypy_cache", "__pycache__", "site-packages"}
 root = os.getcwd()
 for dirpath, dirnames, filenames in os.walk(root):
     dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]

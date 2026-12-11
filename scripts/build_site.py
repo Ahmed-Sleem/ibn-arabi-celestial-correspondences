@@ -32,8 +32,13 @@ LETTER_FIELDS = ("order", "letter_ar", "name_ar", "world_ar", "element_ar", "ran
 # every body it draws. Both are passed through whole rather than field by field:
 # the elements object is the thing tests/sim.test.mjs checks, and silently
 # dropping a key here is exactly the kind of drift that makes a chart lie.
-PLANET_FIELDS = ("id", "name_ar", "name_en", "kind", "frame", "elements",
-                 "jpl_rates_per_century", "physical", "correspondence", "note_ar")
+# parent and phase_source are what make a satellite a satellite and its phase
+# claim honest; dropping either here turns fourteen moons into fourteen objects
+# with no orbit and no disclosure, which is exactly the silent drift this list
+# exists to prevent.
+PLANET_FIELDS = ("id", "name_ar", "name_en", "kind", "frame", "parent",
+                 "phase_source", "elements", "jpl_rates_per_century", "physical",
+                 "correspondence", "note_ar")
 HEAVEN_FIELDS = ("heaven_from_earth", "name_ar", "planet_ar", "divine_name_ar",
                  "prophet_ar", "day_ar", "mansion_ar", "mansion_n", "letter_ar",
                  "special_ar")
