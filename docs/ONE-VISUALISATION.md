@@ -510,3 +510,42 @@ about correspondences is a betrayal of that claim.
 A wheel where the Moon's mansion is lit, and seven spokes land one mansion apart,
 and the hour changes width with the season — that is closer to what the Shaykh
 was describing than anything we could write.
+
+---
+
+## 17. M1 — what was built, and what it proved
+
+Built 2026-12-11. `app/index.html`, one file, no framework, no network requests.
+`scripts/build_app.py` inlines `data/`; `tests/face.test.mjs` records the canvas
+calls and recovers the geometry from them.
+
+**Acceptance, met:** 56 checks, of which the load-bearing ones are
+
+- seven heaven rings, each a full circle at its own radius, in descending order;
+- 28 belt sectors, each **exactly** 2π/28 rad (worst error 1e-9);
+- 24 hour sectors at 15° in this milestone's even split;
+- **exactly one** belt cell lit, and that cell is the one containing the Moon's
+  true longitude — asserted by recovering the lit arc's angles and testing
+  containment, not by trusting the code that chose it;
+- the seven heavens' mansions are 11–17 with no gap, which is the gearing the
+  whole design rests on;
+- all 28 mansion names, all 28 letters, all 7 heaven names, all 7 divine Names,
+  all 7 planet names, and all 7 Chaldean rulers are actually drawn;
+- `overflow:hidden` on `html` and `body` — the page cannot scroll.
+
+**What M1 does not do** (next, not deferred):
+
+- no motion: the instant is fixed and the rate readout is blank. M2 starts the
+  clock and makes the hour ring reshape with the season;
+- the hour ring is an even 24-way split because the observer's latitude is not
+  yet a control. It is drawn in the "tradition" colour until then;
+- no hub records beyond the lit mansion; hover, focus and the sublunary lens are
+  M3 and M4;
+- the awrād ticks are M5;
+- the mechanism toggle is M6.
+
+**One thing M1 changed in the design.** §4.5 said the core would be a bead and
+the hub would carry the lit mansion's `created_ar`. Both are in, but the bead
+turned out to be the natural home of the *Earth* mark — the point you stand on
+and the centre of the instrument — so the core now reads as a body, not an
+ornament. That was not planned; it is better.

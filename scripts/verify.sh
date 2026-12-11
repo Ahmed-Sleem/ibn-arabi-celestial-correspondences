@@ -89,6 +89,32 @@ else
   sed 's/^/      /' /tmp/verify_data.log
 fi
 
+# ---- 4b. the app is in step with the data ---------------------------------
+stage "4b. app payload is current"
+if python3 scripts/build_app.py --check >/tmp/app_check.log 2>&1; then
+  ok "app/index.html payload matches data/"
+else
+  bad "app payload is stale:"
+  sed 's/^/      /' /tmp/app_check.log
+fi
+
+# ---- 4c. the face's geometry ----------------------------------------------
+# The instrument's layout is a claim: seven heaven rings at these radii, 28
+# sectors of exactly 360/28, 24 hour sectors, the Moon's cell lit and no other.
+# A screenshot cannot check that, so the canvas calls are recorded and the angles
+# recovered from them.
+stage "4c. face geometry"
+if command -v node >/dev/null 2>&1; then
+  if node tests/face.test.mjs >/tmp/face.log 2>&1; then
+    ok "$(grep -oE '[0-9]+ face geometry checks' /tmp/face.log) passed"
+  else
+    bad "face geometry tests failed:"
+    sed 's/^/      /' /tmp/face.log
+  fi
+else
+  note "node not installed — face geometry tests NOT run"
+fi
+
 # ---- 5. secret scan --------------------------------------------------------
 stage "5. secret scan"
 # Look for credential-shaped strings in tracked-ish files. Deliberately simple:
