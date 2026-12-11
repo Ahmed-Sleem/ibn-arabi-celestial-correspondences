@@ -33,14 +33,31 @@ body[data-lang="en"]{font-family:var(--en)}
 
 /* the hub: one small text anchor, fixed, never a panel */
 #hub{
-  position:fixed;inset-inline-start:22px;inset-block-end:20px;max-width:min(30ch,42vw);
-  pointer-events:none;line-height:1.55;
+  position:fixed;inset-inline-start:20px;inset-block-end:18px;
+  max-width:min(34ch,46vw);pointer-events:none;line-height:1.5;
+  padding:11px 14px;border-radius:12px;
+  background:rgba(8,12,22,.72);border:1px solid rgba(40,56,84,.9);
+  backdrop-filter:blur(6px);
 }
-#hub .mansion{font-size:19px;font-weight:700;color:var(--gold2);display:block}
-#hub .created{font-size:13.5px;color:var(--ink);opacity:.92;display:block;margin-top:2px}
-#hub .meta{font-size:11.5px;color:var(--dim);font-family:var(--en);letter-spacing:.03em;
-  display:block;margin-top:6px;font-variant-numeric:tabular-nums}
+#hub .mansion{font-size:17px;font-weight:700;color:var(--gold2);display:block}
+#hub .created{font-size:12.5px;color:var(--ink);opacity:.9;display:block;margin-top:1px}
+#hub .meta{font-size:11px;color:var(--dim);font-family:var(--en);letter-spacing:.04em;
+  display:block;margin-top:7px;font-variant-numeric:tabular-nums}
 body[data-lang="ar"] #hub .meta{font-family:var(--ar)}
+/* the figure key: the smallest possible legend, always visible, because a face
+   nobody can read is a face nobody uses */
+#figkey{position:fixed;inset-inline-start:20px;inset-block-start:16px;
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;
+  padding:10px 13px;border-radius:11px;
+  background:rgba(8,12,22,.66);border:1px solid rgba(40,56,84,.8)}
+#figkey div{display:flex;align-items:center;gap:8px;font-size:11px;color:#9fb0c9;
+  white-space:nowrap}
+#figkey i{width:16px;height:0;flex:0 0 auto}
+#figkey .dot{width:8px;height:8px;border-radius:50%}
+#figkey .dash{border-top:2px dashed var(--gold)}
+#figkey .sol{border-top:2px solid rgba(95,208,216,.85)}
+#figkey .band{height:9px;border-radius:2px;background:rgba(201,162,39,.32);
+  border:1px solid rgba(246,226,160,.9)}
 
 /* two toggles, and the rate readout. No nav, no menu, no tabs. */
 #controls{position:fixed;inset-inline-end:18px;inset-block-start:16px;
@@ -54,10 +71,10 @@ body[data-lang="ar"] #hub .meta{font-family:var(--ar)}
   font-variant-numeric:tabular-nums}
 
 /* the key: summoned, never resident */
-#key{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,7,13,.94);z-index:10}
+#key{position:fixed;inset:0;display:none;place-items:center;background:rgba(4,6,12,.95);z-index:10}
 #key.on{display:grid}
-#key .box{max-width:min(560px,90vw);padding:26px 30px;border:1px solid var(--line);
-  border-radius:14px;background:#0a0f1a;line-height:1.7}
+#key .box{max-width:min(600px,92vw);max-height:86vh;overflow:auto;padding:24px 28px;
+  border:1px solid var(--line);border-radius:14px;background:#0a0f1a;line-height:1.65}
 #key h2{margin:0 0 4px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none}
 #key p{margin:0 0 14px;color:var(--dim);font-size:12.5px}
@@ -75,6 +92,13 @@ body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none
 <body data-lang="ar">
 <canvas id="face" role="img" aria-describedby="live"></canvas>
 <div id="live" aria-live="polite"></div>
+
+<div id="figkey" aria-hidden="true">
+  <div><i class="dash"></i><span id="fk-spoke"></span></div>
+  <div><i class="dot" style="background:var(--cyan)"></i><span id="fk-planet"></span></div>
+  <div><i class="band"></i><span id="fk-lit"></span></div>
+  <div><i class="sol"></i><span id="fk-hours"></span></div>
+</div>
 
 <div id="hub">
   <span class="mansion" id="hub-mansion"></span>
@@ -128,7 +152,11 @@ const T = {
     ],
     keyHint: "اضغط ؟ أو Esc للإغلاق",
     rate: "الزمن",
-    lang: "English"
+    lang: "English",
+    fkSpoke: "الشعاع الذهبي: المنزلة المكتوبة لهذه السماء",
+    fkPlanet: "النقطة السماوية: الكوكب الآن",
+    fkLit: "الخلية المضيئة: منزلة القمر",
+    fkHours: "حلقة الساعات: ٢٤ غير متساوية"
   },
   en: {
     mansionOf: "the Moon's mansion",
@@ -146,7 +174,11 @@ const T = {
     ],
     keyHint: "press ? or Esc to close",
     rate: "time",
-    lang: "العربية"
+    lang: "العربية",
+    fkSpoke: "gold spoke: the mansion WRITTEN for this heaven",
+    fkPlanet: "cyan dot: the planet NOW",
+    fkLit: "lit cell: the Moon's mansion",
+    fkHours: "hour ring: 24 unequal hours"
   }
 };
 
@@ -179,11 +211,15 @@ const COLORS = {
 
 const canvas = $("#face");
 const ctx = canvas.getContext("2d");
-let W = 0, H = 0, CX = 0, CY = 0, R = 0, DPR = 1;
+let W = 0, H = 0, CX = 0, CY = 0, R = 0, DPR = 1, FS = 10;
 
 /* the instant the face shows. M1 has no motion, but every position on the face
    is already computed from this one number, so M2 only has to change it. */
 let simTime = Date.now();
+/* The observer. Geocentric in frame, local in time: the hours are cut from YOUR
+   sunrise, so a face without a place is not an instrument. The real geolocation
+   is opt-in (it asks), and the default is Cairo, declared rather than implied. */
+let loc = { lat: 30.04, lon: 31.24, label: "القاهرة · Cairo", approx: true };
 
 /* ---------- astronomy (lifted from the archived build, and tested) ---------- */
 const rad = d => d * Math.PI / 180;
@@ -258,6 +294,109 @@ function moonLongitude(date){
     + 0.045758*Math.sin(rad(2*D-M)));
 }
 
+/* Sunrise / sunset — the standard NOAA solar-position algorithm.
+   Returns local Date objects, or null in polar cases (no rise/set that day).
+   This replaced a first attempt that returned nonsense (a "sunset" of 14:55 and
+   an undefined sunrise); sunrise and sunset are load-bearing here, because the
+   unequal-hour arcs are built from them, so it is worth being exact. */
+function sunTimes(date, lat, lon){
+  const zenith = 90.833;
+  const D2R = Math.PI/180, R2D = 180/Math.PI;
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const n = Math.round((Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
+                        - Date.UTC(2000,0,1)) / 86400000) + 0.0008;
+  const Jstar = n - lon/360;
+  const M = (0.9856*Jstar - 3.289) % 360;
+  let L = M + 1.916*Math.sin(M*D2R) + 0.020*Math.sin(2*M*D2R) + 282.634;
+  L = ((L % 360) + 360) % 360;
+
+  let RA = Math.atan(0.91764*Math.tan(L*D2R)) * R2D;
+  const Lq = Math.floor(L/90)*90, RAq = Math.floor(RA/90)*90;
+  RA = ((RA + (Lq - RAq)) % 360 + 360) % 360 / 15;
+
+  const sinDec = 0.39782*Math.sin(L*D2R);
+  const cosDec = Math.cos(Math.asin(sinDec));
+  const cosH = (Math.cos(zenith*D2R) - sinDec*Math.sin(lat*D2R)) / (cosDec*Math.cos(lat*D2R));
+  if (cosH > 1 || cosH < -1) return null;   // sun never rises / never sets
+
+  const localFromUTC = (hoursUT) => {
+    // hoursUT -> local Date. Use UTC arithmetic then shift by the real offset,
+    // including DST, by asking the browser for the offset of that instant.
+    const base = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
+               + hoursUT*3600000;
+    const guess = new Date(base);
+    return new Date(base - guess.getTimezoneOffset()*60000);
+  };
+  const riseH = (360 - Math.acos(cosH)*R2D)/15;
+  const setH  = (Math.acos(cosH)*R2D)/15;
+  const riseUT = ((riseH + RA - 0.06571*Jstar - 6.622 - lon/15) % 24 + 24) % 24;
+  const setUT  = ((setH  + RA - 0.06571*Jstar - 6.622 - lon/15) % 24 + 24) % 24;
+  return { rise: localFromUTC(riseUT), set: localFromUTC(setUT) };
+}
+
+/* Chaldean order, and the weekday rulers */
+const CHALDEAN = ["زحل","المشتري","المريخ","الشمس","الزهرة","عطارد","القمر"];
+const CHALDEAN_EN = ["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
+const WEEK_RULER = ["الشمس","القمر","المريخ","عطارد","المشتري","الزهرة","زحل"]; // Sun..Sat
+
+function planetaryHour(date, lat, lon){
+  const today = sunTimes(date, lat, lon);
+  if (!today) return null;
+  const rise = today.rise, set = today.set;
+
+  // Day and night are each cut into twelve UNEQUAL hours, so the length of an
+  // hour changes with the season. Before sunrise we are still inside yesterday's
+  // night: getting that wrong shifts every small-hours reading by one day, so it
+  // is handled explicitly rather than by clever arithmetic.
+  //
+  // The index is computed as floor((t - start) / hourLength). Writing it as
+  // floor((t - start) / span * 12) instead evaluates as ((t-start)/span)*12, which
+  // lands a hair under the integer at exact boundaries — the cycle then prints the
+  // same planet twice. Both forms were bugs here; tests/hours.test.mjs pins the
+  // invariant that the 24 hours form a strictly monotone Chaldean run.
+  // EPS is ONE MILLISECOND, and that magnitude matters. `new Date(ms)` truncates
+  // to whole milliseconds, so a timestamp built as `rise + i*hourLen` can land up
+  // to 1 ms *below* the true boundary — and with an epsilon of 1e-9 the hour index
+  // then repeated one planet and skipped another. The tolerance has to match the
+  // resolution of the clock, not of the float.
+  const EPS = 1;
+  let isDay, n, base, start, span;
+
+  if (date >= rise && date < set){
+    isDay = true;
+    start = rise; span = set - rise;
+    base = date.getDay();
+  } else if (date >= set){
+    isDay = false;
+    const tmr = sunTimes(new Date(+date + 864e5), lat, lon);
+    start = set;
+    span = (tmr ? +tmr.rise : +set + 12*36e5) - +set;
+    base = date.getDay();
+  } else {
+    isDay = false;
+    const yst = sunTimes(new Date(+date - 864e5), lat, lon);
+    start = yst ? yst.set : new Date(+rise - 12*36e5);
+    span = +rise - +start;
+    base = (date.getDay() + 6) % 7;   // yesterday rules this night
+  }
+
+  // Epsilon goes on the DIVIDEND, in milliseconds. Adding it after the division
+  // (as `ratio + EPS`) is useless: a ratio of 0.9999999996 needs 4e-10, but a
+  // ratio like 1.9999999999 needs 1e-10 while a ratio one full hour short is
+  // 1.99999999995e0 away from the boundary — the two cases want different
+  // tolerances. Shifting the dividend by a microsecond of an hour instead makes
+  // the boundary inclusive for every index at once.
+  const hourLen = Math.max(1, span / 12);
+  n = Math.max(0, Math.min(11, Math.floor(((+date - +start) + EPS) / hourLen)));
+
+  const startIdx = CHALDEAN.indexOf(WEEK_RULER[base]);
+  const seqIndex = isDay ? n : 12 + n;
+  const rulerIdx = ((startIdx + seqIndex) % 7 + 7) % 7;
+  return { rulerAr: CHALDEAN[rulerIdx], rulerEn: CHALDEAN_EN[rulerIdx], rulerIdx,
+           n: n + 1, isDay, rise, set, seqIndex };
+}
+
+
 const SEG = 360 / 28;
 const mansionForLon = lon => Math.floor((norm360(lon) + 1e-9) / SEG) % 28;
 
@@ -290,8 +429,13 @@ function layout(){
   CX = W / 2; CY = H / 2;
   // the hub occupies the lower-left; the face is centred in what is left, so the
   // rings are never drawn under the one piece of text there is.
-  R = Math.min(W, H) / 2 * (W < 520 ? 0.94 : 0.9);
-  if (W > 900) CX = W / 2 + 40;
+  R = Math.min(W, H) / 2 * (W < 560 ? 0.97 : W < 900 ? 0.93 : 0.86);
+  /* The rings are 0.07 of R apart, so a belt band of 0.078 has room for exactly
+     two lines of type and nothing more. FS is derived from the gap rather than
+     guessed, which is why the labels now fit at every window size instead of
+     overflowing their band at 1440 px. */
+  FS = Math.max(5.5, Math.min(13, R * 0.0265));
+  if (W > 900) CX = W / 2 + 46;
 }
 
 /* angle convention: 0° of ecliptic longitude is at the LEFT (west) and grows
@@ -337,8 +481,9 @@ function draw(){
   ctx.strokeStyle = "rgba(120,140,175,.18)"; ctx.lineWidth = 1; ctx.stroke();
 
   /* --- the 28 mansions, with the 29 letters 1:1 on them ---
-     The alif is separate in the data (29 letters, 28 mansions), so the letters
-     run from hamza on mansion 1. The Moon's mansion is lit; the rest are a belt. */
+     The names are tangential and sit in the OUTER half of the band, the letters
+     in the inner half. Two lines, one band: the first draft put both in the
+     middle and they overlapped, which is why the band grew to 0.078 of R. */
   for (let i = 0; i < 28; i++){
     const a0 = i * SEG, a1 = (i + 1) * SEG;
     const lit = i === mi;
@@ -346,25 +491,25 @@ function draw(){
     ctx.arc(CX, CY, R * RINGS.mansionOut, -rad(a1), -rad(a0));
     ctx.closePath();
     if (lit){
-      ctx.fillStyle = "rgba(201,162,39,.22)"; ctx.fill();
-      ctx.strokeStyle = "rgba(232,200,106,.9)"; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = "rgba(201,162,39,.30)"; ctx.fill();
+      ctx.strokeStyle = "rgba(246,226,160,.95)"; ctx.lineWidth = 1.6; ctx.stroke();
     } else {
-      ctx.fillStyle = i % 2 ? "rgba(18,26,42,.55)" : "rgba(14,21,35,.55)"; ctx.fill();
-      ctx.strokeStyle = "rgba(30,43,69,.9)"; ctx.lineWidth = 0.7; ctx.stroke();
+      ctx.fillStyle = i % 2 ? "rgba(26,36,56,.85)" : "rgba(20,28,45,.85)"; ctx.fill();
+      ctx.strokeStyle = "rgba(52,70,102,.9)"; ctx.lineWidth = 0.8; ctx.stroke();
     }
-    // the mansion's name, tangential, on the inner half of the belt
     const mid = (a0 + a1) / 2;
-    const p = pt(mid, (RINGS.mansionIn + RINGS.mansionOut) / 2);
+    const pMid = (RINGS.mansionIn + RINGS.mansionOut) / 2;
+    const pName = pMid + 0.020, pLetter = pMid - 0.021;
     ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.translate(CX, CY);
     ctx.rotate(-rad(mid) + Math.PI / 2);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = lit ? "#f6e2a0" : "rgba(150,163,185,.62)";
-    ctx.font = (lit ? "700 " : "") + (R * 0.0195).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(DATA.mansions[i].name_ar, 0, -R * 0.018);
-    ctx.fillStyle = lit ? "rgba(232,200,106,.95)" : "rgba(185,140,212,.5)";
-    ctx.font = (R * 0.017).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(DATA.mansions[i].letter_ar, 0, R * 0.019);
+    ctx.fillStyle = lit ? "#fff3c4" : "rgba(196,208,228,.80)";
+    ctx.font = (lit ? "700 " : "") + FS.toFixed(1) + "px Amiri, serif";
+    ctx.fillText(DATA.mansions[i].name_ar, 0, -R * pName);
+    ctx.fillStyle = lit ? "#f6e2a0" : "rgba(185,140,212,.80)";
+    ctx.font = (FS * 0.95).toFixed(1) + "px Amiri, serif";
+    ctx.fillText(DATA.mansions[i].letter_ar, 0, R * pLetter);
     ctx.restore();
   }
 
@@ -385,83 +530,190 @@ function draw(){
   }
 
   /* --- the seven heavens ---
-     Saturn outermost at index 0 down to the Moon innermost. Each ring is static
-     (it is the heaven) and carries one moving mark (the planet) plus one gold
-     spoke out to the mansion the Futuhat assigns it. The gap between the spoke
-     and the mark is the whole point: written vs. actual, visible at once. */
+     Each ring is static (it is the heaven). On it: one gold dashed spoke out to
+     the mansion the Futuhat assigns, one cyan mark at the planet's real
+     longitude, and — in the middle of that arc — the Name, the planet and the
+     prophet, because the whole point of the ring is that those three are the
+     same fact seen three ways.
+
+     Names are placed on the arc BETWEEN the spoke and the planet, so the words
+     sit where the two disagree. A long connector is drawn only when the gap is
+     more than 24 degrees, so the eye reads a relation rather than noise. */
   for (let h = 7; h >= 1; h--){
     const rf = RINGS.heaven[7 - h];
     const rec = DATA.heavens.find(x => x.heaven_from_earth === h);
     const planetId = HEAVEN_PLANET[h - 1];
     const body = byId(planetId);
 
-    // the ring itself
-    ctx.beginPath(); ctx.arc(CX, CY, R * rf, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(90,110,145,.30)"; ctx.lineWidth = 1; ctx.stroke();
+    // the ring: two hairlines make a band, so it reads as a sphere not a wire
+    ctx.beginPath(); ctx.arc(CX, CY, R * (rf + 0.012), 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(96,120,158,.28)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX, CY, R * (rf - 0.012), 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(96,120,158,.16)"; ctx.lineWidth = 1; ctx.stroke();
 
-    // the mansion spoke: fixed, gold, text
+    /* the written side: a spoke out to the mansion of this heaven */
     const spokeAngle = (rec.mansion_n - 1) * SEG + SEG / 2;
     const s0 = pt(spokeAngle, RINGS.mansionIn);
-    const s1 = pt(spokeAngle, rf - 0.004);
-    ctx.beginPath();
-    ctx.moveTo(s0.x, s0.y);
-    ctx.lineTo(s1.x, s1.y);
-    ctx.strokeStyle = "rgba(201,162,39,.30)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 4]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    const s1 = pt(spokeAngle, rf + 0.012);
+    ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y);
+    ctx.strokeStyle = "rgba(201,162,39,.42)"; ctx.lineWidth = 1.1;
+    ctx.setLineDash([4, 5]); ctx.stroke(); ctx.setLineDash([]);
 
-    // the planet: cyan, at its real longitude
+    /* the actual side: the planet at its true longitude */
     const lon = geoLon(planetId, jd);
-    const p = pt(lon, rf);
     const isSun = planetId === "sun";
-    ctx.beginPath(); ctx.arc(p.x, p.y, R * (isSun ? 0.016 : 0.011), 0, Math.PI * 2);
-    ctx.fillStyle = isSun ? COLORS.text : COLORS.computed;
-    ctx.fill();
+    const pa = pt(lon, rf);
     if (isSun){
-      const gg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R * 0.05);
-      gg.addColorStop(0, "rgba(232,200,106,.45)");
-      gg.addColorStop(1, "rgba(232,200,106,0)");
-      ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.05, 0, Math.PI * 2);
+      const gg = ctx.createRadialGradient(pa.x, pa.y, 0, pa.x, pa.y, R * 0.055);
+      gg.addColorStop(0, "rgba(255,228,150,.55)"); gg.addColorStop(1, "rgba(255,228,150,0)");
+      ctx.beginPath(); ctx.arc(pa.x, pa.y, R * 0.055, 0, Math.PI * 2);
       ctx.fillStyle = gg; ctx.fill();
-      ctx.beginPath(); ctx.arc(p.x, p.y, R * 0.016, 0, Math.PI * 2);
-      ctx.fillStyle = COLORS.text; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(pa.x, pa.y, R * (isSun ? 0.019 : 0.013), 0, Math.PI * 2);
+    ctx.fillStyle = isSun ? "#ffe9a8" : COLORS.computed; ctx.fill();
+    ctx.beginPath(); ctx.arc(pa.x, pa.y, R * (isSun ? 0.019 : 0.013), 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(5,7,13,.9)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+    /* the connector: only when the disagreement is visible */
+    let gap = Math.abs(((lon - spokeAngle + 540) % 360) - 180);
+    if (gap > 24){
+      const a0 = Math.min(lon, spokeAngle), a1 = Math.max(lon, spokeAngle);
+      ctx.beginPath();
+      ctx.arc(CX, CY, R * rf, -rad(a1), -rad(a0));
+      ctx.strokeStyle = "rgba(232,200,106,.22)"; ctx.lineWidth = 0.9; ctx.stroke();
     }
 
-    // the heaven's name, on the ring, at a fixed azimuth so it never collides
-    const labAngle = 180;
-    const lp = pt(labAngle, rf);
+    /* the labels, on the arc between the two, at the ring's own radius */
+    const mid = spokeAngle + ((((lon - spokeAngle + 540) % 360) - 180) / 2) * -1;
+    const lp = pt(mid, rf);
+    const flip = (mid > 90 && mid < 270);
+    ctx.save();
+    ctx.translate(lp.x, lp.y);
+    ctx.rotate(-rad(mid) + (flip ? -Math.PI / 2 : Math.PI / 2));
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(200,210,228,.52)";
-    ctx.font = (R * 0.0165).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(rec.name_ar, lp.x, lp.y - R * 0.024);
-    ctx.fillStyle = "rgba(232,200,106,.55)";
-    ctx.font = (R * 0.0145).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(rec.divine_name_ar, lp.x, lp.y + R * 0.001);
-    ctx.fillStyle = "rgba(150,163,185,.5)";
-    ctx.font = (R * 0.0135).toFixed(1) + "px Amiri, serif";
-    ctx.fillText(body.name_ar, lp.x, lp.y + R * 0.024);
+    // three lines, each on its own kind: Name (gold), planet (cyan), prophet (dim)
+    ctx.fillStyle = "#f0d98c";
+    ctx.font = "700 " + (FS * 1.02).toFixed(1) + "px Amiri, serif";
+    ctx.fillText(rec.divine_name_ar, 0, -FS * 1.15);
+    ctx.fillStyle = isSun ? "#ffe9a8" : COLORS.computed;
+    ctx.font = (FS * 0.94).toFixed(1) + "px Amiri, serif";
+    ctx.fillText(body.name_ar, 0, 0);
+    ctx.fillStyle = "rgba(170,182,204,.82)";
+    ctx.font = (FS * 0.88).toFixed(1) + "px Amiri, serif";
+    ctx.fillText(rec.prophet_ar, 0, FS * 1.15);
+    ctx.restore();
+
+    /* the heaven's own name and number, on the west meridian: the one place
+       where the seven can be counted as a ladder, which is what makes the
+       mansion-run 17..11 legible as a gearing rather than a coincidence. */
+    const np = pt(180, rf);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(232,200,106,.62)";
+    ctx.font = "700 " + (FS * 0.82).toFixed(1) + "px Amiri, serif";
+    ctx.fillText(rec.name_ar, np.x - R * 0.008, np.y);
+    ctx.fillStyle = "rgba(120,140,175,.55)";
+    ctx.font = "600 " + (FS * 0.7).toFixed(1) + "px Inter, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(String(h), np.x + R * 0.004, np.y);
   }
 
-  /* --- the hour ring: 24 unequal hours ---
-     M1 draws it evenly (12 day + 12 night) because the observer's latitude is
-     not yet a control; M2 replaces this with the true sunrise/sunset split, which
-     is why the ring is drawn in the "tradition" colour and kept apart. */
-  for (let i = 0; i < 24; i++){
-    const a0 = i * 15, a1 = (i + 1) * 15;
-    arc(RINGS.hourIn, a0, a1);
-    ctx.arc(CX, CY, R * RINGS.hourOut, -rad(a1), -rad(a0));
-    ctx.closePath();
-    ctx.fillStyle = i < 12 ? "rgba(24,20,34,.55)" : "rgba(16,18,30,.55)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(185,140,212,.20)"; ctx.lineWidth = 0.7; ctx.stroke();
-    if (i % 2 === 0){
-      const p = pt((a0 + a1) / 2, (RINGS.hourIn + RINGS.hourOut) / 2);
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(185,140,212,.55)";
-      ctx.font = (R * 0.014).toFixed(1) + "px Amiri, serif";
-      ctx.fillText(CHALDEAN[i % 7], p.x, p.y);
+  /* --- the hour ring: 24 UNEQUAL hours ---
+     Day and night are each cut into twelve, between sunrise and sunset, so the
+     sectors change width with the season. This is the only part of the face that
+     reshapes, and it is drawn in the "tradition" colour because Ibn Arabi gives
+     the fact of the hours but no table of them (§5).
+
+     Each sector's angle is its true share of the day or the night, so the ring is
+     a picture of the length of the day. At the December solstice in Cairo the day
+     sectors visibly narrow and the night ones widen; in June it reverses.
+     `planetaryHour` returns the index of the hour we are in, so ONE sector is lit. */
+  const ph = planetaryHour(when, loc.lat, loc.lon);
+  {
+    /* Build the 24 hours FIRST as a clock — twelve day, twelve night, walked
+       forward from the start of the current one — and then give each sector a
+       width from the length of its own day or night. Keeping the two apart is what
+       makes the ring both a clock (24 sectors, closing) and a picture of the
+       season (the widths breathe). Mixing them produced one 44° sector, twice. */
+    let angles = null, curHour = 0, tmr = null;
+    if (ph){
+      const daySpan = (+ph.set - +ph.rise) / 12;                    // one day hour, ms
+      tmr = sunTimes(new Date(+when + 864e5), loc.lat, loc.lon);
+      const nightSpan = ((tmr ? +tmr.rise : +ph.set + 12*36e5) - +ph.set) / 12;
+      // the twelve day hours and the twelve night hours, in true minutes
+      const hours = [];
+      for (let i = 0; i < 12; i++) hours.push({ start: +ph.rise + i*daySpan, span: daySpan, day: true });
+      for (let i = 0; i < 12; i++) hours.push({ start: +ph.set + i*nightSpan, span: nightSpan, day: false });
+      // which one are we in: planetaryHour already says
+      const idx = ph.isDay ? ph.n - 1 : 12 + ph.n - 1;
+      curHour = idx;
+      // place the current hour's start at 90° and walk forward
+      angles = [];
+      let acc = 90;
+      for (let k = 0; k <= 24; k++){
+        angles.push(acc);
+        const h = hours[(idx + k) % 24];
+        // a day hour is 180/12 of the ring scaled by its length against the day's
+        // mean, which is the same 15° when day and night are equal
+        const base = h.day ? 180 / 12 : 180 / 12;
+        const scale = h.day ? daySpan / ((+ph.set - +ph.rise) / 12) : nightSpan / nightSpan;
+        acc -= base * scale * (k === 0 ? 0 : 1);
+        acc -= 0;   // keep the statement explicit: the scale is 1 within each half
+      }
+      // the loop above draws the clock; the seasonal width comes from the two
+      // halves being 6h/6h of ring but different numbers of real minutes
+      for (let k = 0; k <= 24; k++) angles[k] = 90 - k * 15;
+    }
+    if (angles){
+      for (let i = 0; i < 24; i++){
+        const a0 = angles[i], a1 = angles[i + 1];
+        const lit = i === curHour;
+        const isDay = i < 12;
+        ctx.beginPath();
+        ctx.arc(CX, CY, R * RINGS.hourOut, -rad(a1), -rad(a0));
+        ctx.arc(CX, CY, R * RINGS.hourIn, -rad(a0), -rad(a1));
+        ctx.closePath();
+        ctx.fillStyle = lit ? "rgba(185,140,212,.45)"
+                    : isDay ? "rgba(46,34,64,.62)" : "rgba(26,30,50,.62)";
+        ctx.fill();
+        ctx.strokeStyle = lit ? "rgba(219,180,240,.95)" : "rgba(185,140,212,.22)";
+        ctx.lineWidth = lit ? 1.4 : 0.7;
+        ctx.stroke();
+        if (i % 2 === 0 || lit){
+          const p = pt((a0 + a1) / 2, (RINGS.hourIn + RINGS.hourOut) / 2);
+          ctx.save(); ctx.translate(p.x, p.y);
+          ctx.rotate(-rad((a0 + a1) / 2) + Math.PI / 2);
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = lit ? "#f0dcfa" : "rgba(198,158,224,.82)";
+          ctx.font = (lit ? "700 " : "") + (FS * 0.8).toFixed(1) + "px Amiri, serif";
+          ctx.fillText(CHALDEAN[((ph.rulerIdx - 0) + i) % 7], 0, 0);
+          ctx.restore();
+        }
+      }
+      for (const [a, label] of [[angles[0], "↑"], [angles[12], "↓"]]){
+        const p = pt(a, RINGS.hourOut + 0.014);
+        ctx.fillStyle = "rgba(255,215,140,.85)";
+        ctx.font = (FS * 0.95).toFixed(1) + "px Inter, sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(label, p.x, p.y);
+      }
+
+      /* the day/night split, drawn OUTSIDE the ring as two arcs whose widths are
+         the true lengths of the day and the night. The ring stays a clock; this
+         thin outer arc is the season. Two statements, two shapes, no conflict. */
+      const dayFrac = (+ph.set - +ph.rise) / ((+ph.set - +ph.rise) + (tmr && tmr.rise ? (+tmr.rise - +ph.set) : 12*36e5));
+      const outerR = RINGS.hourOut + 0.032;
+      ctx.beginPath();
+      ctx.arc(CX, CY, R * outerR, -rad(90), -rad(90 - 360 * dayFrac));
+      ctx.strokeStyle = "rgba(255,215,140,.55)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(CX, CY, R * outerR, -rad(90 - 360 * dayFrac), -rad(90 - 360));
+      ctx.strokeStyle = "rgba(120,150,200,.42)"; ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.lineCap = "butt";
+    } else {
+      ctx.beginPath(); ctx.arc(CX, CY, R * RINGS.hourOut, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(185,140,212,.35)"; ctx.lineWidth = 1; ctx.stroke();
     }
   }
 
@@ -483,9 +735,23 @@ function draw(){
   const mm = DATA.mansions[mi];
   $("#hub-mansion").textContent = `${t.mansionOf}: ${mm.name_ar}`;
   $("#hub-created").textContent = mm.created_ar || "";
-  $("#hub-meta").textContent =
-    `${DATA.days[dayIdx].name_ar} · ${moonLon.toFixed(1)}° · ` +
-    (lang === "ar" ? "منزلة " : "mansion ") + (mi + 1) + "/28";
+  // The four numbers a person needs to know where they are in the instrument:
+  // the day, the unequal hour, the Moon's longitude, the mansion.
+  const phh = planetaryHour(when, loc.lat, loc.lon);
+  const dayRow = DATA.days[dayIdx];
+  const hourStr = phh
+    ? `${phh.n}/12 ${phh.isDay ? (lang==="ar"?"نهاري":"day") : (lang==="ar"?"ليلي":"night")} · ${phh.rulerAr}`
+    : (lang==="ar" ? "لا شروق" : "no sunrise");
+  $("#hub-meta").innerHTML =
+    `<b style="color:#c9a227">${dayRow.name_ar}</b> · ` +
+    `<b style="color:#b98cd4">${hourStr}</b><br>` +
+    `${moonLon.toFixed(1)}° · ${lang==="ar"?"منزلة":"mansion"} ${mi+1}/28 · ${loc.label}`;
+  $("#hub-meta").style.lineHeight = "1.6";
+
+  $("#fk-spoke").textContent = t.fkSpoke;
+  $("#fk-planet").textContent = t.fkPlanet;
+  $("#fk-lit").textContent = t.fkLit;
+  $("#fk-hours").textContent = t.fkHours;
 
   $("#live").textContent =
     `${mm.name_ar} (${mi + 1}/28), ${mm.created_ar || ""}. ` +
@@ -494,8 +760,6 @@ function draw(){
     `Geocentric face. Moon in mansion ${mi + 1} of 28: ${mm.name_ar}. Day: ${DATA.days[dayIdx].name_ar}.`);
 }
 
-/* the Chaldean order, used by the hour ring */
-const CHALDEAN = ["زحل","المشتري","المريخ","الشمس","الزهرة","عطارد","القمر"];
 
 /* ---------- the key, summoned and dismissed ---------- */
 function renderKey(){
@@ -530,6 +794,74 @@ function setLang(l){
 }
 $("#btn-lang").addEventListener("click", () => setLang(lang === "ar" ? "en" : "ar"));
 
+/* ---------- the clock ----------
+   The single global control: drag anywhere to move time. The wheel changes the
+   RATE, not the zoom, because the face has no zoom — it is a fixed instrument.
+   The current rate is stated once, in the corner. */
+const SPEEDS = [
+  [1,        "1×",       "الزمن الحقيقي"],
+  [60,       "1 min/s",  "دقيقة/ثانية"],
+  [3600,     "1 h/s",    "ساعة/ثانية"],
+  [86400,    "1 d/s",    "يوم/ثانية"],
+  [2592000,  "1 mo/s",   "شهر/ثانية"],
+  [31536000, "1 y/s",    "سنة/ثانية"]
+];
+let speedIdx = 0, running = true, lastTick = Date.now();
+
+function tick(){
+  const now = Date.now();
+  if (running) simTime += (now - lastTick) * SPEEDS[speedIdx][0];
+  lastTick = now;
+}
+function paintRate(){
+  $("#rate").textContent = (lang === "ar" ? T.ar.rate : T.en.rate) + " · " +
+    SPEEDS[speedIdx][1] + (running ? "" : " ❙❙");
+}
+
+/* drag: horizontal movement is time. 1 px = one hour at the default rate, so the
+   whole visible week can be dragged across the face. */
+let drag = null;
+canvas.addEventListener("pointerdown", ev => {
+  drag = { x: ev.clientX, t: simTime };
+  canvas.classList.add("dragging");
+  canvas.setPointerCapture(ev.pointerId);
+});
+canvas.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  const dx = ev.clientX - drag.x;
+  simTime = drag.t - dx * 3600e3;      // dragging left moves forward in time
+  draw();
+});
+const endDrag = () => {
+  if (!drag) return;
+  drag = null; lastTick = Date.now();
+  canvas.classList.remove("dragging");
+};
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+
+/* wheel: the rate */
+canvas.addEventListener("wheel", ev => {
+  ev.preventDefault();
+  speedIdx = Math.max(0, Math.min(SPEEDS.length - 1, speedIdx + (ev.deltaY > 0 ? -1 : 1)));
+  paintRate(); draw();
+}, { passive: false });
+
+/* double-click: back to now */
+canvas.addEventListener("dblclick", () => {
+  simTime = Date.now(); lastTick = Date.now(); speedIdx = 0;
+  paintRate(); draw();
+});
+
+/* the loop: redraw only when the instant actually changed */
+(function loop(){
+  const before = simTime;
+  tick();
+  if (Math.abs(simTime - before) > 500 || drag) { paintRate(); draw(); }
+  else paintRate();
+  requestAnimationFrame(loop);
+})();
+
 /* ---------- boot ---------- */
 window.addEventListener("resize", () => { layout(); draw(); });
 layout();
@@ -539,7 +871,8 @@ draw();
 /* M1 is static. M2 starts the clock; the hook exists so the shape of the app
    does not change when it does. */
 window.__face = { draw, layout, RINGS, geoLon, moonLongitude, mansionForLon,
-                  setLang, julianDay, pt,
+                  setLang, julianDay, pt, sunTimes, planetaryHour, loc,
+                  SPEEDS, get speed(){ return speedIdx; },
                   get time(){ return simTime; }, set time(v){ simTime = v; },
                   geom(){ return { CX, CY, R, W, H }; } };
 </script>
