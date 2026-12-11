@@ -47,13 +47,17 @@ const api = new Function("document","navigator","window","requestAnimationFrame"
            set zoom(v){ zoom = targetZoom = v; }, set rot(v){ rot = targetRot = v; },
            set follow(v){ follow = v; }, get rot(){return rot;}, get zoom(){return zoom;},
            set time(v){ simTime = v; }, get time(){return simTime;},
+           get camZoom(){ return cam.zoom; },
            geom(){ return {CX, CY, R, W, H}; } };`
 )(doc, {}, win, () => 0);
 
 const [, , outName, iso, z, lang, followS] = process.argv;
 api.layout();
 if (lang) api.setLang(lang);
-api.zoom = +(z || 1);
+/* `z` is either a stop (1, 1.8, 3.2, 5.7) or, with a leading x, a multiplier of
+   the camera's own magnification — the second is what a test needs, because the
+   camera depends on the stage's shape and the render does not want to guess it. */
+api.zoom = z && String(z)[0] === "x" ? api.camZoom * +String(z).slice(1) : +(z || 1);
 api.follow = followS !== "0";
 if (iso) api.time = new Date(iso).getTime();
 api.draw();
