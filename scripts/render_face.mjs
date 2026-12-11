@@ -26,10 +26,12 @@ const seenText = [];
 const origFillText = ctx.fillText.bind(ctx);
 ctx.fillText = (t, x, y) => { seenText.push({t, x: Math.round(x), y: Math.round(y), f: ctx.fillStyle}); origFillText(t, x, y); };
 
+const STAGE_W = +(process.env.STAGE_W || 0), STAGE_H = +(process.env.STAGE_H || 0);
 const el = () => ({ textContent:"", innerHTML:"", dataset:{}, style:{},
   classList:{toggle(){},contains(){return false},add(){},remove(){}},
   setAttribute(){}, getAttribute(){return null}, addEventListener(){},
-  getContext(){return ctx}, clientWidth:W, clientHeight:H, width:W, height:H });
+  getContext(){return ctx}, clientWidth:W, clientHeight:H, width:W, height:H,
+  getBoundingClientRect(){ return { left:0, top:0, width: STAGE_W || W, height: STAGE_H || H }; } });
 const els = new Map();
 const doc = {
   addEventListener(){}, body:{dataset:{}}, documentElement:{lang:"ar",dir:"rtl"},

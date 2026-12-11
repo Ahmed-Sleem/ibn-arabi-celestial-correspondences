@@ -10,9 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 /* ---------------------------------------------------------------------------
-   ONE FACE. Nothing scrolls, nothing is a panel, nothing requires a click to be
-   understood. The stylesheet therefore has no typography for prose: only the
-   hub, which is capped in size by rule (§8 of docs/ONE-VISUALISATION.md).
+   ONE FACE, TWO HALVES. The wheel takes one side of the window and is magnified
+   until it is cut by the edge — half a wheel, read at a size a person can
+   actually read. The other half is not a document and does not scroll: it is the
+   instrument's own faceplate, holding the controls and the state of NOW in
+   labelled rows. Nothing here requires a click to be understood, and no wheel on
+   the page captures the browser's scroll (§8, §19 of docs/ONE-VISUALISATION.md).
    --------------------------------------------------------------------------- */
 :root{
   --bg:#05070d; --ink:#e9e4d7; --dim:#7e8aa2; --line:#1b2537;
@@ -27,26 +30,89 @@ html,body{
   background:var(--bg);color:var(--ink);font-family:var(--ar);
   -webkit-font-smoothing:antialiased;
 }
+/* TWO REAL COLUMNS. The wheel gets its own column, so the panel can never cover
+   the middle of it — an overlay would have hidden the core and the inner rings,
+   which is exactly what the first attempt at this layout did. `direction` on the
+   body flips the pair for English without any rule of its own. */
+body{display:grid;grid-template-columns:minmax(330px,38vw) 1fr;
+  grid-template-rows:100%;}
 body[data-lang="en"]{font-family:var(--en)}
-#face{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}
+/* the stage: the column the wheel lives in */
+#stage{position:relative;overflow:hidden;min-width:0;min-height:0}
+#face{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #face.dragging{cursor:grabbing}
 
-/* the hub: one small text anchor, fixed, never a panel */
-#hub{
-  position:fixed;inset-inline-start:20px;inset-block-end:18px;
-  max-width:min(34ch,46vw);pointer-events:none;line-height:1.5;
-  padding:11px 14px;border-radius:12px;
-  background:rgba(8,12,22,.72);border:1px solid rgba(40,56,84,.9);
-  backdrop-filter:blur(6px);
+/* the panel: the other half. It may scroll INTERNALLY on a short screen — that is
+   the browser's scroll, not a wheel stolen by the canvas — and it never captures
+   the mouse wheel to change anything. */
+#panel{
+  position:relative;min-width:0;
+  display:flex;flex-direction:column;gap:14px;
+  padding:22px 22px 26px;overflow-y:auto;overscroll-behavior:contain;
+  background:linear-gradient(90deg,rgba(8,12,21,.95),rgba(6,9,16,.99));
+  border-inline-end:1px solid rgba(40,56,84,.75);
 }
-#hub .mansion{font-size:17px;font-weight:700;color:var(--gold2);display:block}
-#hub .created{font-size:12.5px;color:var(--ink);opacity:.9;display:block;margin-top:1px}
-#hub .meta{font-size:11px;color:var(--dim);font-family:var(--en);letter-spacing:.04em;
-  display:block;margin-top:7px;font-variant-numeric:tabular-nums}
-body[data-lang="ar"] #hub .meta{font-family:var(--ar)}
+#panel h1{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+  margin:0;font-weight:600;font-family:var(--en)}
+body[data-lang="ar"] #panel h1{font-family:var(--ar);letter-spacing:0;font-size:16px;
+  text-transform:none}
+#panel .now{border:1px solid rgba(40,56,84,.9);border-radius:14px;padding:15px 16px;
+  background:rgba(10,15,26,.72)}
+#panel .now .label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);font-family:var(--en)}
+body[data-lang="ar"] #panel .now .label{font-family:var(--ar);letter-spacing:0;font-size:11px}
+#panel .now .big{font-size:30px;font-weight:700;color:var(--gold2);line-height:1.25;
+  margin-top:3px;display:block}
+#panel .now .sub{font-size:13.5px;color:var(--ink);opacity:.92;margin-top:4px;display:block}
+#panel dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;
+  font-size:12.5px;align-items:baseline}
+#panel dt{color:var(--dim);font-size:11px;letter-spacing:.06em;white-space:nowrap}
+#panel dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+#panel .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#panel .ctl .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);
+  width:100%;font-family:var(--en);margin-bottom:2px}
+body[data-lang="ar"] #panel .ctl .lbl{font-family:var(--ar);letter-spacing:0;font-size:11px}
+#panel .sep{height:1px;background:rgba(40,56,84,.7);margin:2px 0}
+
+#panel table{border-collapse:collapse;width:100%;font-size:11.5px;
+  font-variant-numeric:tabular-nums}
+#panel th{color:var(--dim);font-weight:400;font-size:9px;letter-spacing:.06em;
+  text-align:start;padding:0 5px 4px 0;text-transform:uppercase;font-family:var(--en)}
+body[data-lang="ar"] #panel th{font-family:var(--ar);text-transform:none;letter-spacing:0;font-size:10px}
+#panel td{padding:3px 5px 3px 0;border-top:1px solid rgba(30,42,64,.8);white-space:nowrap}
+#panel td.n{color:var(--dim);font-size:10px}
+#panel td.nm{color:rgba(200,212,232,.75);font-size:11px}
+#panel td.dn{font-weight:700}
+#panel td.lo{color:var(--dim)}
+#panel .hint{margin:6px 0 0;font-size:10.5px;color:var(--dim);line-height:1.6}
+
+/* English reads left to right, so the wheel takes the left column and the panel
+   the right. The grid's own `direction` would flip them, but the panel's internal
+   text must stay LTR while the columns swap, so the order is set explicitly. */
+body[data-lang="en"]{grid-template-columns:1fr minmax(330px,38vw)}
+body[data-lang="en"] #panel{order:2;border-inline-end:none;
+  border-inline-start:1px solid rgba(40,56,84,.75);
+  background:linear-gradient(270deg,rgba(8,12,21,.95),rgba(6,9,16,.99))}
+body[data-lang="en"] #stage{order:1}
+
+/* the mobile panel: on a narrow screen the wheel is the top half and the panel the
+   bottom, because a phone has no second column */
+@media (max-width: 820px){
+  body, body[data-lang="en"]{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 46vh}
+  #stage{order:1}
+  #panel, body[data-lang="en"] #panel{order:2;border-inline:0;
+    border-block-start:1px solid rgba(40,56,84,.75);
+    background:rgba(6,9,16,.98);padding:12px 14px 16px;gap:9px}
+  #panel .now .big{font-size:21px}
+  #panel .now .sub{font-size:11.5px}
+  #panel dl{font-size:11.5px;gap:5px 10px}
+  #panel table{font-size:10px}
+  #panel td{padding:2px 4px 2px 0}
+  #figkey{display:none}
+}
 /* the figure key: the smallest possible legend, always visible, because a face
    nobody can read is a face nobody uses */
-#figkey{position:fixed;inset-inline-start:20px;inset-block-start:16px;
+#figkey{position:absolute;inset-inline-start:14px;inset-block-end:12px;z-index:2;
   display:flex;flex-direction:column;gap:5px;pointer-events:none;
   padding:10px 13px;border-radius:11px;
   background:rgba(8,12,22,.66);border:1px solid rgba(40,56,84,.8)}
@@ -59,16 +125,15 @@ body[data-lang="ar"] #hub .meta{font-family:var(--ar)}
 #figkey .band{height:9px;border-radius:2px;background:rgba(201,162,39,.32);
   border:1px solid rgba(246,226,160,.9)}
 
-/* two toggles, and the rate readout. No nav, no menu, no tabs. */
-#controls{position:fixed;inset-inline-end:18px;inset-block-start:16px;
-  display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+/* the controls are rows inside the panel, not a floating cluster: a floating
+   cluster over the wheel was the old design, and it sat on the drawing */
 .tog{background:transparent;border:1px solid var(--line);color:var(--dim);
   border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;
   letter-spacing:.05em;cursor:pointer;pointer-events:auto}
 .tog:hover{border-color:var(--gold);color:var(--gold2)}
 .tog[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
-#rate{font-family:var(--en);font-size:10.5px;color:var(--dim);letter-spacing:.08em;
-  font-variant-numeric:tabular-nums}
+#rate{font-family:var(--en);font-size:11px;color:var(--gold2);letter-spacing:.06em;
+  font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
 #zoomrow{display:flex;align-items:center;gap:6px}
 .tog.sq{padding:5px 10px;font-size:14px;line-height:1}
 #zoomval{font-family:var(--en);font-size:11px;color:var(--gold2);min-width:34px;
@@ -89,17 +154,8 @@ body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none
 #key .hint{margin-top:16px;font-size:11px;color:var(--dim);font-family:var(--en)}
 
 @media (max-width: 620px){
-  #figkey{inset-inline-start:10px;inset-block-start:10px;padding:7px 9px;gap:3px}
-  #figkey div{font-size:9.5px;gap:6px}
-  #figkey i{width:12px}
-  #hub{inset-inline-start:10px;inset-block-end:10px;max-width:min(30ch,64vw);
-    padding:8px 11px}
-  #hub .mansion{font-size:14px}
-  #hub .created{font-size:10.5px}
-  #hub .meta{font-size:9.5px;margin-top:5px}
-  #controls{inset-inline-end:10px;inset-block-start:10px;gap:6px}
-  .tog{padding:4px 9px;font-size:10px}
-  #zoomval{min-width:26px;font-size:10px}
+  .tog{padding:5px 10px;font-size:11px}
+  #panel .ctl{gap:6px}
 }
 /* the hidden live region: the face is a canvas, but a screen reader still needs
    the state in words, and a test needs something to assert on */
@@ -107,33 +163,64 @@ body[data-lang="ar"] #key h2{letter-spacing:0;font-size:16px;text-transform:none
 </style>
 </head>
 <body data-lang="ar">
-<canvas id="face" role="img" aria-describedby="live"></canvas>
+<div id="stage">
+  <canvas id="face" role="img" aria-describedby="live"></canvas>
+  <div id="figkey" aria-hidden="true">
+    <div><i class="dash"></i><span id="fk-spoke"></span></div>
+    <div><i class="dot" style="background:var(--cyan)"></i><span id="fk-planet"></span></div>
+    <div><i class="band"></i><span id="fk-lit"></span></div>
+    <div><i class="sol"></i><span id="fk-hours"></span></div>
+  </div>
+</div>
 <div id="live" aria-live="polite"></div>
 
-<div id="figkey" aria-hidden="true">
-  <div><i class="dash"></i><span id="fk-spoke"></span></div>
-  <div><i class="dot" style="background:var(--cyan)"></i><span id="fk-planet"></span></div>
-  <div><i class="band"></i><span id="fk-lit"></span></div>
-  <div><i class="sol"></i><span id="fk-hours"></span></div>
-</div>
+<aside id="panel">
+  <h1 id="panel-title"></h1>
 
-<div id="hub">
-  <span class="mansion" id="hub-mansion"></span>
-  <span class="created" id="hub-created"></span>
-  <span class="meta" id="hub-meta"></span>
-</div>
+  <div class="now">
+    <span class="label" id="now-label"></span>
+    <span class="big" id="hub-mansion"></span>
+    <span class="sub" id="hub-created"></span>
+  </div>
 
-<div id="controls">
-  <button class="tog" id="btn-lang" type="button">English</button>
-  <button class="tog" id="btn-key" type="button">؟</button>
-  <div id="zoomrow">
+  <dl id="now-rows"></dl>
+
+  <div class="sep"></div>
+  <div class="ctl"><span class="lbl" id="lbl-heavens"></span></div>
+  <table id="heavens"></table>
+
+  <div class="sep"></div>
+  <div class="ctl">
+    <span class="lbl" id="lbl-zoom"></span>
     <button class="tog sq" id="btn-zout" type="button" aria-label="−">−</button>
     <span id="zoomval">1×</span>
     <button class="tog sq" id="btn-zin" type="button" aria-label="+">+</button>
-    <button class="tog" id="btn-follow" type="button" aria-pressed="true">⟳</button>
+    <button class="tog" id="btn-follow" type="button" aria-pressed="true" aria-label="follow">⟳</button>
   </div>
-  <span id="rate"></span>
-</div>
+
+  <div class="ctl">
+    <span class="lbl" id="lbl-turn"></span>
+    <button class="tog sq" id="btn-ccw" type="button" aria-label="turn back">↺</button>
+    <button class="tog sq" id="btn-cw" type="button" aria-label="turn on">↻</button>
+  </div>
+
+  <div class="ctl">
+    <span class="lbl" id="lbl-time"></span>
+    <button class="tog sq" id="btn-slower" type="button" aria-label="slower">−</button>
+    <span id="rate"></span>
+    <button class="tog sq" id="btn-faster" type="button" aria-label="faster">+</button>
+    <button class="tog" id="btn-pause" type="button">❙❙</button>
+    <button class="tog" id="btn-now" type="button">⟲</button>
+  </div>
+
+  <div class="ctl">
+    <button class="tog" id="btn-lang" type="button">English</button>
+    <button class="tog" id="btn-key" type="button">؟</button>
+  </div>
+
+  <div id="hub-meta" hidden></div>
+  <p class="hint" id="panel-hint"></p>
+</aside>
 
 <div id="key" role="dialog" aria-label="key">
   <div class="box">
@@ -207,6 +294,9 @@ const T = {
 
 let lang = "ar";
 const $ = s => document.querySelector(s);
+/* the two halves of the window: the stage holds the wheel, the panel holds words */
+const stageEl = document.getElementById("stage") || document.body;
+const setText = (sel, v) => { const e = document.querySelector(sel); if (e) e.textContent = v; };
 
 /* ---------- the rings, as fractions of the face radius ----------
    Stated once, here, and asserted by tests/face.test.mjs. Every other number in
@@ -442,23 +532,40 @@ function geoLon(id, jd){
 /* ---------- layout: the one place screen geometry is decided ---------- */
 function layout(){
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
+  /* THE STAGE IS THE WHEEL'S HALF, not the window. The wheel is sized to the stage
+     and deliberately overflows it: the present sits near the top of the stage and
+     the rest of the wheel runs off the bottom and the far edge. That overspill is
+     the point — it is what lets the belt be read at 2.4x on a laptop. */
+  const box = stageEl.getBoundingClientRect ? stageEl.getBoundingClientRect() : null;
+  W = Math.max(160, Math.round((box && box.width) || window.innerWidth));
+  H = Math.max(160, Math.round((box && box.height) || window.innerHeight));
   canvas.width = Math.round(W * DPR);
   canvas.height = Math.round(H * DPR);
   canvas.style.width = W + "px";
   canvas.style.height = H + "px";
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   CX = W / 2; CY = H / 2;
-  // the hub occupies the lower-left; the face is centred in what is left, so the
-  // rings are never drawn under the one piece of text there is.
-  R = Math.min(W, H) / 2 * (W < 560 ? 0.97 : W < 900 ? 0.94 : 0.90);
+  /* R is the whole wheel's radius — larger than the stage in both directions on
+     purpose; the camera decides how much of it is in frame. */
+  R = Math.max(W, H) * 0.62;
   /* The rings are 0.07 of R apart, so a belt band of 0.078 has room for exactly
      two lines of type and nothing more. FS is derived from the gap rather than
-     guessed, which is why the labels now fit at every window size instead of
-     overflowing their band at 1440 px. */
-  FS = Math.max(6, Math.min(15, R * 0.0282));
-  if (W > 900) CX = W / 2 + 46;
+     guessed, which is why the labels fit at every stage size. */
+  FS = Math.max(6, Math.min(17, R * 0.0282));
+  cam = defaultCam();
+  zoom = targetZoom = cam.zoom;
+}
+
+/* the default camera for a stage this shape: the belt's outer edge pinned near the
+   top, magnified until the band is comfortably wide and the rest has run off-frame */
+function defaultCam(){
+  /* The belt's outer edge is pinned near the top and the wheel's centre is placed
+     just below the middle of the stage, which is what makes the near half of the
+     wheel — the readable half — fill the frame. `zoom` is a ratio of the wheel's
+     own radius, so the number means the same thing on any screen. */
+  const z = Math.max(1.2, Math.min(2.6, (Math.min(W, H) * 0.95) / (2 * R)));
+  return { zoom: z, focus: RINGS.mansionOut, cx: 0.5,
+           cy: Math.max(0.06, 0.5 - (R * RINGS.mansionOut * z) / H + 0.10) };
 }
 
 /* ---------- the camera ----------
@@ -481,44 +588,69 @@ let zoom = 1, targetZoom = 1;
 let rot = 0, targetRot = 0;
 let follow = true;
 let targetRotUser = null;   // a hand-turned wheel, or a still frame's camera
-const FOCUS_F = 0.90;                       // the radius the camera magnifies about:
-                                            // the belt's own outer edge, i.e. "now"
+/* { zoom, focus, cx, cy }: the magnification, the radius pinned at (cx·W, cy·H) */
+let cam = { zoom: 1, focus: 0.80, cx: 0.5, cy: 0.5 };
 const screenAngle = d => d + rot;
-const rr = f => R * f * zoom;               // a face-fraction as a length in pixels
+const rr = f => R * f * cam.zoom * lensScale();   // a face-fraction as a length in pixels
 
-/* where the face's centre ends up on screen; it slides down as we zoom in */
+/* where the wheel's CENTRE lands on the stage. `focus` is the radius pinned at
+   (cx·W, cy·H) — the belt's outer edge by default, i.e. the top of the frame is
+   where "now" is. The rest of the wheel falls away below and to the sides. */
 function origin(){
-  return { x: CX, y: CY + R * FOCUS_F * (zoom - 1) };
+  /* The pinned point is the one at the TOP of the frame — which, because the wheel
+     is turned by `rot`, is the present. The centre is therefore straight DOWN from
+     it, by the focus radius. Pinning along the rotated direction instead (an
+     earlier version did) sent the wheel's centre off at an angle and the belt out
+     of the side of the frame. */
+  return {
+    x: W * cam.cx,
+    y: H * cam.cy + R * cam.focus * cam.zoom
+  };
 }
-function cam(x, y){
-  const fx = CX, fy = CY - R * FOCUS_F;
-  return { x: fx + (x - fx) * zoom, y: fy + (y - fy) * zoom };
+/* the wheel's own magnification about the stage focus — the "turn the wheel and
+   lean in" lens, distinct from the camera's "sit closer" */
+const lensScale = () => zoom;
+function lens(x, y){
+  const f = { x: W * cam.cx, y: H * cam.cy };
+  return { x: f.x + (x - f.x) * lensScale(), y: f.y + (y - f.y) * lensScale() };
 }
+/* apply the camera to a point already in wheel pixels */
+function applyCam(x, y){
+  const o = origin();
+  return { x: o.x + (x - CX) * cam.zoom, y: o.y + (y - CY) * cam.zoom };
+}
+/* The wheel's magnification is `zoom` times the camera's own; the camera's is a
+   reading choice (how close the instrument sits), the wheel's is part of the
+   instrument (how big a dial is). Setting api.zoom = 1 therefore returns the whole
+   FACE, not the whole camera, which is what a still frame of the face needs. */
+const wheelZoom = () => zoom * cam.zoom;
 
 /* a point in the rotating sky */
 function pt(angleDeg, radiusFrac){
   const a = rad(screenAngle(angleDeg));
-  return cam(CX + Math.cos(a) * R * radiusFrac, CY - Math.sin(a) * R * radiusFrac);
+  const p = applyCam(CX + Math.cos(a) * R * radiusFrac, CY - Math.sin(a) * R * radiusFrac);
+  return lens(p.x, p.y);
 }
 /* a point on the INNER clock, which never turns: a clock face that spun would be
    useless. The hour ring and the day/night arc are therefore drawn unrotated,
    with "now" always at the top. */
 function ptF(angleDeg, radiusFrac){
   const a = rad(angleDeg);
-  return cam(CX + Math.cos(a) * R * radiusFrac, CY - Math.sin(a) * R * radiusFrac);
+  const p = applyCam(CX + Math.cos(a) * R * radiusFrac, CY - Math.sin(a) * R * radiusFrac);
+  return lens(p.x, p.y);
 }
 
 /* an arc drawn in ECLIPTIC angles must be rotated to the screen; passing the
    rotated bounds through `-(a + rot)` keeps the sweep direction right for every
    sign of rot, which taking the two endpoints separately would not. */
 function arc(radiusFrac, a0, a1){
-  const o = origin();
+  const o = lens(origin().x, origin().y);
   ctx.beginPath();
   ctx.arc(o.x, o.y, rr(radiusFrac), -rad(screenAngle(a1)), -rad(screenAngle(a0)));
 }
 /* the same for the fixed inner dial */
 function arcF(radiusFrac, a0, a1){
-  const o = origin();
+  const o = lens(origin().x, origin().y);
   ctx.beginPath();
   ctx.arc(o.x, o.y, rr(radiusFrac), -rad(a1), -rad(a0));
 }
@@ -543,7 +675,7 @@ function splitAtTop(p0, p1){
   return out;
 }
 function bandSky(fIn, fOut, a0, a1){
-  const o = origin();
+  const o = lens(origin().x, origin().y);
   for (const [q0, q1] of splitAtTop(screenAngle(a0), screenAngle(a1))){
     ctx.beginPath();
     // canvas angles are the NEGATION of screen angles, so the short way round is
@@ -556,7 +688,7 @@ function bandSky(fIn, fOut, a0, a1){
 }
 /* the same, on the dial that never turns */
 function bandFixed(fIn, fOut, a0, a1){
-  const o = origin();
+  const o = lens(origin().x, origin().y);
   for (const [q0, q1] of splitAtTop(a0, a1)){
     ctx.beginPath();
     ctx.arc(o.x, o.y, rr(fOut), -rad(q1), -rad(q0));
@@ -591,7 +723,7 @@ function radialText(skyDeg, radiusFrac, fn){
 
 /* a bare circle at a fraction of the face: magnified with everything else */
 function ring(radiusFrac){
-  const o = origin();
+  const o = lens(origin().x, origin().y);
   ctx.beginPath(); ctx.arc(o.x, o.y, rr(radiusFrac), 0, Math.PI * 2);
 }
 
@@ -617,11 +749,18 @@ function draw(){
 
   /* --- the ground: the domain of the fixed stars, out to the ʿArsh --- */
   const O = origin();
-  const g = ctx.createRadialGradient(O.x, O.y, rr(0.2), O.x, O.y, rr(1));
+  const OL = lens(O.x, O.y);
+  const g = ctx.createRadialGradient(OL.x, OL.y, rr(0.2), OL.x, OL.y, rr(1));
   g.addColorStop(0, "rgba(12,18,32,1)");
   g.addColorStop(0.72, "rgba(8,12,22,1)");
   g.addColorStop(1, "rgba(4,6,12,1)");
   ctx.fillStyle = "#05070d"; ctx.fillRect(0, 0, W, H);
+  if (!stageEl.getBoundingClientRect) { /* a headless stub: no clipping path */ }
+  else {
+    /* clip to the stage's own column, so the dial's platter cannot spill into the
+       panel's column when the wheel is larger than its stage */
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  }
   ring(1);
   ctx.fillStyle = g; ctx.fill();
 
@@ -663,11 +802,14 @@ function draw(){
        the neighbours keep their words, the rest keep their cells. The fall-off is
        gentle so the edge of the readable neighbourhood is not a hard seam. */
     const keep = around <= 1 ? 1 : around === 2 ? 0.9 : around === 3 ? 0.6 : 0.2;
-    const fade = zoom > 1.35 ? keep : 1;
+    const fade = wheelZoom() > 1.35 ? keep : 1;
     /* magnified, most of the belt is outside the window. The words are only worth
        drawing where they will be read — and this is also what keeps a still frame
        honest: nothing is printed off the face. */
-    if (!onScreen(pt(mid, pName), 2)) continue;        // no save() has happened yet
+    /* ...but a whole-face frame has room for all twenty-eight, and a still frame
+       of the whole face should show all twenty-eight: cull only when the wheel is
+       magnified past its own radius. */
+    if (wheelZoom() > 1.02 && !onScreen(pt(mid, pName), 2)) continue;
     radialText(mid, pName, () => {
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = lit ? "#fff3c4" : `rgba(200,212,232,${(0.92 * fade).toFixed(2)})`;
@@ -715,13 +857,19 @@ function draw(){
     const planetId = HEAVEN_PLANET[h - 1];
     const body = byId(planetId);
     const lon = geoLon(planetId, jd);
-    /* when the camera is close, a heaven is only drawn and named if it is near the
-       top of the frame: a magnified face is ONE thing, not seven rings sliced off
-       at the edges. The cut is on the PLANET's angle, which is what the eye is
-       following once the wheel is turned. */
-    if (zoom > 1.35){
-      const off = Math.abs(((screenAngle(lon) - 90 + 540) % 360) - 180);
-      if (off > 55) continue;
+    /* A ring is drawn if any part of it is on the stage. Most of the wheel is off
+       frame by design now, so the test is the ring's nearest point, not its
+       label's angle: at close range the ring that carries the Moon is a wide arc
+       across the whole window even when its label has been culled. */
+    {
+      /* distance from the wheel's centre (which may be far off-stage) to the
+         farthest corner of the stage: if the ring is entirely outside that, none
+         of it can be seen */
+      const o = origin();
+      const corner = Math.max(
+        Math.hypot(o.x, o.y), Math.hypot(W - o.x, o.y),
+        Math.hypot(o.x, H - o.y), Math.hypot(W - o.x, H - o.y));
+      if (rr(rf - 0.012) > corner) continue;
     }
 
     // the ring: two hairlines make a band, so it reads as a sphere not a wire
@@ -764,7 +912,7 @@ function draw(){
        planet, because that is where the two disagree and the gap is the point. At
        close range there is room to attach them to the mark itself, so the Name
        goes just outside the planet and the planet just inside it. */
-    const mid = zoom > 1.35 ? lon
+    const mid = wheelZoom() > 1.35 ? lon
               : spokeAngle + ((((lon - spokeAngle + 540) % 360) - 180) / 2) * -1;
     const lp = pt(mid, rf);
     /* A label is anchored where its planet is and moved only along the arc, which
@@ -773,6 +921,14 @@ function draw(){
        gives up its WORDS and keeps its MARK: the key says what a mark is, and a
        word printed over another word is not a word. */
     if (!onScreen(lp, 2)) continue;
+    /* At the opening camera the wheel is magnified and the panel already lists all
+       seven heavens with their written mansions and true longitudes. Naming only
+       the ones near the top keeps the stage to "this moment" instead of a cluster
+       of overlapping words — the table has the rest. */
+    if (cam.zoom > 1.6){
+      const near = Math.abs(((screenAngle(lon) - 90 + 540) % 360) - 180);
+      if (near > 46) continue;
+    }
     const minGap = Math.max(34, FS * zoom * 3.4);
     let placed = null;
     for (const step of [0, 6, -6, 12, -12, 18, -18, 24, -24]){
@@ -794,8 +950,8 @@ function draw(){
        Name sits just OUTSIDE its own ring and the planet just INSIDE it — one
        line on each side, each belonging unmistakably to its own heaven — and the
        prophet appears only when the camera is close enough to have room for it. */
-    const bfs = Math.max(7, FS * zoom) * (zoom > 1.35 ? 0.9 : 1);
-    if (zoom > 1.35){
+    const bfs = Math.max(7, FS * zoom) * (wheelZoom() > 1.35 ? 0.9 : 1);
+    if (wheelZoom() > 1.35){
       /* Name outside the ring, planet inside it, and both clear of the DISC: at
          this magnification the planet is a 14 px dot, and a word printed across it
          is a word nobody can read. */
@@ -822,7 +978,11 @@ function draw(){
     /* drawn on the west meridian BEFORE the camera turns the sky, so it has to be
        placed where the meridian actually ended up after the turn */
     const np = pt(180, rf);
-    if (zoom > 1.35) continue;      // the ladder is a whole-face reading
+    /* the ladder of heaven names on the west meridian is a WHOLE-FACE reading:
+       it only makes sense when the whole wheel fits the stage. On a magnified
+       stage the names collide with each other, and the panel's table lists all
+       seven anyway. */
+    if (rr(RINGS.atlas) * 2 > Math.min(W, H) * 1.02) continue;
     if (!onScreen(np, 60)) continue;
     ctx.textAlign = "right"; ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(232,200,106,.72)";
@@ -869,7 +1029,7 @@ function draw(){
        is nearly invisible, and the ring is one of the four things a person must be
        able to see without being told. */
     ring(RINGS.hourOut);
-    ctx.arc(O.x, O.y, rr(RINGS.hourIn), 0, Math.PI * 2, true);
+    ctx.arc(OL.x, OL.y, rr(RINGS.hourIn), 0, Math.PI * 2, true);
     ctx.fillStyle = "rgba(4,7,14,.92)"; ctx.fill();
     // build absolute angles starting from the current hour's start
     const abs = new Array(25);
@@ -917,11 +1077,11 @@ function draw(){
        the day and the night. The dial stays a dial; the season is its own shape. */
     const outerR = RINGS.hourOut + 0.032;
     ctx.beginPath();
-    ctx.arc(O.x, O.y, rr(outerR), -rad(90), -rad(90 - 360 * dayFrac));
+    ctx.arc(OL.x, OL.y, rr(outerR), -rad(90), -rad(90 - 360 * dayFrac));
     ctx.strokeStyle = "rgba(255,215,140,.55)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(O.x, O.y, rr(outerR), -rad(90 - 360 * dayFrac), -rad(90 - 360));
+    ctx.arc(OL.x, OL.y, rr(outerR), -rad(90 - 360 * dayFrac), -rad(90 - 360));
     ctx.strokeStyle = "rgba(120,150,200,.42)"; ctx.lineWidth = 2.4;
     ctx.stroke();
     ctx.lineCap = "butt";
@@ -934,7 +1094,7 @@ function draw(){
   /* --- the present mark: a single gold needle at the top of the frame, so that
      "top" always means "now" whether the sky has been turned by the camera or by
      the hand, and the eye has a fixed place to return to. --- */
-  if (zoom < 1.15) {
+  if (wheelZoom() < 1.15) {
     const topY = O.y - rr(1.005);
     const notch = Math.max(6, R * 0.012);
     ctx.beginPath();
@@ -947,32 +1107,34 @@ function draw(){
 
   /* --- the core: the sublunary world, a bead at rest and a lens on focus --- */
   const coreR = rr(RINGS.coreOut);
-  const cg = ctx.createRadialGradient(O.x, O.y, 0, O.x, O.y, coreR);
+  const cg = ctx.createRadialGradient(OL.x, OL.y, 0, OL.x, OL.y, coreR);
   cg.addColorStop(0, "rgba(232,200,106,.20)");
   cg.addColorStop(0.55, "rgba(95,208,216,.10)");
   cg.addColorStop(1, "rgba(10,15,26,0)");
-  ctx.beginPath(); ctx.arc(O.x, O.y, coreR, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(OL.x, OL.y, coreR, 0, Math.PI * 2);
   ctx.fillStyle = cg; ctx.fill();
-  ctx.beginPath(); ctx.arc(O.x, O.y, coreR, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(OL.x, OL.y, coreR, 0, Math.PI * 2);
   ctx.strokeStyle = "rgba(120,140,175,.22)"; ctx.lineWidth = 1; ctx.stroke();
   // the Earth: the point you stand on, and the centre of the instrument
-  ctx.beginPath(); ctx.arc(O.x, O.y, Math.max(3, rr(0.008)), 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(OL.x, OL.y, Math.max(3, rr(0.008)), 0, Math.PI * 2);
   ctx.fillStyle = "#dfe6f2"; ctx.fill();
 
   /* --- the focus: when the camera is close, the two or three facts that are the
      whole of the moment, written large where the eye already is. At rest it says
      the same thing the hub says; magnified it is the only text in the frame, which
      is the point of "see only the present". --- */
-  if (zoom > 1.35){
+  if (wheelZoom() > 1.35){
     const mm2 = DATA.mansions[mi];
     const phf = planetaryHour(when, loc.lat, loc.lon);
-    const base = Math.min(30, Math.max(15, R * 0.042));
+    const base = Math.max(15, Math.min(26, W * 0.03));
     const cx2 = W / 2;
     // just inside the belt, where the eye already is after the mansion is read
-    const yTop = O.y - rr(RINGS.mansionIn) + base * 3.1;
+    /* pinned to the STAGE, not to the wheel: at 4x the wheel's own radii are
+       thousands of pixels away and the plate would be printed off the frame */
+    const yTop = Math.min(H * 0.5, H * 0.30 + base * 1.2);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     // the plate: a dark ground so no ring can run through the words
-    const pw = Math.max(220, R * 0.62), ph = base * 2.5;
+    const pw = Math.min(W * 0.9, Math.max(220, W * 0.5)), ph = base * 2.5;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(cx2 - pw/2, yTop - ph/2, pw, ph, 10) : ctx.rect(cx2 - pw/2, yTop - ph/2, pw, ph);
     ctx.fillStyle = "rgba(6,10,18,.86)"; ctx.fill();
@@ -989,21 +1151,71 @@ function draw(){
 
   /* --- the hub: one phrase, the cosmological content of the moment --- */
   const mm = DATA.mansions[mi];
-  $("#hub-mansion").textContent = `${t.mansionOf}: ${mm.name_ar}`;
-  $("#hub-created").textContent = mm.created_ar || "";
-  // The four numbers a person needs to know where they are in the instrument:
-  // the day, the unequal hour, the Moon's longitude, the mansion.
   const phh = planetaryHour(when, loc.lat, loc.lon);
   const dayRow = DATA.days[dayIdx];
-  const hourStr = phh
-    ? `${phh.n}/12 ${phh.isDay ? (lang==="ar"?"نهاري":"day") : (lang==="ar"?"ليلي":"night")} · ${phh.rulerAr}`
-    : (lang==="ar" ? "لا شروق" : "no sunrise");
+  setText("#hub-mansion", `${mm.name_ar}`);
+  setText("#hub-created", mm.created_ar || "");
+
+  /* THE PANEL'S ROWS. Each row is a fact and its value, labelled in the open, so
+     that no reading requires knowing the instrument's conventions first. When the
+     face was one wheel with a small hub, these had to be squeezed into one line. */
+  const tmr = sunTimes(new Date(+when + 864e5), loc.lat, loc.lon);
+  const dayMs = phh ? +phh.set - +phh.rise : 0;
+  const nightMs = phh && tmr && tmr.rise ? +tmr.rise - +phh.set : 0;
+  const L = lang === "ar";
+  const rows = [
+    [L ? "اليوم" : "Day", dayRow.name_ar, "#e8c86a"],
+    [L ? "الساعة" : "Hour", phh ? `${phh.n}/12 · ${phh.rulerAr}` : "—", "#c496e2"],
+    [L ? "المنزلة" : "Mansion", `${mm.name_ar} · ${mi + 1}/28`, "#c9a227"],
+    [L ? "القمر" : "Moon", `${moonLon.toFixed(1)}°`, "#5fd0d8"],
+    [L ? "الليل والنهار" : "Day / night",
+      phh ? `${(dayMs/36e5).toFixed(2)} h · ${(nightMs/36e5).toFixed(2)} h` : "—", "#ffe9a8"],
+    [L ? "الموقع" : "Observer", loc.label, "#8b93a5"]
+  ];
+  $("#now-rows").innerHTML = rows.map(([k, v, c]) =>
+    `<dt>${k}</dt><dd style="color:${c}">${v}</dd>`).join("");
+
+  /* THE SEVEN HEAVENS, IN WORDS. The wheel draws them; at 2.4x only two or three
+     of them are on the stage at any moment, so the panel lists all seven with the
+     mansion WRITTEN for each and the planet's TRUE longitude. That pair of columns
+     is the instrument's central find: the written mansions run 17..11, one apart,
+     while the planets stand wherever they actually are — so the gap between the
+     two columns is the information, and it is readable without the wheel. */
+  const heavensHtml = DATA.heavens
+    .slice()
+    .sort((a, b) => a.heaven_from_earth - b.heaven_from_earth)
+    .map(h => {
+      const pid = HEAVEN_PLANET[h.heaven_from_earth - 1];
+      const pl = byId(pid);
+      const ln = geoLon(pid, jd);
+      return `<tr>
+        <td class="n">${h.heaven_from_earth}</td>
+        <td class="nm">${h.name_ar}</td>
+        <td class="dn" style="color:${COLORS.fromtext}">${h.divine_name_ar}</td>
+        <td class="pl" style="color:${COLORS.computed}">${pl.name_ar}</td>
+        <td class="ms">${DATA.mansions[h.mansion_n - 1].name_ar}</td>
+        <td class="lo">${ln.toFixed(0)}°</td>
+      </tr>`;
+    }).join("");
+  if ($("#heavens")) $("#heavens").innerHTML =
+    `<thead><tr><th>#</th><th>${L ? "السماء" : "heaven"}</th><th>${L ? "الاسم" : "Name"}</th>` +
+    `<th>${L ? "الكوكب" : "planet"}</th><th>${L ? "المنزلة المكتوبة" : "written mansion"}</th>` +
+    `<th>${L ? "الآن" : "now"}</th></tr></thead><tbody>${heavensHtml}</tbody>`;
+  $("#panel-title").textContent = L ? "الوجه" : "The face";
+  $("#now-label").textContent = L ? "الآن" : "Now";
+  $("#lbl-zoom").textContent = L ? "التكبير" : "Magnification";
+  $("#lbl-turn").textContent = L ? "التدوير" : "Turn the wheel";
+  $("#lbl-time").textContent = L ? "الزمن" : "Time";
+  setText("#lbl-heavens", L ? "السماوات السبع" : "The seven heavens");
+  $("#panel-hint").textContent = L
+    ? "اسحب الوجه أفقياً لتحريك الزمن، ورأسياً لإدارته. لا تأخذ الصفحة عجلة الفأرة."
+    : "Drag the face sideways to move time, vertically to turn it. The page never takes the scroll wheel.";
+
+  /* the hub keeps its own content for the tests and for a screen reader */
   $("#hub-meta").innerHTML =
     `<b style="color:#c9a227">${dayRow.name_ar}</b> · ` +
-    `<b style="color:#b98cd4">${hourStr}</b><br>` +
-    `${moonLon.toFixed(1)}° · ${lang==="ar"?"منزلة":"mansion"} ${mi+1}/28 · ${loc.label}`;
-  $("#hub-meta").style.lineHeight = "1.6";
-
+    `<b style="color:#b98cd4">${phh ? phh.n + "/12" : "—"}</b> · ` +
+    `${moonLon.toFixed(1)}° · ${mi + 1}/28 · ${loc.label}`;
   $("#fk-spoke").textContent = t.fkSpoke;
   $("#fk-planet").textContent = t.fkPlanet;
   $("#fk-lit").textContent = t.fkLit;
@@ -1014,6 +1226,7 @@ function draw(){
     `${DATA.days[dayIdx].name_ar}. Moon at ${moonLon.toFixed(1)} degrees.`;
   canvas.setAttribute("aria-label",
     `Geocentric face. Moon in mansion ${mi + 1} of 28: ${mm.name_ar}. Day: ${DATA.days[dayIdx].name_ar}.`);
+  ctx.restore();   // the stage clip
 }
 
 
@@ -1129,18 +1342,10 @@ const endDrag = () => {
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 
-/* wheel: the rate. With Ctrl/Cmd — the browser's own zoom gesture — it magnifies
-   instead, so the same motion means the same thing here as everywhere else. */
-canvas.addEventListener("wheel", ev => {
-  ev.preventDefault();
-  if (ev.ctrlKey || ev.metaKey){
-    stepZoom(ev.deltaY > 0 ? -1 : 1);
-    draw();
-    return;
-  }
-  speedIdx = Math.max(0, Math.min(SPEEDS.length - 1, speedIdx + (ev.deltaY > 0 ? -1 : 1)));
-  paintRate(); draw();
-}, { passive: false });
+/* NO WHEEL CAPTURE. The scroll wheel belongs to the browser: it scrolls the panel
+   and it magnifies the page, and this instrument takes neither away. Every control
+   the wheel used to carry is a button on the panel now. */
+
 
 /* double-click: back to now, and back to the whole face */
 canvas.addEventListener("dblclick", () => {
@@ -1153,24 +1358,50 @@ canvas.addEventListener("dblclick", () => {
    Three stops rather than a free scale: a face is either whole, or the present
    sector fills the frame, or you are close enough to count the hours. A
    continuous zoom would be a slider nobody wants on a dial. */
-const ZOOMS = [1, 1.7, 2.6];
-function paintZoom(){
-  let i = 0;
-  for (let k = 0; k < ZOOMS.length; k++) if (Math.abs(ZOOMS[k] - targetZoom) < 1e-6) i = k;
-  $("#zoomval").textContent = ZOOMS[i].toFixed(ZOOMS[i] % 1 ? 1 : 0) + "×";
-  $("btn-follow").setAttribute("aria-pressed", follow ? "true" : "false");
-}
+/* Five stops, not a slider: the wheel is either seen whole, or a sector of it is
+   filling the stage and the rest has run off the edge. There is no free scale,
+   because a dial you can set to any size is a dial nobody sets. */
+const ZOOMS = [1.4, 1.9, 2.4, 3.1, 4.0];
 function stepZoom(dir){
-  let i = 0;
-  for (let k = 0; k < ZOOMS.length; k++) if (Math.abs(ZOOMS[k] - targetZoom) < 1e-6) i = k;
+  let i = ZOOMS.reduce((best, z, k) =>
+    Math.abs(z - targetZoom) < Math.abs(ZOOMS[best] - targetZoom) ? k : best, 0);
   i = Math.max(0, Math.min(ZOOMS.length - 1, i + dir));
   targetZoom = ZOOMS[i];
-  if (targetZoom === 1) follow = true;   // stepping out is asking to be oriented
+  if (targetZoom <= 1.4) follow = true;   // stepping out is asking to be oriented
   paintZoom();
+}
+function paintZoom(){
+  $("#zoomval").textContent = "\u00d7" + targetZoom.toFixed(1);
+  $("#btn-follow").setAttribute("aria-pressed", follow ? "true" : "false");
+  if ($("#btn-pause")){
+    $("#btn-pause").textContent = running ? "\u2759\u2759" : "\u25b6";
+    $("#btn-pause").setAttribute("aria-pressed", running ? "true" : "false");
+  }
 }
 $("#btn-zin").addEventListener("click", () => stepZoom(+1));
 $("#btn-zout").addEventListener("click", () => stepZoom(-1));
 $("#btn-follow").addEventListener("click", () => { follow = !follow; paintZoom(); });
+
+/* turning the wheel by hand: 15 degrees a press, the width of one hour */
+function turn(d){
+  follow = false;
+  targetRotUser = (targetRotUser === null ? rot : targetRotUser) + d;
+  targetRot = targetRotUser;
+  paintZoom();
+}
+$("#btn-cw").addEventListener("click", () => turn(+15));
+$("#btn-ccw").addEventListener("click", () => turn(-15));
+
+/* the rate, on buttons instead of on the scroll wheel */
+function setSpeed(i){ speedIdx = Math.max(0, Math.min(SPEEDS.length - 1, i)); paintRate(); draw(); }
+$("#btn-faster").addEventListener("click", () => setSpeed(speedIdx + 1));
+$("#btn-slower").addEventListener("click", () => setSpeed(speedIdx - 1));
+$("#btn-pause").addEventListener("click", () => { running = !running; lastTick = Date.now(); paintZoom(); paintRate(); });
+$("#btn-now").addEventListener("click", () => {
+  simTime = Date.now(); lastTick = Date.now(); speedIdx = 0;
+  follow = true; targetRotUser = null; cam = defaultCam(); targetZoom = cam.zoom;
+  paintZoom(); paintRate(); draw();
+});
 
 /* the loop: redraw only when the instant actually changed */
 (function loop(){
@@ -1207,9 +1438,12 @@ window.__face = { draw, layout, RINGS, geoLon, moonLongitude, mansionForLon,
                   setLang, julianDay, pt, sunTimes, planetaryHour, loc,
                   SPEEDS, get speed(){ return speedIdx; },
                   get zoom(){ return zoom; }, set zoom(v){ zoom = targetZoom = v; },
-                  get rot(){ return rot; }, set rot(v){ rot = targetRot = targetRotUser = v; },
+                  get rot(){ return rot; }, set rot(v){ rot = targetRot = v; },
+                  get turnTo(){ return targetRotUser; }, set turnTo(v){ targetRotUser = v; },
                   get follow(){ return follow; }, set follow(v){ follow = v; },
-                  FOCUS_F, origin, cam, ZOOMS,
+                  origin, applyCam, ZOOMS, defaultCam,
+                  get cam(){ return cam; }, set cam(v){ cam = v; },
+                  get stage(){ return { W, H, CX, CY, R, FS }; },
                   get time(){ return simTime; }, set time(v){ simTime = v; },
                   geom(){ return { CX, CY, R, W, H }; } };
 </script>

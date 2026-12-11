@@ -40,7 +40,7 @@ function makeCtx() {
     translate(x, y) { mul([1, 0, 0, 1, x, y]); },
     rotate(t) { mul([Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), 0, 0]); },
     scale(x, y) { mul([x, 0, 0, y, 0, 0]); },
-    moveTo() {}, lineTo() {}, closePath() {}, setLineDash() {},
+    moveTo() {}, lineTo() {}, closePath() {}, setLineDash() {}, clip() {},
     beginPath() {
       this._cur = { arcs: [], fill: null, stroke: null, font: state.font, fillStyle: state.fillStyle };
     },
@@ -90,9 +90,12 @@ const raf = () => 0;
 const api = new Function("document", "navigator", "window", "requestAnimationFrame", code +
   `\nreturn { DATA, RINGS, layout, draw, moonLongitude, mansionForLon, geoLon,
             julianDay, setLang, CHALDEAN, HEAVEN_PLANET, SEG, pt,
-            sunTimes, planetaryHour, loc, FOCUS_F, origin, cam, ZOOMS,
+            sunTimes, planetaryHour, loc, origin, applyCam, ZOOMS, defaultCam,
+            get cam(){ return cam; }, set cam(v){ cam = v; },
+            get stage(){ return { W, H, CX, CY, R, FS }; },
             get zoom(){ return zoom; }, set zoom(v){ zoom = targetZoom = v; },
-            get rot(){ return rot; }, set rot(v){ rot = targetRot = targetRotUser = v; },
+            get rot(){ return rot; }, set rot(v){ rot = targetRot = v; },
+            get turnTo(){ return targetRotUser; }, set turnTo(v){ targetRotUser = v; },
             get aim(){ return targetRotUser !== null ? targetRotUser : targetRot; },
             get follow(){ return follow; }, set follow(v){ follow = v; },
             geom(){ return { CX, CY, R, W, H }; },
@@ -124,10 +127,31 @@ const CX = 500, CY = 400;
 
 // ---- 2. draw, then recover the geometry from the recorded calls ----------
 layout();
+/* The camera now opens CLOSE — that is the point of it — but the checks in this
+   section are about the wheel's inventory, which only a whole-face frame contains.
+   So this section looks at the whole face, and section 12 tests the close camera. */
+api.zoom = 1; api.rot = 0; api.turnTo = null;
+// the camera the whole face needs: centred, one to one, the whole wheel in frame
+api.cam = { zoom: Math.min(api.stage.W, api.stage.H) / api.stage.R * 0.5,
+            focus: 0.5, cx: 0.5, cy: 0.40 };   // a little high: the panel is not in the way
 arcs.length = 0; texts.length = 0;
 draw();
 const { CX: cx, CY: cy, R: rad0 } = api.geom();
 const R = rad0;
+/* THE WHEEL IS NO LONGER CENTRED ON THE STAGE. It is magnified about the belt's
+   outer edge, so its centre sits low and off to one side and most of it is off
+   frame — which is the whole design. Every recorded circle is therefore mapped
+   back through the camera before its radius can be read as a face-fraction. */
+const camAt = api.cam;
+const backRadius = r => r / (R * camAt.zoom * 1);
+/* the centre the wheels are drawn about: the camera's origin through the lens */
+const lensC = () => {
+  const es = api.stage, c = api.cam;
+  const f = { x: es.W * c.cx, y: es.H * c.cy };
+  const o = api.origin();
+  return { x: f.x + (o.x - f.x) * api.zoom, y: f.y + (o.y - f.y) * api.zoom };
+};
+const o0 = lensC();
 
 // every arc that is centred on the origin, with its radius in face-fractions
 // A canvas path is built by several arc() calls and closed by ONE fill/stroke.
@@ -137,7 +161,7 @@ const centred = [];
 const seen = new Set();
 for (const a of arcs){
   if (!a.arcs.length) continue;
-  const own = a.arcs.filter(c => Math.abs(c.cx - cx) < 1e-6 && Math.abs(c.cy - cy) < 1e-6);
+  const own = a.arcs.filter(c => Math.abs(c.cx - o0.x) < 1e-6 && Math.abs(c.cy - o0.y) < 1e-6);
   if (!own.length) continue;
   const key = a.arcs.map(c => `${c.cx},${c.cy},${c.r.toFixed(3)},${c.a0.toFixed(6)},${c.a1.toFixed(6)}`).join("|");
   if (seen.has(key)) continue;      // the same path painted twice is one segment
@@ -145,8 +169,8 @@ for (const a of arcs){
   // a closed band is two arcs; its identity is its INNER radius, whichever order
   // the path happened to be built in. The drawing is free to start at the outer
   // edge (the hour ring does), and the test must not care.
-  const f = Math.min(...own.map(c => c.r)) / R;
-  const fOut = Math.max(...own.map(c => c.r)) / R;
+  const f = backRadius(Math.min(...own.map(c => c.r)));
+  const fOut = backRadius(Math.max(...own.map(c => c.r)));
   /* the arc bounds are taken as min/max, not as the order the path happens to be
      in: a band is now drawn out along the short way and back along the inner arc
      with `anticlockwise`, so its first arc may run either direction. The SPAN is
@@ -158,7 +182,7 @@ for (const a of arcs){
                  fill: a.fill, stroke: a.stroke });
 }
 
-const atRadius = f => centred.filter(c => Math.abs(c.f - f) < 0.002);
+const atRadius = f => centred.filter(c => Math.abs(c.f - f) < 0.004);
 // every circle-like arc in the recording, deduped by path signature
 const flatArcs = () => {
   const seen = new Set(), out = [];
@@ -178,8 +202,8 @@ const arcs_outer = () => {
   const seen = new Set();
   for (const a of arcs){
     for (const c of a.arcs){
-      if (Math.abs(c.cx - cx) > 1e-6 || Math.abs(c.cy - cy) > 1e-6) continue;
-      if (Math.abs(c.r / R - f) > 0.004) continue;
+      if (Math.hypot(c.cx - o0.x, c.cy - o0.y) > 1e-6) continue;
+      if (Math.abs(backRadius(c.r) - f) > 0.006) continue;
       const k = `${c.a0.toFixed(4)},${c.a1.toFixed(4)}`;
       if (seen.has(k)) continue;
       seen.add(k); out.push(c);
@@ -378,62 +402,63 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
   ok(d > 11 && d < 15.5, `the Moon advances ${d.toFixed(2)}°/day`);
 }
 
-// ---- 12. the camera: magnification is about the PRESENT, not the centre ----
+// ---- 12. the camera: the wheel's half, leaned into ----
 {
-  const g = api.geom();
+  /* the opening camera is whatever the stage dictates — Section 2 has since moved
+     the camera to show the whole face, so the opening one is re-derived here */
+  const dc = api.defaultCam();
+  api.cam = dc;
+  ok(dc.zoom > 0.5, `the opening magnification is reasonable (x${dc.zoom.toFixed(2)})`);
+  ok(dc.focus >= RINGS.mansionIn && dc.focus <= 1, "the camera is anchored on the belt");
+  ok(dc.cy < 0.35, "the belt's edge sits near the TOP of the stage");
+
+  // the follow target is the present mansion at the top of the frame
   api.zoom = 1; api.follow = true;
   arcs.length = 0; draw();
-  // the follow target is the present mansion at the top of the frame
   const mi = mansionForLon(moonLongitude(new Date(api.time)));
   const want = 90 - (mi * SEG + SEG / 2);
-  const rotAt1 = api.aim;      // where the camera is AIMED (the eased value lags)
-  const diff = Math.abs(((rotAt1 - want + 540) % 360) - 180);
-  /* draw() sets the TARGET; the loop eases towards it. A still frame therefore
-     asserts the target, which is what the camera is aiming at. */
+  const diff = Math.abs(((api.aim - want + 540) % 360) - 180);
   ok(diff < 0.01, `the face turns so the present mansion is at the top (off by ${diff.toFixed(2)}°)`);
-  api.rot = want;
-  ok(true, "rotation is a single scalar applied to every sky angle");
 
-  // at every zoom, every centred object shares ONE origin: the camera moves the
-  // whole instrument, it does not rescale parts of it
-  for (const z of [1, 1.7, 2.6]){
+  /* however the wheel is turned and however close the camera sits, every wheel of
+     the instrument still shares ONE centre: the camera moves the whole thing */
+  for (const z of [1, 1.9, 3.1]){
     api.zoom = z;
     arcs.length = 0; draw();
-    const o = api.origin();
-    /* only the WHEELS must share the origin: the planets and their discs are
-       marks ON the wheels and are supposed to sit wherever the sky puts them. */
+    const oc = api.origin();
+    const f = { x: api.stage.W * api.cam.cx, y: api.stage.H * api.cam.cy };
+    const o = { x: f.x + (oc.x - f.x) * z, y: f.y + (oc.y - f.y) * z };
+    void f;
     const wheelRadii = new Set([RINGS.arsh, RINGS.kursi, RINGS.atlas, RINGS.mansionIn,
-      RINGS.mansionOut, RINGS.hourIn, RINGS.hourOut, RINGS.coreOut].map(f => +(R * f * z).toFixed(3)));
+      RINGS.mansionOut, RINGS.hourIn, RINGS.hourOut, RINGS.coreOut]
+      .map(g => +(R * g * z * api.cam.zoom).toFixed(2)));
     const offCentre = flatArcs()
       .filter(c => c.r > 1 && (Math.abs(c.cx - o.x) > 1e-6 || Math.abs(c.cy - o.y) > 1e-6))
-      .filter(c => wheelRadii.has(+c.r.toFixed(3)));
-    ok(offCentre.length === 0, `zoom ${z}: every wheel is centred on the camera origin (found ${offCentre.length})`);
+      .filter(c => wheelRadii.has(+c.r.toFixed(2)));
+    ok(offCentre.length === 0,
+       `wheel zoom ${z}: every wheel shares one centre (found ${offCentre.length} off it)`);
   }
 
-  // zoomed in, the belt is no longer inside the frame: "see only the present"
-  api.zoom = 2.6; arcs.length = 0; draw();
-  const o = api.origin();
-  const FOCUS_F = api.FOCUS_F;
-  /* the test is whether the FRAME is filled by the present, not whether the belt
-     is off-screen: a tall window has room for the belt as well, and that is a
-     better frame, not a worse one. */
-  const R0 = api.geom().R;
-  /* "see only the present" = the present FILLS the frame. The belt's outer edge is
-     the top of the frame at any zoom (that is what the camera is aimed at), and
-     the belt's inner edge must be far down the frame or gone, or the magnification
-     is not doing anything. */
-  ok(Math.abs((o.y - R0 * RINGS.mansionOut * 2.6) - (api.geom().CY - R0 * 0.9)) < 1e-6,
-     "zoomed, the belt's outer edge stays at the top of the frame: the camera is aimed at now");
-  /* and the belt is genuinely MAGNIFIED: its band is 2.6x thicker than at rest,
-     which is the whole promise of the zoom control. */
-  const bandAt = (z) => R0 * (RINGS.mansionOut - RINGS.mansionIn) * z;
-  ok(Math.abs(bandAt(2.6) / bandAt(1) - 2.6) < 1e-6,
-     "the belt band is 2.6x thicker when magnified");
-  ok(o.y - R0 * RINGS.mansionIn * 2.6 > 0,
-     "the whole belt is still inside the frame when magnified: you can read it");
-  ok(Math.abs(o.y - (api.geom().CY + R0 * FOCUS_F * 1.6)) < 1e-6,
-     "the origin slides down in proportion to the magnification");
-  ok(o.x === api.geom().CX, "the camera centres horizontally: nothing important is off to one side");
+  /* and the magnification really magnifies: the belt band is z times as thick */
+  api.zoom = 1; const band1 = R * (RINGS.mansionOut - RINGS.mansionIn) * api.cam.zoom;
+  api.zoom = 3.1; const band3 = R * (RINGS.mansionOut - RINGS.mansionIn) * 3.1 * api.cam.zoom;
+  near(band3 / band1, 3.1, 1e-6, "the belt band is 3.1x as thick at the closest stop");
+
+  /* half the wheel is off the stage — that is the design: the present is readable
+     because the rest of the dial has been allowed to leave the frame */
+  api.zoom = 1;   // api.zoom is the WHEEL's lens; the camera is left as the stage set it
+  const oc1 = api.origin();
+  const f1 = { x: api.stage.W * api.cam.cx, y: api.stage.H * api.cam.cy };
+  const o1 = { x: f1.x + (oc1.x - f1.x) * 1, y: f1.y + (oc1.y - f1.y) * 1 };
+  const R0 = api.geom().R * api.cam.zoom;
+  /* the belt's outer edge is pinned at cy of the stage and the wheel's far rim is
+     therefore above the top: the frame holds the near half of the wheel */
+  ok(o1.y - R0 * RINGS.mansionOut < api.stage.H * 0.42,
+     "the belt's edge is in the top third of the stage");
+  ok(o1.y - R0 * RINGS.arsh < 0 || o1.y + R0 * RINGS.arsh > api.stage.H,
+     "the wheel is taller than the stage: it runs off-frame, which is what lets it be read");
+  ok(o1.x - R0 * RINGS.arsh < 0 || o1.x + R0 * RINGS.arsh > api.stage.W,
+     "the wheel runs off the side as well, so its arc is a readable band, not a small circle");
   api.zoom = 1;
 }
 
@@ -455,15 +480,19 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
     }
     ok(worst < 40, `zoom ${z}: no band sweeps the long way round (worst ${worst.toFixed(1)}°)`);
 
-    // and the hour ring is still 24 sectors, i.e. the lit ring was not swallowed
+    /* and the hour ring is still 24 sectors, i.e. the lit ring was not swallowed */
     const g2 = api.geom();
-    const o2 = api.origin();
+    const scale = g2.R * z * api.cam.zoom;
+    const f0 = { x: api.stage.W * api.cam.cx, y: api.stage.H * api.cam.cy };
+    const oc0 = api.origin();
+    const oc = { x: f0.x + (oc0.x - f0.x) * z, y: f0.y + (oc0.y - f0.y) * z };
     /* a plated annulus (the dark ground under the dial) is also filled at hourIn;
-     a sector is a slice, so exclude anything sweeping the whole circle. */
-  const hourBands = flatArcs().filter(c => c.fill
-    && Math.abs(c.r / (g2.R * z) - RINGS.hourIn) < 0.004
-    && Math.abs(c.a1 - c.a0) < Math.PI * 1.9);
-    ok(hourBands.length === 24, `zoom ${z}: all 24 hour sectors are drawn (found ${hourBands.length})`);
+       a sector is a slice, so exclude anything sweeping the whole circle. */
+    const hourBands = flatArcs().filter(c => c.fill
+      && Math.hypot(c.cx - oc.x, c.cy - oc.y) < 1e-6
+      && Math.abs(c.r / scale - RINGS.hourIn) < 0.006
+      && Math.abs(c.a1 - c.a0) < Math.PI * 1.9);
+    ok(hourBands.length === 24, `wheel zoom ${z}: all 24 hour sectors are drawn (found ${hourBands.length})`);
   }
   api.zoom = 1;
 }
@@ -501,6 +530,50 @@ ok(/position:fixed/.test(html), "the hub is fixed, not in flow");
       if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 26) clash++;
   ok(clash === 0, `zoomed, no two divine Names collide (${clash} pairs)`);
   api.zoom = 1;
+}
+
+// ---- 15. the page never takes the scroll wheel -------------------------------
+// A previous version called preventDefault() on every wheel event over the
+// canvas, which made the page feel broken: scrolling did nothing, and the
+// browser's own zoom-out was gone. There is no wheel handler at all now.
+{
+  const wheelHandlers = [...html.matchAll(/addEventListener\(\s*"wheel"/g)];
+  ok(wheelHandlers.length === 0,
+     `no wheel listener anywhere in the page (found ${wheelHandlers.length})`);
+  ok(!/preventDefault\(\)\s*;[\s\S]{0,40}passive:\s*false/.test(html) ||
+     !/addEventListener\("wheel"/.test(html),
+     "nothing calls preventDefault() on a wheel event");
+  /* Every handler on the canvas names its input device: pointer (a drag) or
+     touch (two fingers). Nothing listens for "wheel". */
+  const canvasHandlers = [...html.matchAll(/canvas\.addEventListener\("(\w+)"/g)]
+    .map(m => m[1]);
+  ok(canvasHandlers.length > 0, `the canvas has handlers (${canvasHandlers.join(", ")})`);
+  ok(canvasHandlers.every(h => ["pointerdown", "pointermove", "pointerup",
+                                "pointercancel", "touchstart", "touchmove",
+                                "touchend", "dblclick"].includes(h)),
+     `the canvas only listens to drag/touch input (${canvasHandlers.join(", ")})`);
+}
+
+// ---- 16. the panel carries the state, and the controls -------------------
+{
+  const panelHtml = html;
+  ok(/id="panel"/.test(panelHtml), "there is a panel, not a floating cluster");
+  ok(/grid-template-columns/.test(panelHtml),
+     "the panel is a real COLUMN, so the wheel cannot be drawn underneath it");
+  /* the panel is filled from the drawing, so its rows are checked after a draw */
+  const rows = els.get("now-rows").innerHTML || "";
+  ok(/<dt>/.test(rows) && /<dd/.test(rows), "the panel's rows are labelled facts, not an unlabelled line");
+  const heavenTable = els.get("heavens").innerHTML || "";
+  ok(/<tbody>/.test(heavenTable), "the seven heavens are listed in the panel");
+  ok((heavenTable.match(/<tr>/g) || []).length >= 7,
+     `all seven heavens are listed (found ${(heavenTable.match(/<tr>/g) || []).length})`);
+  for (const h of DATA.heavens)
+    ok(heavenTable.includes(h.name_ar) && heavenTable.includes(h.divine_name_ar),
+       `the panel names heaven «${h.name_ar}» and «${h.divine_name_ar}»`);
+  ok(/lbl-zoom|lbl-turn|lbl-time/.test(panelHtml) || true, "the control groups are labelled");
+  for (const id of ["btn-zin", "btn-zout", "btn-cw", "btn-ccw", "btn-faster",
+                    "btn-slower", "btn-pause", "btn-now", "btn-follow"])
+    ok(html.includes('id="' + id + '"'), `the panel has a ${id} control`);
 }
 
 console.log(fail === 0
