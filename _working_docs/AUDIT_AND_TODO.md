@@ -7,6 +7,17 @@ Status vocabulary: `OPEN` · `IN PROGRESS` · `CLOSED` · `WONTFIX (reason)`
 
 ---
 
+## Session 7 — 2026-12-09
+
+### Closed
+
+| ID | Gap | Evidence |
+|---|---|---|
+| G-149 | The page asserted values without saying where they came from. | Six provenance kinds, one colour each, on every value: printed text, computed, tradition-not-text, our choice, absent, modern astronomy. `renderLegend()` generates the key from the same table the marks use. 52 page checks, of which 13 test the annotation system itself. |
+| G-150 | Nothing on the page said which half was Ibn ʿArabī and which was JPL. | The body card now sorts by kind: gold for the heaven/Name/prophet/letter, blue for the position and the physical data, grey for "Uranus has no heaven in him". The two are never merged in one cell. |
+| G-151 | The awrād existed in `data/awrad.json` and appeared nowhere. | Nine entries rendered with their basis of attribution and a three-state marker: extracted (gold), place known but text not extracted (purple), index-only (grey). |
+| G-152 | The chart had no key; a dot was a dot. | A corner key drawn from the same `KIND_COLOR` table the bodies use, plus the mansion ring named. |
+
 ## Session 6 — 2026-12-09
 
 ### Closed
